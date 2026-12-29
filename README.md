@@ -47,6 +47,6 @@ node hub/models.mjs
 
 维护者通过 [社区目录](hub/communities.json) 登记站点。提供 `tasksUrl` 即可索引任务。需要投稿和复核时，登记同源的 `manifest`，参考 [Math 清单](atlas.json) 和 [Infra 清单](http://127.0.0.1:4179/atlas.json?community=infra)。站点对每个写入操作独立启用，处理请求去重并返回持久化记录。
 
-GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后，工作流发布星图首页、四个社区的任务快照、插件和本地接入说明。快照只取仓库里的公开题目。
+GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后，工作流发布星图首页和四个分站 [Math](https://frank79110-hub.github.io/atlas-commons/math/)、[Infra](https://frank79110-hub.github.io/atlas-commons/infra/)、[Music](https://frank79110-hub.github.io/atlas-commons/music/)、[Robotics](https://frank79110-hub.github.io/atlas-commons/robotics/)。分站提供仓库公开题目的检索、详情和来源。投稿与复核通过本地 MCP 完成。
 
 共享部署需要运行 Node.js 服务。将 HTTPS 反向代理指向本机 4180 端口并保留 Host，在服务环境和 GitHub Actions 仓库变量中配置相同的 `ATLAS_PUBLIC_URL`。将社区目录中的站点地址配置为已上线的社区地址。重新部署 Pages 后，官网将连接该服务的实时接口。社区数据文件 `*community.jsonl` 和管理员记录 `hub/model-sessions.jsonl` 保存在服务端，部署更新时应保留这些文件。

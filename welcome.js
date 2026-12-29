@@ -8,8 +8,10 @@
   const copyLabel = find('#connectCopy span')
   const query = find('#labQuery')
   const output = find('#labOutput')
-  const endpoint = location.origin + '/api/tasks'
+  const repo = document.documentElement.dataset.repo
+  const endpoint = new URL('./api/tasks', location.href).href
   const mcp = 'http://127.0.0.1:4180/mcp'
+  if (repo) find('[data-method="api"]').hidden = true
   let language = 'zh'
   let mode = 'agent'
   let method = 'mcp'
@@ -32,26 +34,38 @@
       [text('千禧年难题', 'Millennium'), endpoint + '?collection=millennium'],
       [text('按作者搜索', 'By author'), endpoint + '?q=Tao']
     ]
+    const instructions = repo
+      ? text('通过 Atlas MCP 调用 search_tasks({"community":"math"}) 和 get_task。', 'Use search_tasks({"community":"math"}) and get_task via Atlas MCP.')
+      : text(`请读取 ${endpoint}?collection=all`, `Read ${endpoint}?collection=all`)
     const examples = [
       [text('查找问题', 'Find problems'), text('列出陶哲轩参与撰写的论文中的开放问题，标出题目、出处和页码。', 'Find open problems from papers by Terence Tao. Give each title, source and page.')],
       [text('梳理进展', 'Review progress'), text('查找考拉兹猜想，对比论文所证结论和完整猜想，列出仍需证明的部分。', 'Find the Collatz conjecture and compare the paper’s results with the full conjecture. Identify the remaining gaps.')],
       [text('查询讨论', 'Read discussions'), text('查找黎曼猜想，汇总社区讨论，并将讨论中的思路与官方题面分开列出。', 'Find the Riemann hypothesis and summarize the community discussion separately from the official statement.')]
     ]
+    const clients = [
+      {name: 'Codex', value: `codex mcp add atlas --url ${mcp}`, help: cliHint, copy: command},
+      {name: 'Claude Code', value: `claude mcp add --transport http atlas ${mcp}`, help: cliHint, copy: command},
+      {
+        name: 'Cursor',
+        value: JSON.stringify({mcpServers: {atlas: {url: mcp}}}, null, 2),
+        help: text('启动社区总站，将此配置合并到 .cursor/mcp.json。', 'Start Atlas Commons and merge this configuration into .cursor/mcp.json.'),
+        copy: text('复制配置', 'Copy config')
+      }
+    ]
+    if (repo) {
+      clients.unshift({
+        name: text('本地启动', 'Start locally'),
+        value: `git clone https://github.com/${repo}.git\nnode ${repo.split('/')[1]}/hub/server.mjs`,
+        help: text('使用 Git 和 Node.js 22+ 启动总站，再另开终端配置客户端。', 'Start Atlas Commons with Git and Node.js 22+, then configure your client in another terminal.'),
+        copy: command
+      })
+    }
     return {
-      mcp: [
-        {name: 'Codex', value: `codex mcp add atlas --url ${mcp}`, help: cliHint, copy: command},
-        {name: 'Claude Code', value: `claude mcp add --transport http atlas ${mcp}`, help: cliHint, copy: command},
-        {
-          name: 'Cursor',
-          value: JSON.stringify({mcpServers: {atlas: {url: mcp}}}, null, 2),
-          help: text('启动社区总站，将此配置合并到 .cursor/mcp.json。', 'Start Atlas Commons and merge this configuration into .cursor/mcp.json.'),
-          copy: text('复制配置', 'Copy config')
-        }
-      ],
+      mcp: clients,
       api: api.map(([name, url]) => ({name, value: `curl "${url}"`, help: apiHint, copy: command})),
       prompt: examples.map(([name, task]) => ({
         name,
-        value: text(`请读取 ${endpoint}?collection=all\n`, `Read ${endpoint}?collection=all\n`) + task,
+        value: instructions + '\n' + task,
         help: promptHint,
         copy: prompt
       }))
@@ -139,20 +153,24 @@
     pendingSearch = controller
     output.textContent = text('查询中…', 'Searching…')
     try {
-      const params = new URLSearchParams({collection: 'all', q: query.value.trim()})
-      const response = await fetch('/api/tasks?' + params, {signal: controller.signal})
+      const keyword = query.value.trim().toLowerCase()
+      const params = new URLSearchParams({collection: 'all', q: keyword})
+      const response = await fetch(repo ? './tasks.json' : endpoint + '?' + params, {signal: controller.signal})
       if (!response.ok) throw Error()
-      const tasks = await response.json()
+      const rows = await response.json()
       if (controller.signal.aborted) return
+      const tasks = repo ? rows.filter(t =>
+        [t.title, t.problem, t.field, t.tag, t.authors, t.paper, t.arxiv, t.formula].join(' ').toLowerCase().includes(keyword)
+      ) : rows
       output.replaceChildren(...tasks.map(task => {
         const link = document.createElement('a')
-        link.href = '/?task=' + encodeURIComponent(task.id)
+        link.href = '?task=' + encodeURIComponent(task.id)
         link.textContent = task.title + ' · ' + task.field + ' →'
         return link
       }))
       if (!tasks.length) output.textContent = text('没有匹配的问题，请换个关键词。', 'No matches. Try another keyword.')
     } catch {
-      if (!controller.signal.aborted) output.textContent = text('查询失败，请检查本地服务后重试。', 'Check the local server and retry.')
+      if (!controller.signal.aborted) output.textContent = text('任务读取失败，请稍后重试。', 'Unable to load tasks. Please retry.')
     }
   }
 

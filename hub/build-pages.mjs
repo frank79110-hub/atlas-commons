@@ -1,8 +1,9 @@
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import mathTasks from '../papers.mjs'
+import papers, {millennium} from '../papers.mjs'
 import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
+import {renderPage} from '../paper-atlas/page.mjs'
 import {sites} from './communities.mjs'
 
 const output = process.argv[2] || '_site'
@@ -13,7 +14,33 @@ if (!/^[\w-]+\/[\w.-]+$/.test(repo) || repo.endsWith('/.') || repo.endsWith('/..
 }
 const source = file => new URL(file, import.meta.url)
 const write = (file, content) => writeFileSync(join(output, file), content)
-let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
+function page(file) {
+  return readFileSync(source(file), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
+}
+
+function publishCommunity(id, name, rows) {
+  const math = id === 'math'
+  const folder = math ? '../' : '../paper-atlas/'
+  const files = math
+    ? ['style.css', 'app.js', 'welcome.js', 'summit.webp', 'LICENSE-Ascend-Atlas.txt']
+    : ['style.css', 'app.js', 'art.js', 'classification.mjs', 'journals.mjs']
+  const html = math
+    ? page('../index.html').replaceAll('href="http://127.0.0.1:4180/"', 'href="../"')
+    : renderPage(id, repo).html
+  mkdirSync(join(output, id), {recursive: true})
+  for (const file of files) copyFileSync(source(folder + file), join(output, id, file))
+  write(id + '/index.html', html)
+  write(id + '/tasks.json', JSON.stringify(rows))
+  write(id + '/llms.txt', `# ${name}
+Read-only tasks: ./tasks.json (array). Resolve URLs relative to this document.
+Use the source field for the original reference.
+For MCP setup and contributions see ../llms.txt. After starting Atlas Commons, use:
+get_community({"community":"${id}"})
+search_tasks({"community":"${id}"})
+${id === 'infra' ? 'Filter by track: ascend or cuda.\n' : ''}`)
+}
+
+let html = page('index.html')
 mkdirSync(output, {recursive: true})
 
 if (publicUrl) {
@@ -38,17 +65,23 @@ Agent instructions: ${base}llms.txt
     .replace('data-en="Communities API">社区 API', 'data-en="Directory">社区目录')
 
   // Publish only curated tasks for registered communities, never local logs or session data.
-  const catalog = {math: mathTasks, ...domainTasks}
+  const catalog = {math: [...papers, ...millennium], ...domainTasks}
   const tasks = []
-  const directory = sites.flatMap(({id, name, url, tracks}) => {
+  const directory = sites.flatMap(({id, name, url: registeredUrl, tracks}) => {
     if (Object.hasOwn(catalog, id)) {
-      const rows = id === 'math' ? catalog[id] : catalog[id].map(classify)
-      for (const task of rows) {
-        tasks.push({...task, community: id, href: task.source, posts: []})
-      }
-      return [{id, name, tracks, url: './?community=' + id + '#tasks', count: rows.length}]
+      const url = './' + id + '/'
+      const rows = catalog[id].map(item => {
+        const task = id === 'math' ? item : classify(item)
+        const section = task.collection === 'millennium' ? 'millennium' : 'tasks'
+        const detail = '?task=' + task.id + '#' + section
+        const row = {...task, community: id, posts: []}
+        tasks.push({...row, href: url + detail})
+        return {...row, href: './' + detail}
+      })
+      publishCommunity(id, name, rows)
+      return [{id, name, tracks, url, docs: url + 'llms.txt', tasksUrl: url + 'tasks.json', count: rows.length}]
     }
-    if (url.startsWith('https://')) return [{id, name, url, external: true}]
+    if (registeredUrl.startsWith('https://')) return [{id, name, url: registeredUrl, external: true}]
     return []
   })
   write('tasks.json', JSON.stringify({tasks, offline: []}))
@@ -57,7 +90,7 @@ Agent instructions: ${base}llms.txt
 Read-only tasks: ./tasks.json
 Community directory: ./communities.json
 Communities: math, infra, music, robotics. Infra tracks: ascend, cuda.
-Resolve these files relative to this document. Task links point to original sources.
+Resolve these files relative to this document. Task href opens the community detail page. The source field links to the original reference.
 
 For local MCP and contributions, run with Git and Node.js 22+:
 git clone ${github}.git

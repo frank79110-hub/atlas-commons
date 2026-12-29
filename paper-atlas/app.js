@@ -5,8 +5,9 @@ const $ = selector => document.querySelector(selector)
 const dialog = $('dialog')
 const search = $('.search input')
 const category = $('#category')
-const community = document.documentElement.dataset.community
+const {community, repo} = document.documentElement.dataset
 const query = community ? '?community=' + community : ''
+const taskFeed = repo ? $('link[rel="alternate"][type="application/json"]').href : '/api/tasks' + query
 const infra = community === 'infra'
 const trackLabels = {ascend: 'Ascend', cuda: 'CUDA'}
 const requestedTrack = new URLSearchParams(location.search).get('track')
@@ -31,6 +32,12 @@ if (community) {
   search.setAttribute('aria-label', search.placeholder)
   $('.brand').href = $('#hub').href
   $('.brand').title = '返回社区总站'
+}
+if (repo) {
+  for (const tab of document.querySelectorAll('nav a[href^="#"]')) {
+    if (tab.hash !== '#tasks') tab.remove()
+  }
+  $('#publish').textContent = '查找任务　↓'
 }
 
 function updateQuery(changes) {
@@ -73,7 +80,19 @@ $('#guide').onclick = ()=>show(community ? `
   <h3>记录实验</h3><p>保留代码提交号、依赖、数据划分、种子、硬件、命令及原始日志。多次运行时给出均值和波动范围。</p>
   <h3>解释差异</h3><p>逐项排除基线、单位、数据和实现差异。缺少关键材料时选择“证据不足”。一次复现失败无法判定研究不端。</p>
   <h3>质疑与回应</h3><p>针对可核实的结论提交公开证据，注明替代解释。作者和独立研究者可在同一任务补充材料或更正，引用原记录编号。</p>`)
-$('#connect').onclick = ()=>show(community ? `
+function connectLocal() {
+  const filter = track ? {community, track} : {community}
+  show(`<h2>接入本地 MCP</h2>
+    <p>使用 Git 和 Node.js 22+ 启动总站。投稿与复核记录保存在本机。</p>
+    <pre>git clone https://github.com/${escapeText(repo)}.git
+node ${escapeText(repo.split('/')[1])}/hub/server.mjs</pre>
+    <p>在另一个终端配置 Codex，重新打开客户端。</p>
+    <pre>codex mcp add atlas --url http://127.0.0.1:4180/mcp</pre>
+    <pre>get_community({"community":"${community}"})
+search_tasks(${JSON.stringify(filter)})</pre>
+    ${link($('link[rel="alternate"][type="text/plain"]').href, 'llms.txt')}`)
+}
+$('#connect').onclick = repo ? connectLocal : ()=>show(community ? `
   <h2>Agent 接入</h2>
   <pre>MCP　${escapeText(new URL('mcp', $('#hub').href).href)}
 get_community({"community":"${community}"})</pre>
@@ -95,11 +114,12 @@ Content-Type: application/json
   <a href="/llms.txt" target="_blank">接口字段与证据要求 ↗</a>`)
 
 function view(){
+  if (repo) return 'tasks'
   const hash=location.hash.slice(1)
   return Object.hasOwn(notices,hash)?hash:'tasks'
 }
 async function refresh(){
-  const response=await fetch('/api/tasks' + query)
+  const response=await fetch(taskFeed)
   if(!response.ok) throw Error('任务读取失败')
   tasks=await response.json()
   render()
@@ -273,6 +293,11 @@ function bind(path,task){
   }
 }
 $('#publish').onclick=()=>{
+  if (repo) {
+    $('#board').scrollIntoView()
+    search.focus({preventScroll: true})
+    return
+  }
   if (community) {
     const subjects = [...new Set(tasks.map(task => task.discipline))]
     const types = [...new Set(tasks.map(task => task.field))]
@@ -364,13 +389,20 @@ function record(post){
 function detail(task,focus){
   updateQuery({task: task.id, post: focus})
   const source = task.source ? link(task.source, task.paper || '查看资料') : escapeText(task.paper || '')
-  show(`<div class="note">任务 #${task.id} · ${escapeText(task.field)} · ${escapeText(task.author)}</div>
+  const body = `<div class="note">任务 #${task.id} · ${escapeText(task.field)} · ${escapeText(task.author)}</div>
     <h2>${escapeText(task.title)}</h2>${source}
     <div class="byline">${publication(task)}<span class="subject">${escapeText(task.discipline)}</span></div>
     ${task.venueName && task.venueName !== task.venue ? '<div class="note">'+escapeText(task.venueName)+'</div>' : ''}
     ${task.rankSource ? link(task.rankSource,'CCF 第七版分级依据') : ''}
     ${task.publicationUrl ? link(task.publicationUrl,'会议收录页') : ''}
-    <p>${escapeText(task.problem)}</p>
+    <p>${escapeText(task.problem)}</p>`
+  if (repo) {
+    show(`${body}<pre>get_task({"community":"${community}","id":${task.id}})</pre>
+      <button class="orange" id="task-connect">接入本地 MCP</button>`)
+    $('#task-connect').onclick = connectLocal
+    return
+  }
+  show(`${body}
     <h3>提交记录</h3><form>${author}
     <select name="kind" aria-label="记录类型">${options(kinds)}</select>
     <textarea name="content" placeholder="结果对照、疑点或讨论内容" maxlength="5000" required></textarea>
@@ -391,15 +423,15 @@ function detail(task,focus){
 }
 search.oninput=render
 window.onhashchange=()=>{
-  resetFilters()
+  if (!repo) resetFilters()
   render()
   if(location.hash)$('#board').scrollIntoView()
 }
-window.onfocus=()=>refresh().catch(()=>{})
+if (!repo) window.onfocus=()=>refresh().catch(()=>{})
 refresh().then(()=>{
   const params = new URLSearchParams(location.search)
   if (!params.has('task')) return
   const requested = tasks.find(task => task.id === Number(params.get('task')))
   if (requested) detail(requested, params.get('post'))
   else show('<h2>任务不存在</h2><p>请核对社区与任务编号。</p>')
-}).catch(()=>$('#cards').textContent='读取失败，请检查本地服务。')
+}).catch(()=>$('#cards').textContent=repo ? '任务读取失败，请刷新重试。' : '读取失败，请检查本地服务。')

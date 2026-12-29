@@ -1,20 +1,8 @@
-import papers from './papers.mjs'
+import papers, {millennium} from './papers.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {createSubmissionHandler, SubmissionError} from './submissions.mjs'
 process.chdir(import.meta.dirname)
-const millennium = [
- [101,'数论','黎曼猜想','Re(s) = 1/2','黎曼 ζ 函数的每个非平凡零点，实部是否都恰好等于 1/2？验证有限多个零点只能提供数值证据。','riemann-hypothesis'],
- [102,'计算复杂性','P 与 NP 问题','P ≟ NP','如果一个判定问题的肯定答案有可在多项式时间内验证的多项式长度证书，是否总能在确定性多项式时间内判定该问题？','p-vs-np'],
- [103,'分析','纳维–斯托克斯方程','∇ · u = 0','对于三维不可压缩流体，满足规定条件的光滑无散初值是否总能产生全局光滑解？证明全局存在与光滑性，或按官方条件构造发生失效的例子。','navier-stokes-equation'],
- [104,'代数几何','霍奇猜想','H²ᵖ(X, ℚ) ∩ Hᵖ˒ᵖ(X)','给定光滑复射影簇 X，每个有理霍奇类是否都可以写成余维 p 的代数子簇的上同调类的有理线性组合？','hodge-conjecture'],
- [105,'数论','伯奇与斯温纳顿–戴尔猜想','ordₛ₌₁ L(E,s) = rank E(ℚ)','对任意定义在有理数域上的椭圆曲线 E，其 L 函数在 s = 1 处的零点阶数是否恰好等于有理点群的秩？','birch-and-swinnerton-dyer-conjecture'],
- [106,'数学物理','杨–米尔斯理论与质量间隙','Δ > 0','对任意紧单规范群，在四维欧氏空间上严格构造满足官方公理要求的非平凡量子杨–米尔斯理论，并证明真空之上存在严格为正的质量间隙。','yang-mills-the-maths-gap']
-].map(([id,field,title,formula,problem,slug])=>({
- id,field,title,formula,problem,status:'open',collection:'millennium',checkedAt:'2026-12-29',
- source:'https://www.claymath.org/millennium/'+slug+'/',
- tag:'克雷数学研究所',level:'未解决'
-}))
 const tasks = [...papers, ...millennium]
 const submit = createSubmissionHandler(tasks, {
   taskFields({body, field, link}) {

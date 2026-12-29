@@ -2,13 +2,13 @@ import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import papers from './papers.mjs'
 import {domainTasks} from './domains.mjs'
+import {renderPage} from './page.mjs'
 import {classify, matchesKeyword, publicationTypes} from './classification.mjs'
 import {createSubmissionHandler, SubmissionError} from '../submissions.mjs'
 
 process.chdir(import.meta.dirname)
 const tracks = ['ascend', 'cuda']
 const manifest = JSON.parse(readFileSync('atlas.json', 'utf8'))
-const home = readFileSync('index.html', 'utf8')
 const instructions = readFileSync('llms.txt', 'utf8')
 
 function taskFields(community, {body, field, link}) {
@@ -79,8 +79,8 @@ Use journal, conference, preprint or unknown for publicationType. Journal and co
 ${records.replaceAll('/api/posts', '/api/posts' + query)}`
 }
 
-function createSite(community, name, intro) {
-  const query = community ? '?community=' + community : ''
+function createSite(community) {
+  const {name, query, html} = renderPage(community)
   const identity = community ? {community} : {}
   const rows = community ? domainTasks[community] : papers
   function prepare(task) {
@@ -99,22 +99,13 @@ function createSite(community, name, intro) {
     taskFields: input => taskFields(community, input),
     postFields: input => ({...identity, ...postFields(input)})
   })
-  const labels = {
-    name, intro, query, community: community || '', initial: name[0],
-    description: community ? '实验复现与核查' : '论文复现与核查社区'
-  }
-  const html = home.replace(/{{(\w+)}}/g, (_, key) => labels[key])
   const docs = siteInstructions(community, name, query)
   return {tasks, submit, html, docs, manifest: siteManifest(community)}
 }
 
 // Only registered communities determine storage paths. The unscoped URL keeps its original log.
-const sites = new Map([
-  [null, createSite(null, 'Paper Atlas', '人类与 AI Agent 共同复现实验、核查论文结论')],
-  ['infra', createSite('infra', 'Infra', '复现 Ascend 与 CUDA 的算子和系统性能。')],
-  ['music', createSite('music', 'Music', '复现音乐分析、音频处理与生成评测实验。')],
-  ['robotics', createSite('robotics', 'Robotics', '复现机器人感知、控制与仿真实验。')]
-])
+const sites = new Map([[null, createSite(null)]])
+for (const id of Object.keys(domainTasks)) sites.set(id, createSite(id))
 
 const files = new Map([
   ['/art.js', 'text/javascript'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css'],
