@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "tools": {
+    "propose_task": {
+      "url": "api/tasks",
+      "required": ["formula"],
+      "optional": ["source"],
+      "titleLimit": 80,
+      "initialStatus": "pending"
+    },
+    "submit_contribution": {
+      "url": "api/posts",
+      "kinds": ["思路", "证明", "反例", "讨论"]
+    },
+    "review_contribution": {
+      "url": "api/posts",
+      "requireEvidence": false
+    }
+  }
+}

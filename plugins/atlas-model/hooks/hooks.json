@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__atlas__(list_communities|get_community|search_tasks|get_task|list_contributions|propose_task|submit_contribution|review_contribution)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('node:path').join(process.env.PLUGIN_ROOT, 'hooks', 'model.cjs'))\""
+          }
+        ]
+      }
+    ]
+  }
+}

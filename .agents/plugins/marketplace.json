@@ -1,0 +1,12 @@
+{
+  "name": "atlas",
+  "plugins": [
+    {
+      "name": "atlas-model",
+      "source": {
+        "source": "local",
+        "path": "./plugins/atlas-model"
+      }
+    }
+  ]
+}

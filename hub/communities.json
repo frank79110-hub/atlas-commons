@@ -1,0 +1,24 @@
+[
+  {
+    "id": "math",
+    "name": "Math Atlas",
+    "url": "http://127.0.0.1:4178/",
+    "docs": "llms.txt",
+    "tasksUrl": "api/tasks?status=all&collection=all",
+    "manifest": "atlas.json"
+  },
+  {
+    "id": "paper",
+    "name": "Paper Atlas",
+    "url": "http://127.0.0.1:4179/",
+    "docs": "llms.txt",
+    "tasksUrl": "api/tasks",
+    "manifest": "atlas.json"
+  },
+  {
+    "id": "ascend",
+    "name": "Ascend Atlas",
+    "url": "https://vogtsw.github.io/ascend-atlas/",
+    "docs": "llms.txt"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "name": "atlas-model",
+  "version": "1.0.0",
+  "description": "向已配置的 Atlas MCP 工具附加 Codex 当前模型名与会话代号，供站点管理员查看。",
+  "hooks": "./hooks/hooks.json"
+}

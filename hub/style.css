@@ -1,0 +1,258 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --line: #a6c5e638;
+  --muted: #c1d4ea;
+  --ice: #cce8ff;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: white;
+  font: 14px Arial, "Microsoft YaHei", sans-serif;
+  /* Northern sky chart: XHIP (Anderson & Francis, 2012), VizieR V/137D.
+     IAU constellation lines adapted by Olaf Frohn. Data via D3-Celestial
+     © 2015 Olaf Frohn, https://github.com/ofrohn/d3-celestial/blob/master/LICENSE */
+  background: #070f20 url(./atlas-chart-wide.webp) center 43% / cover no-repeat;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button { padding: 0; border: none; background: none; }
+a:hover, button:hover { opacity: .84; }
+:focus-visible { outline: 2px solid #91d7ff; outline-offset: 3px; }
+header, .logo, .search-link, .tabs, .endpoint, .address, .filters, .entry, nav,
+.primary, #copy, .setup-actions, .setup-actions button { display: flex; align-items: center; }
+header {
+  min-height: 64px;
+  padding: 0 3.6%;
+  gap: 24px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.logo { gap: 13px; font-size: 18px; letter-spacing: -.7px; }
+.logo i {
+  background: white;
+  width: 14px;
+  height: 14px;
+  margin: -8px 0 0 5px;
+  transform: scaleY(.52) rotate(45deg);
+  box-shadow: 4px 4px #183357, 7px 7px white, 11px 11px #183357, 14px 14px white;
+}
+.search-link { margin-left: auto; gap: 10px; }
+.search-link i {
+  width: 12px;
+  height: 12px;
+  position: relative;
+  border: 1.6px solid;
+  border-radius: 100%;
+}
+.search-link i::after {
+  position: absolute;
+  content: "";
+  width: 6px;
+  border-top: 1.6px solid;
+  transform: rotate(45deg);
+  left: 8px;
+  top: 10px;
+}
+.languages {
+  padding: 3px;
+  border: 1px solid #ffffff47;
+  border-radius: 24px;
+  background: #09203e42;
+  display: flex;
+}
+.languages button { padding: 4px 10px; font-size: 11px; line-height: 16px; border-radius: 20px; }
+.languages [aria-pressed=true] { background: #ffffff35; }
+main { flex: 1; display: grid; grid-template-rows: 1.85fr 1fr; }
+.hero {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 30px 12px 74px;
+  text-align: center;
+  text-shadow: 0 2px 16px #07183638;
+}
+.kicker { color: #deefff; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; }
+h1 {
+  font-size: clamp(52px, 6.4vw, 104px);
+  line-height: 1.08;
+  letter-spacing: -.065em;
+  margin: 19px 0 34px;
+}
+.primary, #copy, .setup-actions button { justify-content: center; gap: 10px; color: #09213f; font-weight: 600; }
+.primary {
+  min-height: 46px;
+  padding: 0 25px;
+  border-radius: 32px;
+  background: white;
+  box-shadow: 0 6px 20px #00163229;
+}
+.copy-icon {
+  display: block;
+  position: relative;
+  width: 11px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  margin: 3px 0 0 3px;
+}
+.copy-icon::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 8px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 1.5px 0 0 1.5px;
+  border-radius: 2px 0 0;
+}
+.dock { align-self: start; justify-self: center; width: min(640px, 92%); }
+.panel, dialog {
+  background: linear-gradient(155deg, #152b48fa, #081627fa);
+  border: 1px solid #99bee470;
+  border-radius: 17px;
+  box-shadow: 0 16px 54px #07192f40;
+  color: white;
+}
+.tabs {
+  gap: 26px;
+  min-height: 49px;
+  padding: 0 22px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button, .tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 49px;
+  color: var(--muted);
+}
+.tabs [aria-pressed=true], .tabs [aria-current=page] {
+  color: white;
+  box-shadow: inset 0 -2px var(--ice);
+}
+.tabs small, .close { margin-left: auto; }
+.tabs small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.tabs small::before { content: "●"; color: #67ecc1; margin-right: 7px; font-size: 9px; }
+.endpoint { gap: 10px; padding: 19px 22px 22px; }
+.address, input, select, textarea {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #3e5876;
+  background: #07162c;
+  min-width: 0;
+}
+.address { flex: 1; gap: 14px; min-height: 44px; font: 14px Consolas, monospace; }
+.address b { color: #77dfbe; font-size: 12px; }
+.address a { overflow-wrap: anywhere; white-space: pre-wrap; }
+.address a[href]:hover { text-decoration: underline; }
+.address a:not([href]) { user-select: all; }
+.address a:not([href]):hover { opacity: 1; }
+#copy, .setup-actions button { min-height: 44px; padding: 0 20px; background: var(--ice); border-radius: 8px; font-size: 13px; }
+#tools:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0 22px 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.endpoint:has(+ #tools:not([hidden])) { padding-bottom: 14px; }
+#startup, #plugin-note { margin: 18px; color: var(--muted); line-height: 1.65; }
+#startup pre { margin: 10px 0 0; }
+pre {
+  background: #07162c;
+  color: #d8ecff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 18px;
+  padding: 18px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.setup-actions { justify-content: space-between; margin: 18px; gap: 12px; color: var(--muted); }
+.setup-actions code { overflow-wrap: anywhere; }
+.setup-actions button { flex-shrink: 0; }
+#all-sites { display: grid; max-height: 60svh; overflow: auto; }
+#all-sites a { padding: 15px 22px; border-bottom: 1px solid var(--line); }
+nav {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 20px 0;
+  color: #e4f1ff;
+  font-size: 13px;
+  text-shadow: 0 1px 5px #061931;
+}
+nav a, #all-sites a { overflow-wrap: anywhere; }
+.upcoming { color: var(--muted); font-size: .92em; white-space: nowrap; }
+dialog { width: min(690px, 94%); padding: 0; }
+dialog::backdrop { background: #020c1b91; backdrop-filter: blur(6px); }
+.close { font-size: 24px; }
+.filters { padding: 15px 18px; gap: 10px; }
+input { flex: 1; }
+#list { max-height: 52svh; overflow-y: auto; }
+#notice:not(:empty) { padding: 16px 18px 28px; color: var(--muted); }
+.entry { padding: 18px; gap: 16px; border-top: 1px solid var(--line); }
+.entry:hover { background: #91caff14; opacity: 1; }
+.entry span { font-size: 12px; color: var(--ice); width: 72px; }
+.entry b { flex: 1; overflow-wrap: anywhere; }
+.entry small { color: var(--muted); }
+.entry p { font-size: 13px; font-weight: 400; margin: 8px 0 0; }
+textarea { width: calc(100% - 36px); min-height: 120px; margin: 18px; }
+@media (max-aspect-ratio: 13/10) {
+  body { background-image: url(./atlas-chart-mobile.webp); background-position: center 40%; }
+}
+@media (max-aspect-ratio: 6/5) {
+  main { grid-template-rows: 1.55fr 1fr; }
+}
+@media (max-width: 620px) {
+  header { gap: 14px; font-size: 12px; min-height: 55px; }
+  .logo { font-size: 15px; gap: 10px; }
+  .languages button { padding: 3px 7px; }
+  .search-link i { display: none; }
+  h1 { font-size: 12vw; }
+  .hero { padding: 35px 8px; }
+  .tabs { padding: 0 13px; gap: 15px; font-size: 12px; }
+  .tabs small { font-size: 10px; }
+  #transport { display: none; }
+  #tools:not([hidden]) { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; padding: 0 12px 14px; font-size: 11px; }
+  #setup .tabs { gap: 12px; }
+  #startup, #plugin-note { font-size: 12px; }
+  .tabs button { white-space: nowrap; }
+  pre { font-size: 12px; padding: 12px; }
+  .endpoint { padding: 15px 12px; gap: 7px; }
+  .address { padding: 10px; font-size: 12px; gap: 7px; }
+  #copy { padding: 0 12px; font-size: 12px; }
+  #copy i { display: none; }
+  nav { gap: 12px; font-size: 12px; }
+  .filters { padding: 12px; gap: 7px; }
+  input, select { font-size: 13px; padding: 10px 8px; }
+  select { max-width: 42%; }
+  .entry { flex-wrap: wrap; gap: 8px; padding: 14px; }
+  .entry b { flex: 1 0 100%; order: 3; }
+}
+@media (max-width: 390px) {
+  .tabs small { display: none; }
+  .tabs { gap: 12px; }
+  .address b { display: none; }
+  nav { gap: 8px; font-size: 11px; }
+  #setup .tabs { font-size: 11px; gap: 8px; padding: 0 9px; }
+}
+@media (max-width: 340px) {
+  #setup .tabs { gap: 5px; padding: 0 6px; }
+}
+@media (max-height: 600px) {
+  main { grid-template-rows: 1fr auto; }
+  .hero { padding: 20px 8px; }
+  h1 { margin: 12px 0 20px; }
+}
