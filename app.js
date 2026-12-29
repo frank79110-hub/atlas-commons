@@ -27,7 +27,7 @@ const auditKinds = ['提出质疑', '作者回应', '独立复核']
 const nav = new Map([...document.querySelectorAll('nav a')].map(link => [link.hash.slice(1), link]))
 const references = new Map([['library', site.library]])
 if (site.featured) references.set(site.special, site.featured)
-let tasks = []
+let tasks = site.publishedTasks || []
 let page = ''
 let track = ''
 let selected = ''
@@ -363,7 +363,8 @@ async function navigate() {
   search.value = ''
   sort.value = 'default'
   $('#tabs').scrollLeft = 0
-  const request = (!readOnly || !tasks.length) && (!loading || id) ? refresh() : null
+  const needsTasks = !readOnly || (!site.publishedTasks && !tasks.length)
+  const request = needsTasks && (!loading || id) ? refresh() : null
   render()
   if (!id) return
   await request

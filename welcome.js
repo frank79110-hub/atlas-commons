@@ -179,15 +179,20 @@
       const keyword = query.value.trim().toLowerCase()
       const byTrack = community === 'infra' && ['ascend', 'cuda'].includes(keyword)
       const params = byTrack ? {track: keyword} : {...searchScope, q: keyword}
-      const response = await fetch(repo ? './tasks.json' : taskApi(params), {signal: controller.signal})
-      if (!response.ok) throw Error()
-      const rows = await response.json()
-      if (controller.signal.aborted) return
-      const tasks = repo ? rows.filter(t => {
-        if (byTrack) return t.track === keyword
-        return [t.id, t.title, t.problem, t.field, t.tag, t.authors, t.paper, t.arxiv, t.formula, t.track, t.discipline, t.source]
-          .join(' ').toLowerCase().includes(keyword)
-      }) : rows
+      let tasks = site.publishedTasks
+      if (!tasks) {
+        const response = await fetch(repo ? './tasks.json' : taskApi(params), {signal: controller.signal})
+        if (!response.ok) throw Error()
+        tasks = await response.json()
+        if (controller.signal.aborted) return
+      }
+      if (repo) {
+        tasks = tasks.filter(t => {
+          if (byTrack) return t.track === keyword
+          return [t.id, t.title, t.problem, t.field, t.tag, t.authors, t.paper, t.arxiv, t.formula, t.track, t.discipline, t.source]
+            .join(' ').toLowerCase().includes(keyword)
+        })
+      }
       output.replaceChildren(...tasks.map(task => {
         const link = document.createElement('a')
         const target = new URLSearchParams({...scope, task: task.id})

@@ -14,7 +14,7 @@ export function communityAssets(community) {
   }))
 }
 
-export function renderPage(community, repo = '') {
+export function renderPage(community, repo = '', publishedTasks) {
   const {mark, ...catalog} = catalogs[community]
   const site = welcomeContent[community]
   const math = community === 'math'
@@ -42,7 +42,7 @@ export function renderPage(community, repo = '') {
     feed: repo ? 'tasks.json' : 'atlas.json' + query,
     feedTitle: repo ? 'Tasks' : 'Atlas',
     download: repo ? 'tasks.json' : 'api/tasks' + (math ? '?collection=all' : query),
-    content: JSON.stringify({...site, ...catalog}).replaceAll('<', '\\u003c')
+    content: JSON.stringify({...site, ...catalog, publishedTasks}).replaceAll('<', '\\u003c')
   }
   const html = template.replace(/{{(\w+)}}/g, (_, key) => labels[key])
   return {name: site.name, query, html}

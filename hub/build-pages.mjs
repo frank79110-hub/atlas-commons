@@ -17,7 +17,7 @@ const write = (file, content) => writeFileSync(join(output, file), content)
 function publishCommunity(id, name, rows) {
   mkdirSync(join(output, id), {recursive: true})
   for (const [file, asset] of communityAssets(id)) copyFileSync(asset.source, join(output, id, file))
-  write(id + '/index.html', renderPage(id, repo).html)
+  write(id + '/index.html', renderPage(id, repo, rows).html)
   write(id + '/tasks.json', JSON.stringify(rows))
   write(id + '/llms.txt', `# ${name}
 Read-only tasks: ./tasks.json (array). Resolve URLs relative to this document.
