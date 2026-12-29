@@ -62,14 +62,15 @@ function siteManifest(community) {
   return {version: manifest.version, community, tools}
 }
 
-function siteInstructions(community, name, query) {
+function siteInstructions(community, name, query, track) {
   if (!community) return instructions
-  const trackRule = community === 'infra'
-    ? `Every new task requires track ("ascend" or "cuda"). Filter tasks by adding &track=ascend or &track=cuda.
-For Ascend Atlas tasks use &track=ascend&q=Ascend%20Atlas. Follow source for the upstream issue.
-Call list_ascend_tasks({}) via Atlas Commons MCP for recent open tasks on GitHub.
-`
-    : ''
+  let trackRule = ''
+  if (community === 'infra') {
+    trackRule = track
+      ? `Atlas Commons MCP: search_tasks({"community":"infra","track":"${track}"}). Include track="${track}" in new tasks.\n`
+      : 'Subsites: ./?community=infra&subsite=ascend and ./?community=infra&subsite=cuda. New tasks require track ("ascend" or "cuda"). Filter by &track=ascend or &track=cuda.\n'
+    if (track !== 'cuda') trackRule += 'Call list_ascend_tasks({}) via Atlas Commons MCP for recent open tasks on GitHub. Follow source for the upstream issue.\n'
+  }
   const records = instructions.slice(instructions.indexOf('## Contributions'))
   return `# ${name}
 Use JSON with UTF-8. Keep ${query} on every request. IDs and requestId values are scoped to this community.
@@ -92,7 +93,8 @@ function createSite(community) {
     const result = classify(task)
     if (community) {
       result.community = community
-      result.href = query + '&task=' + task.id + '#tasks'
+      const path = community === 'infra' && task.track ? query + '&subsite=' + task.track : query
+      result.href = path + '&task=' + task.id + '#tasks'
       result.status ??= 'open'
     }
     return result
@@ -112,6 +114,11 @@ function createSite(community) {
 // Only registered communities determine storage paths. The unscoped URL keeps its original log.
 const sites = new Map([[null, createSite(null)]])
 for (const id of Object.keys(domainTasks)) sites.set(id, createSite(id))
+// Both platform sites share Infra's contribution log and stable task IDs.
+const infraPages = new Map(tracks.map(track => {
+  const {html, name, query} = renderPage('infra', '', undefined, {track})
+  return [track, {html, docs: siteInstructions('infra', name, query, track)}]
+}))
 const assets = communityAssets('infra')
 
 const files = new Map([
@@ -128,9 +135,12 @@ http.createServer(async (req, res) => {
     const community = searchParams.get('community')
     const site = sites.get(community)
     if (!site || searchParams.getAll('community').length > 1) return send(404, {error: '未知社区'})
+    const subsite = searchParams.get('subsite')
+    const page = subsite === null ? site : community === 'infra' && infraPages.get(subsite)
+    if (!page || searchParams.getAll('subsite').length > 1) return send(404, {error: '未知小类站'})
     if (req.method === 'GET') {
-      if (pathname === '/') return send(200, site.html, 'text/html')
-      if (pathname === '/llms.txt') return send(200, site.docs, 'text/plain')
+      if (pathname === '/') return send(200, page.html, 'text/html')
+      if (pathname === '/llms.txt') return send(200, page.docs, 'text/plain')
       if (pathname === '/atlas.json') return send(200, site.manifest)
       if (pathname.startsWith('/community/')) {
         const asset = assets.get(pathname.slice('/community/'.length))
@@ -138,7 +148,8 @@ http.createServer(async (req, res) => {
       }
       if (files.has(pathname)) return send(200, readFileSync(pathname.slice(1)), files.get(pathname))
       if (pathname === '/api/tasks') {
-        const {q = '', discipline, publicationType, journalRank, field, track} = Object.fromEntries(searchParams)
+        const {q = '', discipline, publicationType, journalRank, field, track = subsite} = Object.fromEntries(searchParams)
+        if (subsite && track !== subsite) return send(400, {error: 'track 与当前小类站不匹配'})
         if (track && (community !== 'infra' || !tracks.includes(track))) {
           return send(400, {error: '仅 Infra 支持 track=ascend 或 track=cuda'})
         }

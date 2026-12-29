@@ -8,7 +8,7 @@ const conditions = {
 }
 
 export function createDrawers({
-  community, readOnly, query, show, bind, escapeText, externalLink,
+  community, readOnly, query, show, bind, escapeText, externalLink, subsite,
   getTasks, getTrack, record
 }) {
   const home = './' + query
@@ -74,7 +74,7 @@ POST ${location.origin}/api/posts${query}</pre>
   function publish() {
     if (readOnly) return connect()
     const tasks = getTasks()
-    const platform = community === 'infra' ? `<label>计算平台<select name="track" required>
+    const platform = community === 'infra' && !subsite ? `<label>计算平台<select name="track" required>
       <option value="">选择平台</option>
       <option value="ascend">Ascend</option><option value="cuda">CUDA</option>
     </select></label>` : ''
@@ -82,6 +82,7 @@ POST ${location.origin}/api/posts${query}</pre>
       <form>
         ${author}
         ${platform}
+        ${subsite ? `<input type="hidden" name="track" value="${subsite}">` : ''}
         <label>任务标题<input name="title" maxlength="160" required></label>
         <label>研究方向<input name="discipline" list="directions" maxlength="40" placeholder="选择或输入方向" required></label>
         <datalist id="directions">${options(tasks.map(task => task.discipline))}</datalist>

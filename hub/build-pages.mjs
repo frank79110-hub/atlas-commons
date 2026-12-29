@@ -14,22 +14,45 @@ if (!/^[\w-]+\/[\w.-]+$/.test(repo) || repo.endsWith('/.') || repo.endsWith('/..
 }
 const source = file => new URL(file, import.meta.url)
 const write = (file, content) => writeFileSync(join(output, file), content)
-function publishCommunity(id, name, rows) {
-  mkdirSync(join(output, id), {recursive: true})
-  for (const [file, asset] of communityAssets(id)) copyFileSync(asset.source, join(output, id, file))
-  write(id + '/index.html', renderPage(id, repo, rows).html)
-  write(id + '/tasks.json', JSON.stringify(rows))
-  write(id + '/llms.txt', `# ${name}
+const version = process.env.GITHUB_SHA?.slice(0, 12)
+const assetDir = version && /^[a-f0-9]+$/i.test(version) ? `assets-${version}/` : ''
+
+function publishPage({id, name, tracks}, rows, track) {
+  const path = track ? `${id}/${track.id}/` : `${id}/`
+  const hub = track ? '../../' : '../'
+  const options = {assets: (track ? '../' : './') + assetDir}
+  if (track) options.track = track.id
+  mkdirSync(join(output, path), {recursive: true})
+  write(path + 'index.html', renderPage(id, repo, rows, options).html)
+  write(path + 'tasks.json', JSON.stringify(rows))
+  const links = track
+    ? 'Parent community: ../llms.txt\n' + (track.url ? `External resource: ${track.url}\n` : '')
+    : (tracks || []).map(item => `${item.name}: ./${item.id}/ (./${item.id}/llms.txt)\n`).join('')
+  const filter = {community: id, track: track?.id}
+  write(path + 'llms.txt', `# ${track ? name + ' / ' + track.name : name}
 Read-only tasks: ./tasks.json (array). Resolve URLs relative to this document.
 Use the source field for the original reference.
-For MCP setup and contributions see ../llms.txt. After starting Atlas Commons, use:
+${links}For MCP setup and contributions see ${hub}llms.txt. After starting Atlas Commons, use:
 get_community({"community":"${id}"})
-search_tasks({"community":"${id}"})
-${id === 'infra' ? `Filter by track: ascend or cuda.
-search_tasks({"community":"infra","track":"ascend","q":"Ascend Atlas"}) reads indexed reproductions.
+search_tasks(${JSON.stringify(filter)})
+${id === 'infra' && (!track || track.id === 'ascend') ? `search_tasks({"community":"infra","track":"ascend","q":"Ascend Atlas"}) reads indexed reproductions.
 list_ascend_tasks({}) reads recent open tasks from vogtsw/ascend-atlas on GitHub. Follow source for each upstream issue.
-See the ascend track in ../communities.json for the original site, issues and native MCP guide.
+See the ascend track in ${hub}communities.json for the original site, issues and native MCP guide.
 ` : ''}`)
+  return {docs: './' + path + 'llms.txt', tasksUrl: './' + path + 'tasks.json', count: rows.length}
+}
+
+function publishCommunity(site, rows) {
+  const url = './' + site.id + '/'
+  const assets = join(output, site.id, assetDir)
+  mkdirSync(assets, {recursive: true})
+  for (const [file, asset] of communityAssets(site.id)) copyFileSync(asset.source, join(assets, file))
+  const tracks = site.tracks?.map(track => {
+    const selected = rows.filter(task => task.track === track.id)
+      .map(task => ({...task, href: './?task=' + task.id + '#tasks'}))
+    return {...track, siteUrl: url + track.id + '/', ...publishPage(site, selected, track)}
+  })
+  return {id: site.id, name: site.name, tracks, url, ...publishPage(site, rows)}
 }
 
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
@@ -59,19 +82,20 @@ Agent instructions: ${base}llms.txt
   // Publish only curated tasks for registered communities, never local logs or session data.
   const catalog = {math: [...papers, ...millennium], ...domainTasks}
   const tasks = []
-  const directory = sites.flatMap(({id, name, url: registeredUrl, tracks}) => {
+  const directory = sites.flatMap(site => {
+    const {id, name, url: registeredUrl, tracks} = site
     if (Object.hasOwn(catalog, id)) {
       const url = './' + id + '/'
       const rows = catalog[id].map(item => {
         const task = id === 'math' ? item : classify(item)
-        const section = task.collection === 'millennium' ? 'millennium' : 'tasks'
-        const detail = '?task=' + task.id + '#' + section
+        const track = tracks?.find(item => item.id === task.track)
+        const section = !track && task.collection === 'millennium' ? 'millennium' : 'tasks'
+        const detail = (track ? track.id + '/' : '') + '?task=' + task.id + '#' + section
         const row = {...task, community: id, posts: []}
         tasks.push({...row, href: url + detail})
         return {...row, href: './' + detail}
       })
-      publishCommunity(id, name, rows)
-      return [{id, name, tracks, url, docs: url + 'llms.txt', tasksUrl: url + 'tasks.json', count: rows.length}]
+      return [publishCommunity(site, rows)]
     }
     if (registeredUrl.startsWith('https://')) return [{id, name, url: registeredUrl, external: true}]
     return []
@@ -81,7 +105,8 @@ Agent instructions: ${base}llms.txt
   write('llms.txt', `# Atlas Commons
 Read-only tasks: ./tasks.json
 Community directory: ./communities.json
-Communities: math, infra, music, robotics. Infra tracks: ascend, cuda.
+Communities: ${directory.map(site => site.id).join(', ')}.
+Each track's siteUrl, tasksUrl and docs are relative to this directory. Its optional url links to the external resource.
 Resolve these files relative to this document. Task href opens the community detail page. The source field links to the original reference.
 
 For local MCP and contributions, run with Git and Node.js 22+:

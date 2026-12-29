@@ -123,6 +123,8 @@ dialog::backdrop{background:#171a2059}
 .skyOptions{gap:25px}
 .skyRepo{font-weight:550}
 .skyRepo svg{width:20px;height:20px}
+.parentLink { display: inline-flex; align-items: center; gap: 14px; font-weight: 600; }
+.parentLink::before { content: '/'; font-weight: 400; color: #c4d8f4; }
 .skyLang{border:1px solid #ffffff40;border-radius:99px;padding:3px;gap:0;background:#081d3b33}
 .skyLang button{color:#dceaff;font-size:13px;text-align:center;padding:4px 11px;border-radius:99px}
 .skyLang [aria-pressed=true]{background:#ffffff30;color:white}
@@ -139,8 +141,8 @@ dialog::backdrop{background:#171a2059}
   grid-template-columns: repeat(2, minmax(0, 186px));
   justify-content: center;
   gap: clamp(10px, 3vw, 18px);
-  margin-bottom: -30px;
 }
+.platformPaths:has(.skyEnter + a) { margin-bottom: -30px; }
 #welcome .platformPaths .skyEnter { width: 100%; padding-inline: 6px; gap: 9px; }
 #welcome .platformPaths > :last-child .skyEnter:not(:hover) {
   color: white;
@@ -233,6 +235,9 @@ dialog::backdrop{background:#171a2059}
  .skyFoot{font-size:12px}
 }
 @media(max-width:380px){
+ .skyOptions:has(.parentLink) { gap: 7px; }
+ .parentLink { gap: 6px; font-size: 12px; }
+ .skyBrand:has(+ .skyOptions .parentLink) { font-size: 14px; }
  .publicOnly{max-width:88px;line-height:1.35}
  .publicOnly b{flex-shrink:0}
  .connectModes{gap:12px}

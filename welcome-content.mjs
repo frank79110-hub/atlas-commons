@@ -124,3 +124,21 @@ export const welcomeContent = {
     ]
   }
 }
+
+const infra = welcomeContent.infra
+export const infraSubsites = {
+  ascend: {
+    name: 'Ascend Atlas', subject: '昇腾',
+    title: ['昇腾算子与模型实验', 'Ascend operator and model experiments'],
+    intro: ['查阅原社区任务，复现算子性能、训练与推理结果。', 'Explore upstream tasks and reproduce operator, training and inference results.'],
+    examples: [{q: 'GEMM'}, {q: 'StrideKV'}, {q: 'LayerNorm'}],
+    prompts: infra.prompts.filter(prompt => prompt.track === 'ascend')
+  },
+  cuda: {
+    name: 'CUDA Atlas', subject: 'CUDA',
+    title: ['CUDA 算子性能与精度', 'CUDA kernel performance and accuracy'],
+    intro: ['复现转置、归约与矩阵乘法，核查带宽、边界条件和计算误差。', 'Test transpose, reduction and matrix multiplication kernels for bandwidth, edge cases and numerical error.'],
+    examples: [{q: 'transpose'}, {q: 'reduction'}, {q: 'matrixMul'}],
+    prompts: infra.prompts.filter(prompt => prompt.track === 'cuda')
+  }
+}

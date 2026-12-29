@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {welcomeContent} from './welcome-content.mjs'
+import {welcomeContent, infraSubsites} from './welcome-content.mjs'
 import {catalogs} from './catalog.mjs'
 import {sites} from './hub/communities.mjs'
 
@@ -16,43 +16,68 @@ export function communityAssets(community) {
   }))
 }
 
-function entryLinks(community, query) {
-  const tracks = sites.find(site => site.id === community)?.tracks
-  const ascend = tracks?.find(track => track.id === 'ascend')
-  const cuda = tracks?.find(track => track.id === 'cuda')
-  if (community !== 'infra' || !ascend || !cuda) return {
+function entryLinks(community, repo, track) {
+  const labels = {
     entryLinks: '<a class="skyEnter" href="#tasks"><span data-en="Explore community">进入社区</span><svg><use href="#arrow"/></svg></a>',
     trackGuide: '', platformLinks: ''
   }
-  const filter = (query ? query + '&amp;' : '?') + 'track='
-  return {
-    entryLinks: `<div class="platformPaths">
+  if (community !== 'infra') return labels
+  const tracks = sites.find(site => site.id === community)?.tracks || []
+  const ascend = tracks.find(item => item.id === 'ascend')
+  const cuda = tracks.find(item => item.id === 'cuda')
+  if (!ascend || !cuda) return labels
+  const external = 'target="_blank" rel="noopener noreferrer"'
+  const child = id => repo ? './' + id + '/' : '?community=infra&amp;subsite=' + id
+  if (!track) {
+    labels.entryLinks = `<div class="platformPaths">
         <div>
-          <a class="skyEnter" href="${ascend.url}" target="_blank" rel="noopener noreferrer">Ascend Atlas<svg><use href="#external"/></svg></a>
-          <a href="${filter}ascend#tasks"><span data-en="Ascend tasks">昇腾任务</span><svg><use href="#arrow"/></svg></a>
+          <a class="skyEnter" href="${child('ascend')}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
+          <a href="${ascend.url}" ${external}><span data-en="Original site">昇腾原站</span><svg><use href="#external"/></svg></a>
         </div>
         <div>
-          <a class="skyEnter" href="${filter}cuda#tasks">CUDA<svg><use href="#arrow"/></svg></a>
-          <a href="${cuda.url}" target="_blank" rel="noopener noreferrer"><span data-en="CUDA docs">CUDA 文档</span><svg><use href="#external"/></svg></a>
+          <a class="skyEnter" href="${child('cuda')}">CUDA Atlas<svg><use href="#arrow"/></svg></a>
+          <a href="${cuda.url}" ${external}><span data-en="CUDA docs">CUDA 文档</span><svg><use href="#external"/></svg></a>
         </div>
-      </div>`,
-    trackGuide: ascend.mcpGuide ? `<a href="${ascend.mcpGuide}" target="_blank" rel="noopener noreferrer">Ascend MCP<svg><use href="#external"/></svg></a>` : '',
-    platformLinks: `<button id="ascendLatest" data-issues="${ascend.issues || ascend.url}">最新昇腾任务</button>
-          <a href="${ascend.url}#tasks" target="_blank" rel="noopener noreferrer">Ascend Atlas ↗</a>
-          <a href="${cuda.url}" target="_blank" rel="noopener noreferrer">CUDA 文档 ↗</a>`
+      </div>`
+  } else {
+    labels.entryLinks = '<a class="skyEnter" href="#tasks"><span data-en="Browse tasks">进入任务广场</span><svg><use href="#arrow"/></svg></a>'
+    if (track === 'ascend') {
+      labels.entryLinks = `<div class="platformPaths"><div>${labels.entryLinks}</div>
+        <div><a class="skyEnter" href="${ascend.url}" ${external}><span data-en="Original site">进入原站</span><svg><use href="#external"/></svg></a></div>
+      </div>`
+    }
   }
+  if (track !== 'cuda') {
+    labels.trackGuide = `<a href="${ascend.mcpGuide}" ${external}>Ascend MCP<svg><use href="#external"/></svg></a>`
+    labels.platformLinks = `<button id="ascendLatest" data-issues="${ascend.issues}">最新昇腾任务</button>
+          <a href="${ascend.url}#tasks" ${external}>Ascend Atlas ↗</a>`
+  }
+  if (track !== 'ascend') labels.platformLinks += `<a href="${cuda.url}" ${external}>CUDA 文档 ↗</a>`
+  return labels
 }
 
-export function renderPage(community, repo = '', publishedTasks) {
+export function renderPage(community, repo = '', publishedTasks, {track = '', assets} = {}) {
   const {mark, ...catalog} = catalogs[community]
-  const site = welcomeContent[community]
+  const site = {...welcomeContent[community]}
   const math = community === 'math'
-  const query = !repo && !math ? '?community=' + community : ''
+  const parentQuery = !repo && !math ? '?community=' + community : ''
+  const query = parentQuery && track ? parentQuery + '&subsite=' + track : parentQuery
+  const hub = repo ? (track ? '../../' : '../') : 'http://127.0.0.1:4180/'
+  const parent = repo ? '../' : './' + parentQuery
+  if (track) {
+    const child = infraSubsites[track]
+    Object.assign(site, child, {
+      labTitle: ['查询' + child.subject + '任务', 'Search ' + child.name],
+      api: [{label: ['本站任务', 'Site tasks'], params: {track}}]
+    })
+    catalog.library = catalog.library.filter(([platform]) => platform.toLowerCase() === track)
+    if (track === 'ascend') catalog.featured = catalog.featured.filter(([, name]) => name !== 'NCCL Tests')
+  }
   const sections = math
     ? {posts: '社区讨论', pending: '待核实'}
     : {reports: '复现报告', audit: '质疑与回应', posts: '社区讨论'}
   const labels = {
-    community, repo, query, mark,
+    community, repo, query: query.replaceAll('&', '&amp;'), mark,
     name: site.name, subject: site.subject, wordmark: site.name.toUpperCase(),
     title: site.title[0], titleEn: site.title[1], intro: site.intro[0], introEn: site.intro[1],
     special: catalog.special, specialLabel: catalog.specialLabel, specialEn: catalog.specialEn,
@@ -62,14 +87,15 @@ export function renderPage(community, repo = '', publishedTasks) {
     publish: math ? '推荐问题' : '发起复现',
     guide: math ? '收录标准' : '核查指南',
     hidden: repo ? 'hidden' : '',
-    ...entryLinks(community, query),
+    ...entryLinks(community, repo, track),
     communityTabs: repo ? '' : Object.entries(sections).map(([id, title]) => `<a href="#${id}">${title}</a>`).join(''),
-    hub: repo ? '../' : 'http://127.0.0.1:4180/',
-    assets: query ? './community/' : './',
-    feed: repo ? 'tasks.json' : 'atlas.json' + query,
+    hub, backUrl: track ? parent : hub, backLabel: track ? 'Infra' : '社区总站',
+    parentLink: track ? `<a class="parentLink" href="${parent}">Infra</a>` : '',
+    assets: assets || (parentQuery ? './community/' : track ? '../' : './'),
+    feed: repo ? 'tasks.json' : 'atlas.json' + parentQuery,
     feedTitle: repo ? 'Tasks' : 'Atlas',
-    download: repo ? 'tasks.json' : 'api/tasks' + (math ? '?collection=all' : query),
-    content: JSON.stringify({...site, ...catalog, publishedTasks}).replaceAll('<', '\\u003c')
+    download: repo ? 'tasks.json' : 'api/tasks' + (math ? '?collection=all' : parentQuery) + (track ? '&amp;track=' + track : ''),
+    content: JSON.stringify({...site, ...catalog, track, query, publishedTasks}).replaceAll('<', '\\u003c')
   }
   const html = template.replace(/{{(\w+)}}/g, (_, key) => labels[key])
   return {name: site.name, query, html}

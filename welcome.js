@@ -4,7 +4,7 @@
   const all = selector => root.querySelectorAll(selector)
   const {community, repo} = document.documentElement.dataset
   const site = JSON.parse(document.querySelector('#site-content').textContent)
-  const scope = !repo && community !== 'math' ? {community} : {}
+  const scope = Object.fromEntries(new URLSearchParams(site.query))
   const searchScope = community === 'math' ? {collection: 'all'} : {}
   const choices = find('#connectChoices')
   const code = find('#connectText')
@@ -177,7 +177,7 @@
     output.textContent = text('查询中…', 'Searching…')
     try {
       const keyword = query.value.trim().toLowerCase()
-      const byTrack = community === 'infra' && ['ascend', 'cuda'].includes(keyword)
+      const byTrack = community === 'infra' && !site.track && ['ascend', 'cuda'].includes(keyword)
       const params = byTrack ? {track: keyword} : {...searchScope, q: keyword}
       let tasks = site.publishedTasks
       if (!tasks) {
@@ -196,8 +196,7 @@
       output.replaceChildren(...tasks.map(task => {
         const link = document.createElement('a')
         const target = new URLSearchParams({...scope, task: task.id})
-        if (task.track) target.set('track', task.track)
-        link.href = '?' + target + (task.collection === 'millennium' ? '#millennium' : '#tasks')
+        link.href = task.href || '?' + target + (task.collection === 'millennium' ? '#millennium' : '#tasks')
         link.textContent = task.title + ' · ' + task.field + ' →'
         return link
       }))

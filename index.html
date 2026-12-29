@@ -31,6 +31,7 @@
         <a class="skyRepo" href="{{hub}}" aria-label="社区总站">
           <svg><use href="#home"/></svg><span data-en="Atlas Commons">社区总站</span>
         </a>
+        {{parentLink}}
         <div class="skyLang" role="group" aria-label="Language">
           <button data-lang="zh" aria-pressed="true">中文</button>
           <button data-lang="en" aria-pressed="false">EN</button>
@@ -109,7 +110,7 @@
           {{communityTabs}}
         </nav>
         <div class="actions">
-          <a class="hub" href="{{hub}}" aria-label="社区总站"><svg><use href="#home"/></svg><span>社区总站</span></a>
+          <a class="hub" href="{{backUrl}}" aria-label="{{backLabel}}"><svg><use href="#home"/></svg><span>{{backLabel}}</span></a>
           <button class="primary" id="publish" {{hidden}}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>{{publish}}</button>
         </div>
       </div>

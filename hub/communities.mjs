@@ -12,25 +12,40 @@ function httpUrl(value, base) {
   return url.href
 }
 
-export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest, tracks}) => {
-  if (typeof id !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(id) || ids.has(id)) {
-    throw Error('Invalid or duplicate community ID: ' + id)
+function register(id, name, seen, kind) {
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(id) || seen.has(id)) {
+    throw Error('Invalid or duplicate ' + kind + ' ID: ' + id)
   }
   if (typeof name !== 'string' || !name.trim()) throw Error('Missing name for ' + id)
-  ids.add(id)
+  seen.add(id)
+}
+
+function withParameter(base, key, value) {
+  const url = new URL(base)
+  url.searchParams.set(key, value)
+  return url.href
+}
+
+export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest, tracks}) => {
+  register(id, name, ids, 'community')
   const site = {id, name, url: httpUrl(url)}
+  if (docs) site.docs = httpUrl(docs, site.url)
+  if (mcp) site.mcp = httpUrl(mcp, site.url)
+  if (tasksUrl) site.tasksUrl = httpUrl(tasksUrl, site.url)
+  else site.external = true
   if (tracks) {
+    const seen = new Set()
     site.tracks = tracks.map(track => {
-      const entry = {id: track.id, name: track.name, url: httpUrl(track.url)}
+      register(track.id, track.name, seen, 'track in ' + id)
+      const entry = {id: track.id, name: track.name, siteUrl: withParameter(site.url, 'subsite', track.id)}
+      if (site.docs) entry.docs = withParameter(site.docs, 'subsite', track.id)
+      if (site.tasksUrl) entry.tasksUrl = withParameter(site.tasksUrl, 'track', track.id)
+      if (track.url !== undefined) entry.url = httpUrl(track.url)
       if (track.issues) entry.issues = httpUrl(track.issues)
       if (track.mcpGuide) entry.mcpGuide = httpUrl(track.mcpGuide)
       return entry
     })
   }
-  if (docs) site.docs = httpUrl(docs, site.url)
-  if (mcp) site.mcp = httpUrl(mcp, site.url)
-  if (tasksUrl) site.tasksUrl = httpUrl(tasksUrl, site.url)
-  else site.external = true
   if (manifest) {
     site.manifest = httpUrl(manifest, site.url)
     if (!site.tasksUrl || new URL(site.manifest).origin !== new URL(site.url).origin) {
@@ -79,11 +94,12 @@ export async function contributionTools(site) {
 
 export function taskHref(site, task) {
   if (task.href) return httpUrl(task.href, site.url)
-  const url = new URL(site.url)
+  const track = site.tracks?.find(item => item.id === task.track)
+  const url = new URL(track?.siteUrl || site.url)
   url.searchParams.set('task', task.id)
   let hash = '#tasks'
   if (task.status === 'pending') hash = '#pending'
-  else if (task.collection === 'millennium') hash = '#millennium'
+  else if (!track && task.collection === 'millennium') hash = '#millennium'
   url.hash = hash
   return url.href
 }

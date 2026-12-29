@@ -34,7 +34,7 @@ const readTools = [
   },
   {
     name: 'get_community',
-    description: 'Read endpoints and current write rules. Check tools for accepted kinds, extra task fields, limits and evidence requirements before contributing.',
+    description: 'Read endpoints, subsites (tracks with siteUrl, docs and tasksUrl) and current write rules. Check tools for accepted kinds, extra task fields, limits and evidence requirements before contributing.',
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['community'],
       properties: {community: {type: 'string', enum: sites.map(site => site.id)}}

@@ -10,7 +10,7 @@ const site = JSON.parse($('#site-content').textContent)
 const readOnly = Boolean(repo)
 const math = community === 'math'
 const infra = community === 'infra'
-const query = !readOnly && !math ? '?community=' + community : ''
+const query = site.query
 const feed = readOnly ? './tasks.json' : './api/tasks' + (math ? '?status=all' : query)
 const platforms = {ascend: 'Ascend', cuda: 'CUDA'}
 const sections = {
@@ -110,8 +110,8 @@ function bind(form, taskId) {
 }
 
 const drawers = createDrawers({
-  community, readOnly, query, show, bind, record, escapeText, externalLink,
-  getTasks: () => tasks, getTrack: () => track
+  community, readOnly, query, show, bind, record, escapeText, externalLink, subsite: site.track,
+  getTasks: () => tasks, getTrack: () => site.track || track
 })
 
 const latest = $('#ascendLatest')
@@ -228,8 +228,9 @@ function render() {
   const items = pageItems()
   const platformFilter = infra && !references.has(page)
   $('#platforms').hidden = !platformFilter
+  $('#tracks').hidden = Boolean(site.track)
   if (latest) latest.hidden = page !== 'tasks' || track === 'cuda'
-  if (platformFilter) renderChoices($('#tracks'), items, 'track', track, setPlatform, platforms)
+  if (platformFilter && !site.track) renderChoices($('#tracks'), items, 'track', track, setPlatform, platforms)
   const rows = items.filter(t => !track || t.track === track)
   category.hidden = math || references.has(page)
   if (!category.hidden) {
@@ -257,11 +258,12 @@ function createCard(t) {
   if (t.id) target.set('task', t.id)
   if (track) target.set('track', track)
   if (t.post?.id) target.set('post', t.post.id)
-  card.href = t.url || '?' + target + '#' + page
+  const childLink = infra && !site.track && !t.post && t.href
+  card.href = t.url || childLink || '?' + target + '#' + page
   if (t.url) {
     card.target = '_blank'
     card.rel = 'noopener'
-  } else {
+  } else if (!childLink) {
     card.onclick = event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
@@ -350,7 +352,7 @@ async function navigate() {
   const id = Number(params.get('task'))
   const requestedTrack = params.get('track')
   const hash = location.hash.slice(1)
-  track = infra && Object.hasOwn(platforms, requestedTrack) ? requestedTrack : ''
+  track = infra && !site.track && Object.hasOwn(platforms, requestedTrack) ? requestedTrack : ''
   page = nav.has(hash) ? hash : ''
   if ((id || track) && !page) page = 'tasks'
   if (references.has(page) && track) {
