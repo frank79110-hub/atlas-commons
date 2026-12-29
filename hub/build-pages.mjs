@@ -3,7 +3,7 @@ import {join} from 'node:path'
 import papers, {millennium} from '../papers.mjs'
 import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
-import {renderPage} from '../paper-atlas/page.mjs'
+import {communityAssets, renderPage} from '../page.mjs'
 import {sites} from './communities.mjs'
 
 const output = process.argv[2] || '_site'
@@ -14,22 +14,10 @@ if (!/^[\w-]+\/[\w.-]+$/.test(repo) || repo.endsWith('/.') || repo.endsWith('/..
 }
 const source = file => new URL(file, import.meta.url)
 const write = (file, content) => writeFileSync(join(output, file), content)
-function page(file) {
-  return readFileSync(source(file), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
-}
-
 function publishCommunity(id, name, rows) {
-  const math = id === 'math'
-  const folder = math ? '../' : '../paper-atlas/'
-  const files = math
-    ? ['style.css', 'app.js', 'welcome.js', 'summit.webp', 'LICENSE-Ascend-Atlas.txt']
-    : ['style.css', 'app.js', 'art.js', 'classification.mjs', 'journals.mjs']
-  const html = math
-    ? page('../index.html').replaceAll('href="http://127.0.0.1:4180/"', 'href="../"')
-    : renderPage(id, repo).html
   mkdirSync(join(output, id), {recursive: true})
-  for (const file of files) copyFileSync(source(folder + file), join(output, id, file))
-  write(id + '/index.html', html)
+  for (const [file, asset] of communityAssets(id)) copyFileSync(asset.source, join(output, id, file))
+  write(id + '/index.html', renderPage(id, repo).html)
   write(id + '/tasks.json', JSON.stringify(rows))
   write(id + '/llms.txt', `# ${name}
 Read-only tasks: ./tasks.json (array). Resolve URLs relative to this document.
@@ -40,7 +28,7 @@ search_tasks({"community":"${id}"})
 ${id === 'infra' ? 'Filter by track: ascend or cuda.\n' : ''}`)
 }
 
-let html = page('index.html')
+let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
 mkdirSync(output, {recursive: true})
 
 if (publicUrl) {

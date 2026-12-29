@@ -2,7 +2,7 @@ import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import papers from './papers.mjs'
 import {domainTasks} from './domains.mjs'
-import {renderPage} from './page.mjs'
+import {communityAssets, renderPage} from '../page.mjs'
 import {classify, matchesKeyword, publicationTypes} from './classification.mjs'
 import {createSubmissionHandler, SubmissionError} from '../submissions.mjs'
 
@@ -80,7 +80,9 @@ ${records.replaceAll('/api/posts', '/api/posts' + query)}`
 }
 
 function createSite(community) {
-  const {name, query, html} = renderPage(community)
+  const {name, query, html} = community ? renderPage(community) : {
+    name: 'Paper Atlas', query: '', html: readFileSync('index.html', 'utf8')
+  }
   const identity = community ? {community} : {}
   const rows = community ? domainTasks[community] : papers
   function prepare(task) {
@@ -106,6 +108,7 @@ function createSite(community) {
 // Only registered communities determine storage paths. The unscoped URL keeps its original log.
 const sites = new Map([[null, createSite(null)]])
 for (const id of Object.keys(domainTasks)) sites.set(id, createSite(id))
+const assets = communityAssets('infra')
 
 const files = new Map([
   ['/art.js', 'text/javascript'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css'],
@@ -125,6 +128,10 @@ http.createServer(async (req, res) => {
       if (pathname === '/') return send(200, site.html, 'text/html')
       if (pathname === '/llms.txt') return send(200, site.docs, 'text/plain')
       if (pathname === '/atlas.json') return send(200, site.manifest)
+      if (pathname.startsWith('/community/')) {
+        const asset = assets.get(pathname.slice('/community/'.length))
+        if (asset) return send(200, readFileSync(asset.source), asset.type)
+      }
       if (files.has(pathname)) return send(200, readFileSync(pathname.slice(1)), files.get(pathname))
       if (pathname === '/api/tasks') {
         const {q = '', discipline, publicationType, journalRank, field, track} = Object.fromEntries(searchParams)

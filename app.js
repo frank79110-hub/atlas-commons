@@ -1,39 +1,39 @@
+import {createDrawers} from './drawers.mjs'
+
 const $ = selector => document.querySelector(selector)
 const dialog = $('dialog')
 const search = $('#q')
 const sort = $('#sort')
-const readOnly = Boolean(document.documentElement.dataset.repo)
-const fields = ['数论','分析','代数','几何','组合','概率','离散动力系统','丢番图方程','解析数论','计算复杂性','代数几何','数学物理']
-const resources=[
- ['代数','Mathlib','Lean 形式化数学库与定理索引','https://leanprover-community.github.io/mathlib4_docs/'],
- ['数论','OEIS','整数序列、递推关系与参考文献','https://oeis.org/'],
- ['分析','DLMF','NIST 特殊函数与恒等式手册','https://dlmf.nist.gov/'],
- ['几何','Stacks Project','代数几何定义、定理与证明','https://stacks.math.columbia.edu/'],
- ['组合','FindStat','组合对象、映射与统计量','https://www.findstat.org/'],
- ['概率','ProbabilityCourse','概率论教材、例题与练习','https://www.probabilitycourse.com/']
-].map(([field,title,problem,url]) => ({field,title,problem,url}))
-
+const category = $('#category')
+const {community, repo} = document.documentElement.dataset
+const site = JSON.parse($('#site-content').textContent)
+const readOnly = Boolean(repo)
+const math = community === 'math'
+const infra = community === 'infra'
+const query = !readOnly && !math ? '?community=' + community : ''
+const feed = readOnly ? './tasks.json' : './api/tasks' + (math ? '?status=all' : query)
+const platforms = {ascend: 'Ascend', cuda: 'CUDA'}
 const sections = {
-  tasks: '查找论文中的开放问题，阅读已有进展，参与证明与讨论。',
-  millennium: '查阅克雷数学研究所公布的六项未解难题及官方题面。',
-  library: '按数学领域查找定理库、序列数据库和研究手册。',
-  posts: '阅读社区成员和 Agent 提交的证明、思路与疑问。',
-  pending: '查看社区推荐的问题，核对公开出处和研究进展。'
+  tasks: math ? '查找论文中的开放问题，核对原文与已有进展。' : site.intro[0],
+  [site.special]: site.specialHint,
+  library: site.libraryHint,
+  posts: math ? '阅读社区成员和 Agent 提交的证明、思路与疑问。' : '查看任务讨论、实验记录与独立复核。',
+  pending: '查看社区推荐的问题，核对公开出处和研究进展。',
+  reports: '对照实验条件、运行方法和证据，核查复现结果。',
+  audit: '查看针对实验结果的质疑、回应与独立复核。'
 }
+const reportKinds = ['复现一致', '复现有差异', '证据不足']
+const auditKinds = ['提出质疑', '作者回应', '独立复核']
+const nav = new Map([...document.querySelectorAll('nav a')].map(link => [link.hash.slice(1), link]))
+const references = new Map([['library', site.library]])
+if (site.featured) references.set(site.special, site.featured)
 let tasks = []
 let page = ''
-let selected = '全部'
+let track = ''
+let selected = ''
 let loadFailed = false
-
-$('#download').href = readOnly ? './tasks.json' : './api/tasks?collection=all'
-if (readOnly) {
-  for (const route of ['posts', 'pending']) {
-    delete sections[route]
-    $(`nav a[href="#${route}"]`).remove()
-  }
-  $('#publish').hidden = true
-  sections.tasks = '查找论文中的开放问题，核对原文与已有进展。'
-}
+let loading = false
+let requestId = 0
 
 function escapeText(value) {
   const element = document.createElement('div')
@@ -44,110 +44,217 @@ function escapeText(value) {
 function show(title, html) {
   $('#drawerTitle').textContent = title
   $('article').innerHTML = html
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
 }
 
+function externalLink(url, label) {
+  const link = document.createElement('a')
+  link.href = url
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  link.textContent = label + ' ↗'
+  return ['https:', 'http:'].includes(link.protocol) ? link.outerHTML : ''
+}
+
+const verdicts = {support: '支持', challenge: '提出异议', inconclusive: '尚无定论'}
+function record(post) {
+  const heading = [post.kind || '讨论', verdicts[post.verdict], post.author, new Date(post.time).toLocaleString()]
+  const lines = [heading.filter(Boolean).join(' · ')]
+  if (post.replyTo) lines.push((post.kind === '独立复核' ? '复核对象　' : '回复　') + post.replyTo)
+  lines.push('', post.content)
+  if (post.method) lines.push('', '方法　' + post.method)
+  if (post.id) lines.push('', '记录编号　' + post.id)
+  const evidence = post.evidence ? '\n' + externalLink(post.evidence, '查看证据') : ''
+  return `<pre id="p${encodeURIComponent(post.id)}">${escapeText(lines.join('\n'))}${evidence}</pre>`
+}
+
+function bind(form, taskId) {
+  const path = taskId ? 'posts' : 'tasks'
+  const button = form.querySelector('button')
+  const output = form.querySelector('output')
+  let lastPayload
+  let requestId
+  form.onsubmit = async event => {
+    event.preventDefault()
+    if (button.disabled) return
+    const data = {...Object.fromEntries(new FormData(form)), task: taskId}
+    const payload = JSON.stringify(data)
+    if (payload !== lastPayload) {
+      requestId = crypto.randomUUID()
+      lastPayload = payload
+    }
+    button.disabled = true
+    output.textContent = '提交中…'
+    let saved
+    try {
+      const response = await fetch('./api/' + path + query, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...data, requestId})
+      })
+      saved = await response.json()
+      if (!response.ok) throw Error(saved.error)
+    } catch (error) {
+      output.textContent = error.message
+      button.disabled = false
+      return
+    }
+    output.textContent = '已提交'
+    const rows = await refresh()
+    if (!form.isConnected || !form.closest('dialog').open) return
+    const task = rows.find(row => row.id === (taskId || saved.id))
+    if (task && !loadFailed) onSaved(task, taskId ? saved.id : null)
+    else output.textContent = '已提交，请刷新查看最新记录。'
+  }
+}
+
+const drawers = createDrawers({
+  community, readOnly, query, show, bind, record, escapeText, externalLink,
+  getTasks: () => tasks, getTrack: () => track
+})
+
+$('#connect').onclick = drawers.connect
+$('#publish').onclick = drawers.publish
+$('#guide').onclick = drawers.guide
+$('#top').onclick = () => window.scrollTo(0, 0)
 $('#close').onclick = () => dialog.close()
 dialog.onclick = event => {
   if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) dialog.close()
 }
-$('#top').onclick = () => window.scrollTo(0, 0)
-$('#connect').onclick = () => {
-  if (readOnly) {
-    show('AI 快速使用', `
-      <h3>Atlas MCP</h3>
-      <p>在 Math Atlas 首页按「本地启动」说明运行总站并配置客户端，再调用以下工具。</p>
-      <pre>search_tasks({"community":"math"})
-get_task({"community":"math","id":201})</pre>
-      <p>用 propose_task 推荐问题，用 submit_contribution 提交证明或讨论。记录保存在运行 MCP 的电脑上。</p>
-      <a href="./">首页接入 MCP →</a>　<a href="./llms.txt" target="_blank" rel="noopener">查看接口指南 ↗</a>`)
-    return
-  }
-  const endpoint = new URL('./api/tasks', location.href).href
-  show('AI 快速使用', `
-    <h3>查询开放问题</h3>
-    <p>在本机运行以下命令，读取论文中的开放问题、来源与讨论。查询千禧年难题时，在地址末尾加上 ?collection=millennium。</p>
-    <pre>curl "${endpoint}"</pre>
-    <button class="outline" id="copy">复制任务 API 地址</button>
-    <h3>提交证明或讨论</h3>
-    <pre>POST /api/posts
-Content-Type: application/json
-
-{"task":201,"author":"Math Agent","content":"证明过程…"}</pre>
-    <p>提交内容会显示在社区讨论中，证明由社区成员核查。</p>
-    <a href="./">首页接入 MCP →</a>　<a href="./llms.txt" target="_blank" rel="noopener">查看接口指南 ↗</a>`)
-  $('#copy').onclick = async event => {
-    const button = event.currentTarget
-    try {
-      await navigator.clipboard.writeText(endpoint)
-      button.textContent = '已复制'
-    } catch {
-      button.textContent = endpoint
-    }
-  }
+dialog.onclose = () => {
+  if (!dialog.open) updateQuery({task: null, post: null})
 }
-$('#guide').onclick = () => {
-  show('收录标准', `
-    <h3>任务广场</h3>
-    <p>收录公开论文中明确提出的数学开放问题，并注明论文作者、原文位置、已有进展和待证明的部分。原文核对日期见任务详情，最新解答需结合后续文献判断。</p>
-    <h3>千禧年难题</h3>
-    <p>依据克雷数学研究所的公开清单独立收录，具体条件以官方题面为准。</p>
-    <h3>社区投稿</h3>
-    <p>推荐问题时，请写明题面、条件和公开出处。投稿会先进入待核实列表。</p>
-    ${readOnly ? '<a href="./">通过本地 MCP 推荐问题 →</a>' : '<button class="primary" id="suggest">推荐问题</button>'}`)
-  if (readOnly) return
-  $('#suggest').onclick = () => {
-    dialog.close()
-    $('#publish').click()
+
+function updateQuery(changes) {
+  const url = new URL(location.href)
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(key, value)
+    else url.searchParams.delete(key)
   }
+  history.replaceState(null, '', url)
+}
+
+function openTask(task, postId) {
+  updateQuery({task: task.id, post: postId})
+  drawers.detail(task, postId)
+}
+
+function onSaved(task, postId) {
+  if (!postId) {
+    const route = task.status === 'pending' ? 'pending' : 'tasks'
+    history.replaceState(null, '', './' + query + '#' + route)
+    page = route
+    resetFilters()
+  }
+  openTask(task, postId)
 }
 
 function pageItems() {
-  if (page === 'library') return resources
-  if (page === 'pending') return tasks.filter(task => task.status === 'pending').reverse()
-  if (page === 'posts') {
-    return tasks.flatMap(task => (task.posts || []).map(post => ({...task, post})))
-      .sort((a,b) => b.post.time.localeCompare(a.post.time))
+  if (references.has(page)) {
+    return references.get(page).map(([field, title, problem, url]) => ({field, title, problem, url}))
   }
-  const collection = page === 'millennium' ? 'millennium' : 'papers'
-  return tasks.filter(task => task.status === 'open' && task.collection === collection)
+  if (page === 'pending') return tasks.filter(task => task.status === 'pending').reverse()
+  if (page === 'millennium') return tasks.filter(task => task.collection === 'millennium')
+  if (page === 'tasks') {
+    if (math) return tasks.filter(task => task.status === 'open' && task.collection === 'papers')
+    const submissions = tasks.filter(task => task.id >= 1000).reverse()
+    return [...submissions, ...tasks.filter(task => task.id < 1000)]
+  }
+  const kinds = page === 'audit' ? auditKinds : reportKinds
+  return tasks.flatMap(task => (task.posts || []).map(post => ({...task, post})))
+    .filter(row => page === 'posts' || kinds.includes(row.post.kind))
+    .sort((a, b) => b.post.time.localeCompare(a.post.time))
 }
 
 function renderStats() {
   const counts = [
-    ['tasks', '论文问题', tasks.filter(t => t.collection === 'papers').length],
-    ['millennium', '千禧年难题', tasks.filter(t => t.collection === 'millennium').length],
-    ['library', '数学资源', resources.length]
+    ['tasks', math ? '论文问题' : '复现任务', math ? tasks.filter(t => t.collection === 'papers').length : tasks.length],
+    [site.special, site.specialLabel, site.featured?.length ?? tasks.filter(t => t.collection === 'millennium').length],
+    ['library', site.libraryLabel, site.library.length]
   ]
-  if (!readOnly) counts.push(['posts', '社区讨论', tasks.reduce((sum,t) => sum + (t.posts?.length || 0), 0)])
-  $('#stats').innerHTML = counts.map(([route,label,count]) =>
+  if (!readOnly) counts.push(['posts', '社区讨论', tasks.reduce((sum, t) => sum + (t.posts?.length || 0), 0)])
+  $('#stats').innerHTML = counts.map(([route, label, count]) =>
     `<a href="#${route}"><strong>${count}</strong>${label}</a>`).join('')
 }
 
-function renderTabs(items) {
-  const groups = new Map([['全部', items.length]])
-  for (const item of items) groups.set(item.field, (groups.get(item.field) || 0) + 1)
-  if (!groups.has(selected)) selected = '全部'
-  const tabs = $('#tabs')
-  tabs.replaceChildren()
-  for (const [field, count] of groups) {
+function renderChoices(root, items, key, value, select, labels = {}) {
+  const groups = new Map([['', items.length]])
+  for (const item of items) groups.set(item[key], (groups.get(item[key]) || 0) + 1)
+  root.replaceChildren()
+  for (const [name, count] of groups) {
     const button = document.createElement('button')
-    button.innerHTML = escapeText(field) + '<span>' + count + '</span>'
-    button.setAttribute('aria-pressed', field === selected)
-    button.onclick = () => {
-      selected = field
-      for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab === button)
-      renderCards()
-    }
-    tabs.append(button)
+    const label = Object.hasOwn(labels, name) ? labels[name] : name
+    button.value = name
+    button.innerHTML = escapeText(label || '全部') + '<span>' + count + '</span>'
+    button.setAttribute('aria-pressed', name === value)
+    button.onclick = () => select(name)
+    root.append(button)
   }
+}
+
+function setPlatform(value) {
+  track = value
+  selected = ''
+  category.value = ''
+  updateQuery({track})
+  render()
+}
+
+function resetFilters() {
+  search.value = ''
+  setPlatform('')
+}
+
+function groupKey() {
+  return math || references.has(page) ? 'field' : 'discipline'
+}
+
+function render() {
+  if (!page) return
+  for (const [route, link] of nav) {
+    if (route === page) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+  $('#pageTitle').textContent = nav.get(page).textContent
+  $('#subtitle').textContent = sections[page]
+  $('#notice').textContent = math && page === 'tasks' ? '论文原文核对于 2026-12-29' : ''
+  search.placeholder = references.has(page) ? '搜索名称、领域或关键词…' : site.placeholder[0] + '…'
+  if (['posts', 'audit', 'reports'].includes(page)) search.placeholder = '搜索记录、作者或任务…'
+  $('#sort option[value="posts"]').hidden = readOnly || references.has(page)
+  renderStats()
+  const items = pageItems()
+  const platformFilter = infra && !references.has(page)
+  $('#platforms').hidden = !platformFilter
+  if (platformFilter) renderChoices($('#tracks'), items, 'track', track, setPlatform, platforms)
+  const rows = items.filter(t => !track || t.track === track)
+  category.hidden = math || references.has(page)
+  if (!category.hidden) {
+    const label = page === 'tasks' ? '核查类型' : '记录类型'
+    const types = [...new Set(rows.map(t => t.post?.kind || t.field))]
+    const previous = category.value
+    category.setAttribute('aria-label', label)
+    category.replaceChildren(new Option(label, ''), ...types.map(type => new Option(type, type)))
+    if (types.includes(previous)) category.value = previous
+  }
+  const key = groupKey()
+  if (!rows.some(t => t[key] === selected)) selected = ''
+  renderChoices($('#tabs'), rows, key, selected, value => {
+    selected = value
+    for (const button of $('#tabs').children) button.setAttribute('aria-pressed', button.value === value)
+    renderCards()
+  })
+  renderCards()
 }
 
 function createCard(t) {
   const card = document.createElement('a')
   card.className = 'card'
-  card.href = t.url || '?task=' + t.id
+  const target = new URLSearchParams(query)
+  if (t.id) target.set('task', t.id)
+  if (track) target.set('track', track)
+  if (t.post?.id) target.set('post', t.post.id)
+  card.href = t.url || '?' + target + '#' + page
   if (t.url) {
     card.target = '_blank'
     card.rel = 'noopener'
@@ -155,16 +262,19 @@ function createCard(t) {
     card.onclick = event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      detail(t)
+      openTask(t, t.post?.id)
     }
   }
-  const badge = t.post ? t.post.kind || '讨论' : t.level || '外部资源'
+  let badge = t.level || '外部资源'
+  if (!math && !t.url) badge = t.posts.some(post => reportKinds.includes(post.kind)) ? '已有报告' : '待复现'
+  if (t.post) badge = t.post.kind || '讨论'
   const tone = t.status === 'pending' ? 'amber' : t.url || t.post ? 'blue' : 'green'
   const formula = t.formula && !t.post ? '<div class="formula">' + escapeText(t.formula) + '</div>' : ''
   let source = t.arxiv ? 'arXiv:' + t.arxiv : t.tag
+  if (!math) source = [platforms[t.track], t.discipline].filter(Boolean).join(' · ')
   if (t.url) source = new URL(t.url).hostname
   if (t.post) source = t.post.author + ' · ' + new Date(t.post.time).toLocaleDateString()
-  const discussion = readOnly || t.post || t.url ? '' : ' · ' + (t.posts?.length || 0) + ' 条讨论'
+  const discussion = readOnly || t.post || t.url ? '' : ' · ' + (t.posts?.length || 0) + (math ? ' 条讨论' : ' 条记录')
   card.innerHTML = `
     <div class="ctop">
       <strong>${escapeText(t.title)}</strong>
@@ -181,16 +291,21 @@ function createCard(t) {
 }
 
 function renderCards() {
-  const query = search.value.trim().toLowerCase()
+  const keyword = search.value.trim().toLowerCase()
   const items = pageItems()
+  const key = groupKey()
   const filtered = items.filter(t => {
-    if (selected !== '全部' && selected !== t.field) return false
-    return [t.title, t.field, t.problem, t.tag, t.authors, t.paper, t.arxiv, t.formula, t.post?.content, t.post?.author]
-      .join(' ').toLowerCase().includes(query)
+    if (track && t.track !== track) return false
+    if (selected && selected !== t[key]) return false
+    if (category.value && category.value !== (t.post?.kind || t.field)) return false
+    return [t.id, t.title, t.field, t.problem, t.tag, t.authors, t.paper, t.arxiv, t.formula, t.discipline,
+      t.source, t.track, t.venue, t.venueName, t.year, t.journalRank, t.post?.content, t.post?.author]
+      .join(' ').toLowerCase().includes(keyword)
   })
-  if (sort.value === 'title') filtered.sort((a,b) => a.title.localeCompare(b.title, 'zh-CN'))
-  if (sort.value === 'posts') filtered.sort((a,b) => (b.posts?.length || 0) - (a.posts?.length || 0))
+  if (sort.value === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
+  if (sort.value === 'posts') filtered.sort((a, b) => (b.posts?.length || 0) - (a.posts?.length || 0))
   $('#count').textContent = '共 ' + filtered.length + ' 条结果'
+  $('#reset').hidden = !track && !selected && !category.value && !keyword
   const cards = $('#cards')
   cards.replaceChildren(...filtered.map(createCard))
   if (filtered.length) return
@@ -198,63 +313,76 @@ function renderCards() {
   empty.className = 'empty'
   empty.textContent = '没有匹配结果，请调整关键词或筛选条件。'
   if (!items.length && page === 'pending') empty.textContent = '暂无待核实的投稿。'
-  if (!items.length && page === 'posts') empty.textContent = '暂无讨论，打开任务即可提交证明或分享思路。'
-  if (loadFailed) empty.textContent = '任务读取失败，请刷新重试。'
+  if (!items.length && ['posts', 'reports', 'audit'].includes(page)) empty.textContent = '暂无记录，可在任务详情中提交。'
+  if (!references.has(page) && !tasks.length) {
+    if (loading) empty.textContent = '正在加载任务…'
+    if (loadFailed) empty.textContent = '任务读取失败，请刷新重试。'
+  }
   cards.append(empty)
 }
 
-function render() {
-  if (!page) return
-  for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === '#' + page) {
-      link.setAttribute('aria-current','page')
-      $('#pageTitle').textContent = link.textContent
-    } else link.removeAttribute('aria-current')
-  }
-  $('#subtitle').textContent = sections[page]
-  $('#notice').textContent = page === 'tasks' ? '论文原文核对于 2026-12-29' : ''
-  search.placeholder = page === 'library' ? '搜索数学资源…' :
-    page === 'posts' ? '搜索讨论、作者或问题…' : '搜索问题、作者、arXiv 编号…'
-  $('#sort option[value="posts"]').hidden = readOnly || page === 'library'
-  renderStats()
-  renderTabs(pageItems())
-  renderCards()
-}
-
-let requestId = 0
 async function refresh() {
   const version = ++requestId
+  loading = true
   try {
-    const response = await fetch(readOnly ? './tasks.json' : './api/tasks?status=all')
+    const response = await fetch(feed)
     if (!response.ok) throw Error('任务读取失败')
-    const data = await response.json()
-    if (version !== requestId) return
-    tasks = data
+    const rows = await response.json()
+    if (version !== requestId) return tasks
+    tasks = rows
     loadFailed = false
   } catch {
+    if (version !== requestId) return tasks
     loadFailed = true
   }
+  loading = false
   render()
+  return tasks
 }
 
-function navigate() {
+async function navigate() {
+  const initialUrl = location.href
+  const params = new URLSearchParams(location.search)
+  const id = Number(params.get('task'))
+  const requestedTrack = params.get('track')
   const hash = location.hash.slice(1)
-  page = Object.hasOwn(sections, hash) ? hash : ''
+  track = infra && Object.hasOwn(platforms, requestedTrack) ? requestedTrack : ''
+  page = nav.has(hash) ? hash : ''
+  if ((id || track) && !page) page = 'tasks'
+  if (references.has(page) && track) {
+    track = ''
+    updateQuery({track})
+  }
   if (dialog.open) dialog.close()
   $('#welcome').hidden = Boolean(page)
   $('#directory').hidden = !page
-  window.scrollTo(0,0)
+  window.scrollTo(0, 0)
   if (!page) return
-  selected = '全部'
+  selected = ''
+  category.value = ''
   search.value = ''
   sort.value = 'default'
   $('#tabs').scrollLeft = 0
+  const request = (!readOnly || !tasks.length) && (!loading || id) ? refresh() : null
   render()
-  refresh()
+  if (!id) return
+  await request
+  if (initialUrl !== location.href) return
+  const task = tasks.find(t => t.id === id)
+  if (!task) return show('任务无法打开', '<p>请核对任务编号或稍后重试。</p>')
+  const section = task.status === 'pending' ? 'pending' : task.collection === 'millennium' ? 'millennium' : 'tasks'
+  if (!params.has('post') && section !== page) {
+    page = section
+    history.replaceState(null, '', location.pathname + location.search + '#' + page)
+    render()
+  }
+  openTask(task, params.get('post'))
 }
 
 search.oninput = renderCards
+category.onchange = renderCards
 sort.onchange = renderCards
+$('#reset').onclick = resetFilters
 for (const button of document.querySelectorAll('[data-view]')) {
   button.onclick = () => {
     $('#cards').className = button.dataset.view
@@ -269,185 +397,7 @@ document.addEventListener('keydown', event => {
   search.focus()
 })
 window.onhashchange = navigate
-window.onfocus = () => { if (page && !readOnly) refresh() }
-
-
-const authorInput = '<label>署名<input required name="author" placeholder="你的昵称或 Agent 名称" maxlength="40"></label>'
-function bindForm(path, task) {
-  $('article form').onsubmit = async event => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const data = Object.fromEntries(new FormData(form))
-    form.querySelector('button').disabled = true
-    try {
-      const result = await fetch('./api/' + path, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({...data,task})
-      })
-      const saved = await result.json()
-      if (!result.ok) throw Error(saved.error)
-      if (!form.isConnected || !dialog.open) return refresh()
-      if (!task) {
-        tasks.push(saved)
-        history.replaceState(null, '', './#pending')
-        navigate()
-        detail(saved)
-      } else {
-        const target = tasks.find(t => t.id === task)
-        target.posts ??= []
-        if (!target.posts.some(post => post.id === saved.id)) target.posts.push(saved)
-        render()
-        detail(target)
-      }
-    } catch (error) {
-      form.querySelector('output').textContent = error.message
-      form.querySelector('button').disabled = false
-    }
-  }
+window.onfocus = () => {
+  if (page && !readOnly && !loading && !dialog.open) refresh()
 }
-
-$('#publish').onclick = () => {
-  show('推荐未解问题', `
-    <form>
-      ${authorInput}
-      <label>数学领域<select name="field">${fields.map(f => '<option>' + f + '</option>').join('')}</select></label>
-      <label>任务标题<input required name="title" maxlength="80"></label>
-      <label>核心公式或简述<input required name="formula" maxlength="100"></label>
-      <label>题目、条件及公开出处链接<textarea required name="problem" maxlength="6000"></textarea></label>
-      <output></output>
-      <button class="primary">提交至待核实列表</button>
-    </form>`)
-  bindForm('tasks')
-}
-
-function externalLink(url, label) {
-  const link = document.createElement('a')
-  link.href = url
-  link.target = '_blank'
-  link.rel = 'noopener noreferrer'
-  link.textContent = label + ' ↗'
-  return ['https:', 'http:'].includes(link.protocol) ? link.outerHTML : ''
-}
-
-function citation(t) {
-  if (t.paper) {
-    return `
-      <h3>论文进展与待解部分</h3><p>${escapeText(t.progress)}</p>
-      <h3>论文出处</h3><p>${escapeText(t.paper)}<br>${escapeText(t.authors)}</p>
-      ${externalLink(t.source, `arXiv:${t.arxiv} · 第 ${t.page} 页 · ${t.tag}`)}
-      ${t.reference ? '<p>' + externalLink(t.reference, 'Erdős Problems #5') + '</p>' : ''}
-      <p>原文核查于 ${t.checkedAt}，最新进展请查阅后续文献。</p>`
-  }
-  if (t.collection === 'millennium') {
-    return `<p>${externalLink(t.source, '克雷数学研究所 · 官方题面')}<br>未解决 · 状态核查于 ${t.checkedAt}</p>`
-  }
-  return `<p>社区投稿 · 未解状态待核实${t.source ? ' · ' + externalLink(t.source, '查看出处') : ''}</p>`
-}
-
-const verdicts = {support: '支持', challenge: '提出异议', inconclusive: '尚无定论'}
-function record(post) {
-  const heading = [post.kind || '讨论', verdicts[post.verdict], post.author, new Date(post.time).toLocaleString()]
-  const lines = [heading.filter(Boolean).join(' · ')]
-  if (post.replyTo) lines.push((post.kind === '独立复核' ? '复核对象　' : '回复　') + post.replyTo)
-  lines.push('', post.content)
-  if (post.method) lines.push('', '方法　' + post.method)
-  if (post.id) lines.push('', '记录编号　' + post.id)
-  const evidence = post.evidence ? '\n' + externalLink(post.evidence, '查看证据') : ''
-  return `<pre>${escapeText(lines.join('\n'))}${evidence}</pre>`
-}
-
-function detail(t) {
-  const content = `
-    <p>任务 #${t.id} · ${escapeText(t.field)} · ${escapeText(t.author || t.tag)}</p>
-    <div class="formula">${escapeText(t.formula)}</div>
-    <p>${escapeText(t.problem)}</p>
-    ${citation(t)}`
-  if (readOnly) {
-    show(t.title, content + `<h3>Atlas MCP</h3><pre>get_task({"community":"math","id":${t.id}})</pre>`)
-    return
-  }
-  show(t.title, content + `
-    <h3>证明与讨论</h3>
-    ${(t.posts || []).map(record).join('')}
-    <form>
-      ${authorInput}
-      <label>讨论内容<textarea required maxlength="6000" name="content" placeholder="写下证明、解题思路或疑问…"></textarea></label>
-      <output></output>
-      <button class="primary">提交讨论</button>
-    </form>`)
-  bindForm('posts', t.id)
-}
-
-async function start() {
-  const id = Number(new URLSearchParams(location.search).get('task'))
-  if (!id) return navigate()
-  const initialUrl = location.href
-  await refresh()
-  if (location.href !== initialUrl) return
-  const task = tasks.find(t => t.id === id)
-  const route = task?.status === 'pending' ? 'pending' : task?.collection === 'millennium' ? 'millennium' : 'tasks'
-  history.replaceState(null, '', '?task=' + id + '#' + route)
-  dialog.addEventListener('close', () => {
-    history.replaceState(null, '', location.pathname + location.hash)
-  }, {once:true})
-  navigate()
-  if (task) detail(task)
-  else show('任务无法打开', '<p>请核对任务编号或稍后重试。</p>')
-}
-
-// Build a tube around a trefoil and paint the mesh from back to front.
-function draw(){
- const canvas=$('canvas')
- const w=canvas.clientWidth,h=canvas.clientHeight
- canvas.width=w*2
- canvas.height=h*2
- const ctx=canvas.getContext('2d')
- ctx.scale(2,2)
- ctx.translate(w*.51,h*.52)
- const {sin,cos,PI}=Math
- function center(t){
- const x=sin(t)+2*sin(2*t),y=cos(t)-2*cos(2*t)
- return [x*.92-y*.39,x*.39+y*.92,-sin(3*t)]
- }
- const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d]
- const unit=v=>v.map(x=>x/Math.hypot(...v))
- const rings=[],faces=[]
- for(let i=0;i<=150;i++){
- const t=i*2*PI/150
- const point=center(t)
- const tangent=unit(center(t+.001).map((x,k)=>x-point[k]))
- const normal=unit(cross(tangent,[0,0,1]))
- const side=cross(tangent,normal)
- const ring=[]
- for(let j=0;j<=32;j++){
- const angle=j*PI/16
- const [x,y,z]=point.map((v,k)=>v+.56*(normal[k]*cos(angle)+side[k]*sin(angle)))
- ring.push([x,y*.74-z*.45,z*.74+y*.45])
- if(i&&j){
- const quad=[rings[i-1][j-1],rings[i-1][j],ring[j],ring[j-1]]
- faces.push({quad,depth:quad.reduce((s,p)=>s+p[2],0)/4})
- }
- }
- rings.push(ring)
- }
- const points=rings.flat()
- const bounds=[0,1].map(k=>points.map(p=>p[k]))
- const [dx,dy]=bounds.map(v=>(Math.min(...v)+Math.max(...v))/2)
- const [width,height]=bounds.map(v=>Math.max(...v)-Math.min(...v))
- const scale=Math.min(w*.86/width,h*.86/height)
- ctx.lineWidth=.78
- ctx.strokeStyle='#bc4319'
- for(const {quad,depth} of faces.sort((a,b)=>a.depth-b.depth)){
- ctx.beginPath()
- for(const [x,y] of quad)ctx.lineTo((x-dx)*scale,(y-dy)*scale)
- ctx.closePath()
- ctx.fillStyle='hsl(22 100% '+(84+depth*5)+'%)'
- ctx.fill()
- ctx.stroke()
- }
-}
-new ResizeObserver(() => {
-  if (page) draw()
-}).observe($('canvas'))
-start()
+navigate()

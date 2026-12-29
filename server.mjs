@@ -1,6 +1,7 @@
 import papers, {millennium} from './papers.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
+import {communityAssets, renderPage} from './page.mjs'
 import {createSubmissionHandler, SubmissionError} from './submissions.mjs'
 process.chdir(import.meta.dirname)
 const tasks = [...papers, ...millennium]
@@ -25,16 +26,10 @@ const submit = createSubmissionHandler(tasks, {
     return post
   }
 })
-const files={
- '/':'index.html',
- '/app.js':'app.js',
- '/welcome.js':'welcome.js',
- '/style.css':'style.css',
- '/summit.webp':'summit.webp',
- '/llms.txt':'llms.txt',
- '/atlas.json':'atlas.json',
- '/LICENSE-Ascend-Atlas.txt':'LICENSE-Ascend-Atlas.txt'
-}
+const {html} = renderPage('math')
+const files = communityAssets('math')
+files.set('llms.txt', {source:'llms.txt', type:'text/plain'})
+files.set('atlas.json', {source:'atlas.json', type:'application/json'})
 http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost')
  const path=url.pathname
@@ -43,10 +38,13 @@ http.createServer(async(req,res)=>{
  res.end(JSON.stringify(data))
  }
  try{
- if(req.method==='GET' && Object.hasOwn(files,path)){
- const file=files[path]
- const type={html:'text/html',js:'text/javascript',css:'text/css',txt:'text/plain',webp:'image/webp',json:'application/json'}[file.split('.').pop()]
- const data=readFileSync(file)
+ if(req.method==='GET' && path==='/'){
+ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
+ return res.end(html)
+ }
+ if(req.method==='GET' && files.has(path.slice(1))){
+ const {source,type}=files.get(path.slice(1))
+ const data=readFileSync(source)
  res.writeHead(200,{'Content-Type':type.startsWith('image/') ? type : type+'; charset=utf-8'})
  return res.end(data)
  }

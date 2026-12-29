@@ -49,9 +49,9 @@ h1{font-size:clamp(38px,3.6vw,54px);line-height:1.22;margin:14px 0 12px;letter-s
 #stats strong{font-size:27px;color:var(--ink);letter-spacing:-.85px;font-weight:680;font-variant-numeric:tabular-nums}
 .catalog{padding-top:30px;min-height:60vh;padding-bottom:68px}
 .card .ctop{flex-wrap:wrap}
-.search,#sort,#layout{background:white;position:relative;height:46px;box-shadow:0 1px 3px #131c241f;border-radius:10px;border:1px solid #e2e3e5}
+.search,#category,#sort,#layout{background:white;position:relative;height:46px;box-shadow:0 1px 3px #131c241f;border-radius:10px;border:1px solid #e2e3e5}
 .search{flex:1;gap:12px;padding-inline:16px 12px;min-width:0}
-.search:focus-within,#sort:focus{border-color:#ff845a;box-shadow:0 0 0 3px #ff531518}
+.search:focus-within,#category:focus,#sort:focus{border-color:#ff845a;box-shadow:0 0 0 3px #ff531518}
 .search svg{width:20px;height:20px;color:#6e7278}
 .search input{width:100%;min-width:0;height:100%;border:none;background:none;outline:0;font-size:15px}
 .search input::placeholder{color:#8a8d94}
@@ -268,7 +268,18 @@ svg {
   mask-image: radial-gradient(ellipse, black 52%, transparent 74%);
 }
 .tools { gap: 12px; }
-#sort { min-width: 142px; padding: 0 12px; outline: none; }
+#category, #sort { min-width: 128px; padding: 0 12px; outline: none; }
+#category { max-width: 220px; }
+#platforms, #tracks, #tracks button { display: flex; align-items: center; }
+#platforms { margin-top: 21px; gap: 16px; flex-wrap: wrap; }
+#platforms a { font-size: 13px; color: var(--gray); }
+#platforms a:hover, #reset { color: var(--accent); }
+#platforms:not([hidden]) + .categories { margin-top: 5px; }
+#tracks { padding: 3px; border-radius: 10px; background: #eceef1; margin-right: auto; }
+#tracks button { gap: 8px; padding: 6px 16px; border-radius: 8px; font-weight: 600; }
+#tracks button[aria-pressed="true"] { color: var(--accent); background: white; box-shadow: 0 1px 3px #131c241f; }
+#tracks span { font-size: 12px; font-variant-numeric: tabular-nums; opacity: .8; }
+#count { white-space: nowrap; }
 #tabs { min-width: 0; }
 #guide { flex-shrink: 0; }
 #notice { text-align: right; }
@@ -341,10 +352,12 @@ svg {
   .actions { gap: 14px; }
   #stats a+a::before { margin: 0 10px 0 18px; }
 }
-@media (max-width: 1090px) {
+@media (max-width: 1160px) {
   .head { height: auto; flex-wrap: wrap; gap: 0; }
   .brand { height: 58px; }
   nav { order: 3; width: 100%; height: 44px; justify-content: space-between; }
+}
+@media (max-width: 1090px) {
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .banner { padding: 28px 0; min-height: 245px; }
   .intro p { font-size: 15px; }
@@ -366,8 +379,12 @@ svg {
   .catalog { padding-top: 19px; }
   .tools { gap: 10px; flex-wrap: wrap; }
   .search { flex: 0 0 100%; }
-  #sort { flex: 1; }
-  #sort,#layout { height: 41px; }
+  #sort, #category { flex: 1; min-width: 0; padding-inline: 6px; font-size: 13px; }
+  #sort,#category,#layout { height: 41px; }
+  #platforms { margin-top: 14px; gap: 10px 16px; }
+  #tracks { width: 100%; }
+  #tracks button { justify-content: center; flex: 1; padding-inline: 4px; }
+  #platforms a { font-size: 12px; }
   #layout button { width: 33px; }
   .categories { margin-top: 7px; position: relative; display: block; }
   #guide { position: absolute; top: calc(100% + 13px); right: 0; font-size: 12px; }
@@ -392,7 +409,23 @@ svg {
   .dbody { padding: 18px; }
   #tabs button { flex-direction: column; gap: 2px; height: auto; padding: 10px 0; }
 }
+@media (max-width: 500px) {
+  nav:has(a:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 36px;
+    height: auto;
+    gap: 0;
+    font-size: 13px;
+  }
+}
 @media (max-width: 460px) {
+  .skyHero h1 { font-size: 12vw; }
+  .skyBrand { font-size: 16px; }
+  .skyOptions { gap: 9px; }
+  .head:has(.primary:not([hidden])) .brand { font-size: 15px; }
+  #layout button { width: 28px; }
+  .tools { gap: 8px; }
   nav { font-size: clamp(11px,3.3vw,14px); gap: 7px; }
   #tabs { gap: 14px; }
   #tabs button { font-size: 12px; }
@@ -401,6 +434,10 @@ svg {
   .skyFoot { gap: 7px; }
 }
 @media (max-width: 355px) {
+  .head:has(.primary:not([hidden])) .quickStart { font-size: 11px; padding-inline: 3px; }
+  .head:has(.primary:not([hidden])) .brand svg { width: 21px; }
+  .skyBrand svg { width: 22px; }
+  .skyOptions { gap: 7px; }
   .brand { font-size: 15px; }
   .actions .primary svg { display: none; }
   .skyFoot { font-size: 11px; }
