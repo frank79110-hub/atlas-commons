@@ -196,7 +196,7 @@ nav {
   text-shadow: 0 1px 5px #061931;
 }
 nav a, #all-sites a { overflow-wrap: anywhere; }
-.upcoming, nav small, #all-sites small { color: var(--muted); font-size: .92em; white-space: nowrap; }
+.upcoming { color: var(--muted); font-size: .92em; white-space: nowrap; }
 dialog { width: min(690px, 94%); padding: 0; }
 dialog::backdrop { background: #020c1b91; backdrop-filter: blur(6px); }
 .close { font-size: 24px; }

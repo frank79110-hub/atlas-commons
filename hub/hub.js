@@ -154,13 +154,7 @@ async function loadDirectory() {
       if (site.tasksUrl || Number.isInteger(site.count)) community.add(new Option(site.name, site.id))
       const link = document.createElement('a')
       link.href = site.url
-      link.textContent = site.name
-      if (site.tracks?.length) {
-        const tracks = document.createElement('small')
-        tracks.textContent = ' · ' + site.tracks.map(track => track.name).join(' / ')
-        link.append(tracks)
-      }
-      link.append(' ↗')
+      link.textContent = site.name + ' ↗'
       if (site.external) {
         link.target = '_blank'
         link.rel = 'noopener'
