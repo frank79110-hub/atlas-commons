@@ -35,7 +35,6 @@ Agent instructions: ${base}llms.txt
     .replace(/<link id="service" [^>]+>/, `<link id="service" rel="help" href="${github}" title="GitHub">`)
     .replace('./api/communities', './communities.json')
     .replace('./api/tasks?view=brief', './tasks.json')
-    .replace('data-en="Tasks API">任务 API', 'data-en="Tasks">任务快照')
     .replace('data-en="Communities API">社区 API', 'data-en="Directory">社区目录')
 
   // Publish only curated tasks for registered communities, never local logs or session data.
