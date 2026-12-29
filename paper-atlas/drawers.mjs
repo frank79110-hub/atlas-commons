@@ -20,14 +20,21 @@ export function createDrawers({
     const results = document.querySelector('#ascendResults')
     try {
       const {listAscendTasks} = await import('./ascend-atlas.mjs')
-      const {tasks, error} = await listAscendTasks()
+      const {tasks, live, reason, error} = await listAscendTasks(getTasks)
       if (error) throw Error(error)
       results.innerHTML = tasks.map(task =>
         externalLink(task.source, '#' + task.issue + ' · ' + task.title)
       ).join('')
+      if (!live) {
+        const notice = document.createElement('p')
+        notice.textContent = reason === 'rate_limited'
+          ? 'GitHub 查询已限流，以下为本站收录的原帖。'
+          : '暂时无法更新，以下为本站收录的原帖。'
+        results.prepend(notice)
+      }
       if (!tasks.length) results.textContent = '最近的公开帖子中暂无开放任务。'
     } catch {
-      results.textContent = '暂时无法读取 GitHub。可在任务广场选择 Ascend 查看已收录的任务。'
+      results.textContent = '暂时无法读取任务，可通过 GitHub Issues 查看原帖。'
     }
   }
 

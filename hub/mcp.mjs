@@ -50,7 +50,7 @@ const readTools = [
   },
   {
     name: 'list_ascend_tasks',
-    description: 'Read up to 10 recent open tasks and adaptation requests from Ascend Atlas on GitHub. Use source to open each original issue. Issue numbers belong to the upstream repository.',
+    description: 'Read up to 10 recent open tasks and adaptation requests from Ascend Atlas on GitHub. If live is false, results are indexed references with unverified current status. Use source to open each original issue.',
     inputSchema: {type: 'object', properties: {}, additionalProperties: false}
   },
   {

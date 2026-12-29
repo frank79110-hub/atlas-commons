@@ -82,7 +82,10 @@ const actions = {
   list_communities: listCommunities,
   get_community: getCommunity,
   search_tasks: searchTasks,
-  list_ascend_tasks: listAscendTasks,
+  list_ascend_tasks: () => listAscendTasks(async () => {
+    const result = await searchTasks({community: 'infra', track: 'ascend'})
+    return result.tasks
+  }),
   get_task: getTask,
   async list_contributions(args) {
     const {tasks, offline} = await searchTasks({community: args.community, track: args.track, includePending: true}, false)
