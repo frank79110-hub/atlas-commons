@@ -12,13 +12,16 @@ function httpUrl(value, base) {
   return url.href
 }
 
-export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest}) => {
+export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest, tracks}) => {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(id) || ids.has(id)) {
     throw Error('Invalid or duplicate community ID: ' + id)
   }
   if (typeof name !== 'string' || !name.trim()) throw Error('Missing name for ' + id)
   ids.add(id)
   const site = {id, name, url: httpUrl(url)}
+  if (tracks) {
+    site.tracks = tracks.map(track => ({id: track.id, name: track.name, url: httpUrl(track.url)}))
+  }
   if (docs) site.docs = httpUrl(docs, site.url)
   if (mcp) site.mcp = httpUrl(mcp, site.url)
   if (tasksUrl) site.tasksUrl = httpUrl(tasksUrl, site.url)
@@ -34,6 +37,13 @@ export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest
 
 export const taskIds = sites.filter(site => site.tasksUrl).map(site => site.id)
 export const contributorIds = sites.filter(site => site.manifest).map(site => site.id)
+export const trackIds = [...new Set(sites.flatMap(site => site.tracks?.map(track => track.id) || []))]
+
+// A shared provider must confirm the requested community before we read or send any of its data.
+function checkScope(endpoint, site, record) {
+  const scope = new URL(endpoint).searchParams.get('community')
+  if (scope && (scope !== site.id || record.community !== scope)) throw Error('Unexpected community')
+}
 
 // Registration is local to the hub. Only a registered site's own manifest can opt it in.
 export async function contributionTools(site) {
@@ -41,7 +51,9 @@ export async function contributionTools(site) {
   try {
     const response = await fetch(site.manifest, {redirect: 'error', signal: AbortSignal.timeout(2500)})
     if (!response.ok) return {}
-    const {version, tools} = await response.json()
+    const manifest = await response.json()
+    checkScope(site.manifest, site, manifest)
+    const {version, tools} = manifest
     if (version !== 1) return {}
     const enabled = {}
     for (const name of ['propose_task', 'submit_contribution', 'review_contribution']) {
@@ -49,6 +61,7 @@ export async function contributionTools(site) {
       if (!spec) continue
       const url = httpUrl(spec.url, site.manifest)
       if (new URL(url).origin !== new URL(site.url).origin) continue
+      if (manifest.community && new URL(url).searchParams.get('community') !== site.id) continue
       if (name === 'submit_contribution' &&
           (!Array.isArray(spec.kinds) || !spec.kinds.every(kind => typeof kind === 'string'))) continue
       enabled[name] = {...spec, url}
@@ -60,10 +73,14 @@ export async function contributionTools(site) {
 }
 
 export function taskHref(site, task) {
+  if (task.href) return httpUrl(task.href, site.url)
+  const url = new URL(site.url)
+  url.searchParams.set('task', task.id)
   let hash = '#tasks'
   if (task.status === 'pending') hash = '#pending'
   else if (task.collection === 'millennium') hash = '#millennium'
-  return httpUrl(task.href || '?task=' + task.id + hash, site.url)
+  url.hash = hash
+  return url.href
 }
 
 // A task feed may be an array or a hub response with a tasks array.
@@ -76,6 +93,7 @@ export async function load(site) {
     const rows = Array.isArray(payload) ? payload : payload.tasks
     const seen = new Set()
     const tasks = rows.map(task => {
+      checkScope(site.tasksUrl, site, task)
       const {id, title, posts = []} = task
       if (!Number.isSafeInteger(id) || id < 1 || seen.has(id) || typeof title !== 'string' || !title.trim() || !Array.isArray(posts)) {
         throw Error('Invalid task record')

@@ -42,7 +42,7 @@ export async function publish(name, {community, id, postId, ...body}) {
     if (!response.ok) return {error: item.error || 'Submission failed', status: response.status}
     if (name === 'propose_task') {
       if (!Number.isSafeInteger(item.id) || item.id < 1) throw Error('Invalid task receipt')
-      return {community, id: item.id, status: item.status, href: taskHref(site, item)}
+      return {community, id: item.id, track: item.track, status: item.status, href: taskHref(site, item)}
     }
     if (item.task !== id || !item.id || item.replyTo !== body.replyTo || item.verdict !== body.verdict) {
       throw Error('Invalid contribution receipt')
@@ -70,7 +70,7 @@ export function contributionList(tasks, {id, author, needsReview, offset = 0, li
       const pending = !['讨论', '独立复核'].includes(kind) && !counts.has(post.id)
       if (needsReview !== undefined && needsReview !== pending) continue
       records.push({
-        community: task.community, id: task.id, title: task.title, href: task.href,
+        community: task.community, track: task.track, id: task.id, title: task.title, href: task.href,
         postId: post.id, author: post.author, kind, time: post.time,
         summary: String(post.content || '').slice(0, 240), replyTo: post.replyTo,
         verdict: post.verdict, needsReview: pending, reviews: counts.get(post.id)

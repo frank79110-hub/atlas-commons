@@ -1,8 +1,9 @@
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import mathTasks from '../papers.mjs'
-import paperTasks from '../paper-atlas/papers.mjs'
+import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
+import {sites} from './communities.mjs'
 
 const output = process.argv[2] || '_site'
 const publicUrl = process.env.ATLAS_PUBLIC_URL?.trim()
@@ -37,14 +38,16 @@ Agent instructions: ${base}llms.txt
     .replace('data-en="Tasks API">任务 API', 'data-en="Tasks">任务快照')
     .replace('data-en="Communities API">社区 API', 'data-en="Directory">社区目录')
 
-  // Only the committed paper catalog is public. Never copy local submissions or session data.
-  const catalog = {math: mathTasks, paper: paperTasks.map(classify)}
-  const tasks = Object.entries(catalog).flatMap(([community, rows]) =>
-    rows.map(task => ({...task, community, href: task.source, posts: []})))
-  const registry = JSON.parse(readFileSync(source('communities.json'), 'utf8'))
-  const directory = registry.flatMap(({id, name, url}) => {
+  // Publish only curated tasks for registered communities, never local logs or session data.
+  const catalog = {math: mathTasks, ...domainTasks}
+  const tasks = []
+  const directory = sites.flatMap(({id, name, url, tracks}) => {
     if (Object.hasOwn(catalog, id)) {
-      return [{id, name, url: './?community=' + id + '#tasks', count: catalog[id].length}]
+      const rows = id === 'math' ? catalog[id] : catalog[id].map(classify)
+      for (const task of rows) {
+        tasks.push({...task, community: id, href: task.source, posts: []})
+      }
+      return [{id, name, tracks, url: './?community=' + id + '#tasks', count: rows.length}]
     }
     if (url.startsWith('https://')) return [{id, name, url, external: true}]
     return []
@@ -52,9 +55,10 @@ Agent instructions: ${base}llms.txt
   write('tasks.json', JSON.stringify({tasks, offline: []}))
   write('communities.json', JSON.stringify(directory))
   write('llms.txt', `# Atlas Commons
-Read-only paper task snapshot: ./tasks.json
+Read-only tasks: ./tasks.json
 Community directory: ./communities.json
-Resolve these files relative to this document. Task links point to source papers.
+Communities: math, infra, music, robotics. Infra tracks: ascend, cuda.
+Resolve these files relative to this document. Task links point to original sources.
 
 For local MCP and contributions, run with Git and Node.js 22+:
 git clone ${github}.git

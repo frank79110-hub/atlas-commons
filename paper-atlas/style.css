@@ -6,7 +6,11 @@
   --rust: #b33c12;
   --line: #e4e1d9;
   --paper: #faf9f5;
+  --selected: #fbe7da;
 }
+html[data-community="infra"] { --accent: #2859bb; --rust: #204da1; --selected: #e6eeff; }
+html[data-community="music"] { --accent: #7044b6; --rust: #5f379e; --selected: #f1eaff; }
+html[data-community="robotics"] { --accent: #087465; --rust: #076256; --selected: #dbf4ed; }
 body {
   margin: 0;
   background: var(--paper);
@@ -93,7 +97,9 @@ h2 { font-size: 25px; margin: 0; line-height: 1.4; }
   border-radius: 12px;
 }
 .facet { gap: 20px; padding: 11px 0; }
-.facet + .facet { border-top: 1px solid #eeebe5; }
+.facet:not([hidden]) + .facet { border-top: 1px solid #eeebe5; }
+.references { display: flex; gap: 18px; margin-left: auto; color: var(--rust); font-size: 13px; }
+.references a:hover { text-decoration: underline; }
 .facet strong { flex: none; font-size: 14px; }
 .facet [role=group] { gap: 6px; flex-wrap: wrap; }
 .facet button {
@@ -111,7 +117,7 @@ h2 { font-size: 25px; margin: 0; line-height: 1.4; }
 .facet button:disabled { color: #aaa9a1; }
 .facet button:hover:enabled { background: #f3f1eb; }
 .facet button[aria-pressed=true], .facet button[aria-pressed=true]:hover {
-  background: #fbe7da;
+  background: var(--selected);
   color: var(--rust);
   font-weight: 600;
 }
@@ -156,6 +162,8 @@ h2 { font-size: 25px; margin: 0; line-height: 1.4; }
 .grade-B { color: #14634f; background: #e4f3ee; }
 .grade-C { color: #594d9a; background: #f0edfc; }
 .subject { margin-left: auto; color: var(--muted); text-align: right; }
+.subject:only-child { margin-left: 0; }
+html[data-community="infra"] .grade { color: var(--rust); background: var(--selected); }
 h3 { font-size: 18px; margin: 18px 0 8px; line-height: 1.5; }
 .card p {
   font: 16px/1.45 Georgia, "Microsoft YaHei", serif;
@@ -226,6 +234,7 @@ pre { background: #f5f4ef; padding: 16px; line-height: 1.6; }
   .facets { padding: 0 12px; margin-top: 12px; }
   .facet { flex-direction: column; gap: 6px; position: relative; padding: 10px 0; }
   .facet strong { padding: 0; font-size: 13px; }
+  .references { margin: 0; font-size: 12px; padding: 4px 0; }
   .facet button { font-size: 13px; padding: 4px 8px; gap: 4px; }
   #ranking-guide { position: absolute; top: 9px; right: 0; margin: 0; }
   .result-info { min-height: 39px; }

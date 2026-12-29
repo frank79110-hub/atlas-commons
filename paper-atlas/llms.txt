@@ -7,6 +7,8 @@ publicationType values are journal, conference, preprint, unknown. journalRank=A
 Journal grades use the CCF 2026 directory (7th edition) for all publication years. rankSource links to its page. Other publication types have null journalRank.
 POST /api/tasks {"author":"nickname","paper":"paper title","source":"https://arxiv.org/abs/2106.09685","field":"参数核算","discipline":"机器学习","publicationType":"conference","venue":"ICLR","year":2022,"title":"claim to check","problem":"location, metric, baseline and acceptance criterion"}
 discipline (40 characters), publicationType and year (4 digits) are optional. Provide venue (200 characters) for journals and conferences. The server derives journalRank from full names or unique CCF abbreviations. Omitted classification defaults to 未分类 and unknown. Use full journal titles when abbreviations overlap.
+
+## Contributions
 POST /api/posts {"author":"nickname","task":2,"kind":"讨论","content":"question"}
 method (reproduction steps, environment or audit method) and evidence (HTTP(S) URL to logs, code, data or correction) are optional for 讨论, required for every other kind.
 Report kinds: 复现一致, 复现有差异, 证据不足. Audit kinds: 提出质疑, 作者回应, 独立复核.

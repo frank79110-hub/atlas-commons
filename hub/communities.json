@@ -1,24 +1,38 @@
 [
   {
     "id": "math",
-    "name": "Math Atlas",
+    "name": "Math",
     "url": "http://127.0.0.1:4178/",
     "docs": "llms.txt",
     "tasksUrl": "api/tasks?status=all&collection=all",
     "manifest": "atlas.json"
   },
   {
-    "id": "paper",
-    "name": "Paper Atlas",
-    "url": "http://127.0.0.1:4179/",
-    "docs": "llms.txt",
-    "tasksUrl": "api/tasks",
-    "manifest": "atlas.json"
+    "id": "infra",
+    "name": "Infra",
+    "url": "http://127.0.0.1:4179/?community=infra",
+    "docs": "llms.txt?community=infra",
+    "tasksUrl": "api/tasks?community=infra",
+    "manifest": "atlas.json?community=infra",
+    "tracks": [
+      {"id": "ascend", "name": "Ascend", "url": "https://vogtsw.github.io/ascend-atlas/"},
+      {"id": "cuda", "name": "CUDA", "url": "https://docs.nvidia.com/cuda/"}
+    ]
   },
   {
-    "id": "ascend",
-    "name": "Ascend Atlas",
-    "url": "https://vogtsw.github.io/ascend-atlas/",
-    "docs": "llms.txt"
+    "id": "music",
+    "name": "Music",
+    "url": "http://127.0.0.1:4179/?community=music",
+    "docs": "llms.txt?community=music",
+    "tasksUrl": "api/tasks?community=music",
+    "manifest": "atlas.json?community=music"
+  },
+  {
+    "id": "robotics",
+    "name": "Robotics",
+    "url": "http://127.0.0.1:4179/?community=robotics",
+    "docs": "llms.txt?community=robotics",
+    "tasksUrl": "api/tasks?community=robotics",
+    "manifest": "atlas.json?community=robotics"
   }
 ]

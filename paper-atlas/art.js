@@ -20,6 +20,62 @@ function draw(){
     ctx.fillStyle=fill
     ctx.fill()
   }
+  const community = document.documentElement.dataset.community
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent')
+  const ink = '#272d33'
+  const paper = '#faf9f5'
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  if (community === 'infra') {
+    ctx.rotate(-.16)
+    for (let side = 0; side < 4; side++) {
+      for (let i = -4; i <= 4; i++) {
+        const x = i * 19
+        const end = 131 + (i % 2 === 0 ? 15 : 0)
+        stroke([[x, 86], [x, 112], [x * 1.26, end]], ink, 2.5)
+        circle(x * 1.26, end, 4, accent)
+      }
+      ctx.rotate(Math.PI / 2)
+    }
+    ctx.fillStyle = paper
+    ctx.fillRect(-96, -96, 192, 192)
+    ctx.strokeStyle = ink
+    ctx.lineWidth = 5
+    ctx.strokeRect(-96, -96, 192, 192)
+    ctx.fillStyle = accent
+    for (const x of [-76, 4]) {
+      for (const y of [-76, 4]) ctx.fillRect(x, y, 72, 72)
+    }
+    circle(-86, -86, 4, ink)
+    return
+  }
+  if (community === 'music') {
+    stroke([[-222, 0], [222, 0]], ink, 2)
+    for (let i = -25; i <= 25; i++) {
+      const height = 5 + Math.cos(i / 17) ** 2 * (72 + 58 * Math.sin(.78 * i) * Math.cos(.24 * i))
+      stroke([[i * 8, -height], [i * 8, height]], i > 0 ? ink : accent, 5)
+    }
+    stroke([[0, -140], [0, 140]], accent, 2)
+    circle(0, -140, 6, accent)
+    return
+  }
+  if (community === 'robotics') {
+    const joints = [[-98, 93], [-39, -104], [112, -26]]
+    stroke([[-178, 132], [169, 132]], ink, 3)
+    stroke([[-157, 120], [-41, 120]], ink, 22)
+    stroke([[112, -26], [112, 30]], ink, 17)
+    stroke([[74, 63], [74, 28], [150, 28], [150, 63]], ink, 9)
+    ctx.fillStyle = accent
+    ctx.fillRect(90, 86, 44, 44)
+    stroke(joints, ink, 53)
+    stroke(joints, accent, 44)
+    for (const [x,y] of joints) {
+      circle(x, y, 35, ink)
+      circle(x, y, 30, paper)
+      circle(x, y, 13, accent)
+    }
+    return
+  }
   const orange='#e95623'
   function chart(){
     for(let i=0;i<6;i++)stroke([[-108,18+i*12],[66,18+i*12]],'#dddcd4',1)

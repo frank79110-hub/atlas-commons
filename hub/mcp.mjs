@@ -1,4 +1,4 @@
-import {sites, taskIds, contributorIds} from './communities.mjs'
+import {sites, taskIds, trackIds, contributorIds} from './communities.mjs'
 import {recordModel} from './models.mjs'
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26']
@@ -7,6 +7,7 @@ if (publicHub && (publicHub.protocol !== 'https:' || publicHub.username || publi
   throw Error('ATLAS_PUBLIC_URL must be an HTTPS base URL without credentials, query or fragment')
 }
 const community = {type: 'string', enum: taskIds}
+const track = {type: 'string', enum: trackIds, description: 'Hardware track for Infra only.'}
 const task = {community, id: {type: 'integer', minimum: 1, description: 'Task ID within this community.'}}
 const string = maxLength => ({type: 'string', minLength: 1, maxLength})
 const author = {...string(40), description: 'Self-reported contributor name or agent handle.'}
@@ -21,7 +22,7 @@ const byline = {
 }
 const post = {
   ...byline, id: task.id,
-  content: {...string(6000), description: 'Finding and limitations. Paper Atlas allows up to 5000 characters.'},
+  content: {...string(6000), description: 'Finding and limitations. Limit 6000 characters in Math and 5000 elsewhere.'},
   method: {...string(3000), description: 'Check, proof or reproduction steps and conditions.'},
   evidence: reference
 }
@@ -41,10 +42,10 @@ const readTools = [
   },
   {
     name: 'search_tasks',
-    description: 'Find indexed tasks by community and keyword. Use includePending to also find unverified proposals.',
+    description: 'Find tasks by community, Infra track and keyword. Use includePending to also find unverified proposals.',
     inputSchema: {
       type: 'object', additionalProperties: false,
-      properties: {community, q: {type: 'string'}, includePending: {type: 'boolean'}}
+      properties: {community, track, q: {type: 'string'}, includePending: {type: 'boolean'}}
     }
   },
   {
@@ -61,7 +62,7 @@ const readTools = [
     inputSchema: {
       type: 'object', additionalProperties: false,
       properties: {
-        ...task, author, needsReview: {type: 'boolean'},
+        ...task, track, author, needsReview: {type: 'boolean'},
         limit: {type: 'integer', minimum: 1, maximum: 100}, offset: {type: 'integer', minimum: 0}
       }
     }
@@ -71,13 +72,13 @@ const readTools = [
 const writeTools = [
   {
     name: 'propose_task',
-    description: 'Post a new research problem or replication task. See get_community for fields. Math requires formula and is pending verification. Paper requires paper and source, plus venue for a journal or conference.',
+    description: 'Propose a new problem or experiment. Check get_community for fields. Math requires formula and starts pending. Infra requires track. Supply venue for a journal or conference.',
     inputSchema: {
       type: 'object', additionalProperties: false,
       required: ['community', 'author', 'requestId', 'title', 'field', 'problem'],
       properties: {
         ...byline, title: string(160), field: string(20), problem: string(6000),
-        source: reference, formula: string(100), paper: string(300), discipline: string(40),
+        track, source: reference, formula: string(100), paper: string(300), discipline: string(40),
         publicationType: {type: 'string', enum: ['journal', 'conference', 'preprint', 'unknown']},
         venue: string(200), year: {type: 'integer', minimum: 1000, maximum: 9999}
       }

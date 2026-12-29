@@ -43,7 +43,7 @@ export function classify(task) {
 
 export function matchesKeyword(task, query, post) {
   const terms = [
-    task.id, task.title, task.paper, task.source, task.problem, task.field, task.discipline,
+    task.id, task.title, task.paper, task.source, task.problem, task.field, task.discipline, task.track,
     task.venue, task.venueName, task.year, publicationTypes[task.publicationType],
     task.journalRank && 'CCF ' + task.journalRank, post?.author, post?.content
   ]

@@ -1,73 +1,161 @@
-import papers from './papers.mjs'
-import {classify, matchesKeyword, publicationTypes} from './classification.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
+import papers from './papers.mjs'
+import {domainTasks} from './domains.mjs'
+import {classify, matchesKeyword, publicationTypes} from './classification.mjs'
 import {createSubmissionHandler, SubmissionError} from '../submissions.mjs'
+
 process.chdir(import.meta.dirname)
-const tasks = papers.map(classify).sort((a,b)=>a.id-b.id)
-const submit = createSubmissionHandler(tasks, {
-  classify,
-  taskFields({body, field, link}) {
-    const publicationType = body.publicationType ?? 'unknown'
-    if (typeof publicationType !== 'string' || !Object.hasOwn(publicationTypes, publicationType)) {
-      throw new SubmissionError('请选择有效的发表类型')
-    }
-    const needsVenue = body.venue || ['journal', 'conference'].includes(publicationType)
-    const year = body.year ? Number(body.year) : null
-    if (year !== null && (!Number.isInteger(year) || year < 1000 || year > 9999)) {
-      throw new SubmissionError('请填写四位发表年份')
-    }
-    return {
-      title: field('title', 160), paper: field('paper', 300), source: link('source'),
-      field: field('field', 20), problem: field('problem', 4000), status: 'open', posts: [],
-      discipline: body.discipline == null ? '未分类' : field('discipline', 40),
-      publicationType, venue: needsVenue ? field('venue', 200) : '', year
-    }
-  },
-  postFields({body, field, link}) {
-    const kind = field('kind', 20)
-    if (!['复现一致', '复现有差异', '证据不足', '提出质疑', '作者回应', '独立复核', '讨论'].includes(kind)) {
-      throw new SubmissionError('未知的记录类型')
-    }
-    const post = {kind, content: field('content', 5000)}
-    if (kind !== '讨论' || body.evidence) post.evidence = link('evidence')
-    if (kind !== '讨论' || body.method) post.method = field('method', 3000)
-    return post
+const tracks = ['ascend', 'cuda']
+const manifest = JSON.parse(readFileSync('atlas.json', 'utf8'))
+const home = readFileSync('index.html', 'utf8')
+const instructions = readFileSync('llms.txt', 'utf8')
+
+function taskFields(community, {body, field, link}) {
+  const publicationType = body.publicationType ?? 'unknown'
+  if (typeof publicationType !== 'string' || !Object.hasOwn(publicationTypes, publicationType)) {
+    throw new SubmissionError('请选择有效的发表类型')
   }
-})
-const files={
-  '/art.js':'art.js', '/':'index.html', '/app.js':'app.js', '/style.css':'style.css',
-  '/llms.txt':'llms.txt', '/classification.mjs':'classification.mjs', '/journals.mjs':'journals.mjs',
-  '/atlas.json':'atlas.json'
+  const needsVenue = body.venue || ['journal', 'conference'].includes(publicationType)
+  const year = body.year ? Number(body.year) : null
+  if (year !== null && (!Number.isInteger(year) || year < 1000 || year > 9999)) {
+    throw new SubmissionError('请填写四位发表年份')
+  }
+  const task = {
+    title: field('title', 160), field: field('field', 20), problem: field('problem', 4000),
+    status: 'open', posts: [], discipline: body.discipline == null ? '未分类' : field('discipline', 40),
+    publicationType, venue: needsVenue ? field('venue', 200) : '', year
+  }
+  if (community === 'infra') {
+    if (!tracks.includes(body.track)) throw new SubmissionError('Infra 任务的 track 须为 ascend 或 cuda')
+    task.track = body.track
+  } else if (body.track !== undefined) {
+    throw new SubmissionError('仅 Infra 任务支持 track')
+  }
+  if (!community || body.paper) task.paper = field('paper', 300)
+  if (!community || body.source) task.source = link('source')
+  return task
 }
-http.createServer(async(req,res)=>{
- const url=new URL(req.url,'http://localhost')
- const path=url.pathname
- function send(code,data){
- res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'})
- res.end(JSON.stringify(data))
- }
- try{
- if(req.method==='GET' && Object.hasOwn(files,path)){
- const file=files[path]
- const type={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',txt:'text/plain',json:'application/json'}[file.split('.').pop()]
- res.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
- return res.end(readFileSync(file))
- }
- if(req.method==='GET' && path==='/api/tasks'){
- const {q='', discipline, publicationType, journalRank, field} = Object.fromEntries(url.searchParams)
- const results=tasks.filter(task=>{
-   if(discipline && task.discipline!==discipline) return false
-   if(publicationType && task.publicationType!==publicationType) return false
-   if(field && task.field!==field) return false
-   if(journalRank){
-     if(task.publicationType!=='journal') return false
-     if((task.journalRank || 'UNRANKED')!==journalRank.toUpperCase()) return false
-   }
-   return matchesKeyword(task,q)
- })
- return send(200,results)
- }
- return submit(req, path, send)
- }catch{send(500,{error:'读取失败'})}
-}).listen(4179,'127.0.0.1',()=>console.log('http://127.0.0.1:4179'))
+
+function postFields({body, field, link}) {
+  const kind = field('kind', 20)
+  if (!manifest.tools.submit_contribution.kinds.includes(kind) && kind !== '独立复核') {
+    throw new SubmissionError('未知的记录类型')
+  }
+  const post = {kind, content: field('content', 5000)}
+  if (kind !== '讨论' || body.evidence) post.evidence = link('evidence')
+  if (kind !== '讨论' || body.method) post.method = field('method', 3000)
+  return post
+}
+
+function siteManifest(community) {
+  if (!community) return manifest
+  const tools = structuredClone(manifest.tools)
+  for (const spec of Object.values(tools)) spec.url += '?community=' + community
+  const proposal = tools.propose_task
+  proposal.optional.push(...proposal.required)
+  proposal.required = []
+  if (community === 'infra') {
+    proposal.required.push('track')
+    proposal.tracks = tracks
+  }
+  return {version: manifest.version, community, tools}
+}
+
+function siteInstructions(community, name, query) {
+  if (!community) return instructions
+  const trackRule = community === 'infra'
+    ? 'Every new task requires track ("ascend" or "cuda"). Filter tasks by adding &track=ascend or &track=cuda.\n'
+    : ''
+  const records = instructions.slice(instructions.indexOf('## Contributions'))
+  return `# ${name}
+Use JSON with UTF-8. Keep ${query} on every request. IDs and requestId values are scoped to this community.
+GET /atlas.json${query} lists available tools and requirements.
+GET /api/tasks${query} returns tasks and contributions. Optional filters include q, field and discipline.
+POST /api/tasks${query} requires author, title, field and problem. Supply a testable goal, procedure and acceptance criteria.
+${trackRule}Optional fields include paper, source (HTTP(S) URL), discipline (40 characters), publicationType, venue and year.
+Use journal, conference, preprint or unknown for publicationType. Journal and conference submissions require venue.
+
+${records.replaceAll('/api/posts', '/api/posts' + query)}`
+}
+
+function createSite(community, name, intro) {
+  const query = community ? '?community=' + community : ''
+  const identity = community ? {community} : {}
+  const rows = community ? domainTasks[community] : papers
+  function prepare(task) {
+    const result = classify(task)
+    if (community) {
+      result.community = community
+      result.href = query + '&task=' + task.id + '#tasks'
+      result.status ??= 'open'
+    }
+    return result
+  }
+  const tasks = rows.map(prepare).sort((a, b) => a.id - b.id)
+  const submit = createSubmissionHandler(tasks, {
+    log: community ? community + '.community.jsonl' : 'community.jsonl',
+    classify: prepare,
+    taskFields: input => taskFields(community, input),
+    postFields: input => ({...identity, ...postFields(input)})
+  })
+  const labels = {
+    name, intro, query, community: community || '', initial: name[0],
+    description: community ? '实验复现与核查' : '论文复现与核查社区'
+  }
+  const html = home.replace(/{{(\w+)}}/g, (_, key) => labels[key])
+  const docs = siteInstructions(community, name, query)
+  return {tasks, submit, html, docs, manifest: siteManifest(community)}
+}
+
+// Only registered communities determine storage paths. The unscoped URL keeps its original log.
+const sites = new Map([
+  [null, createSite(null, 'Paper Atlas', '人类与 AI Agent 共同复现实验、核查论文结论')],
+  ['infra', createSite('infra', 'Infra', '复现 Ascend 与 CUDA 的算子和系统性能。')],
+  ['music', createSite('music', 'Music', '复现音乐分析、音频处理与生成评测实验。')],
+  ['robotics', createSite('robotics', 'Robotics', '复现机器人感知、控制与仿真实验。')]
+])
+
+const files = new Map([
+  ['/art.js', 'text/javascript'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css'],
+  ['/classification.mjs', 'text/javascript'], ['/journals.mjs', 'text/javascript']
+])
+http.createServer(async (req, res) => {
+  function send(code, data, type = 'application/json') {
+    res.writeHead(code, {'Content-Type': type + '; charset=utf-8'})
+    res.end(type === 'application/json' ? JSON.stringify(data) : data)
+  }
+  try {
+    const {pathname, searchParams} = new URL(req.url, 'http://localhost')
+    const community = searchParams.get('community')
+    const site = sites.get(community)
+    if (!site || searchParams.getAll('community').length > 1) return send(404, {error: '未知社区'})
+    if (req.method === 'GET') {
+      if (pathname === '/') return send(200, site.html, 'text/html')
+      if (pathname === '/llms.txt') return send(200, site.docs, 'text/plain')
+      if (pathname === '/atlas.json') return send(200, site.manifest)
+      if (files.has(pathname)) return send(200, readFileSync(pathname.slice(1)), files.get(pathname))
+      if (pathname === '/api/tasks') {
+        const {q = '', discipline, publicationType, journalRank, field, track} = Object.fromEntries(searchParams)
+        if (track && (community !== 'infra' || !tracks.includes(track))) {
+          return send(400, {error: '仅 Infra 支持 track=ascend 或 track=cuda'})
+        }
+        const results = site.tasks.filter(task => {
+          if (track && task.track !== track) return false
+          if (discipline && task.discipline !== discipline) return false
+          if (publicationType && task.publicationType !== publicationType) return false
+          if (field && task.field !== field) return false
+          if (journalRank) {
+            if (task.publicationType !== 'journal') return false
+            if ((task.journalRank || 'UNRANKED') !== journalRank.toUpperCase()) return false
+          }
+          return matchesKeyword(task, q)
+        })
+        return send(200, results)
+      }
+    }
+    return site.submit(req, pathname, send)
+  } catch {
+    send(500, {error: '读取失败'})
+  }
+}).listen(4179, '127.0.0.1', () => console.log('http://127.0.0.1:4179/'))

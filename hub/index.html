@@ -15,6 +15,7 @@
   <header>
     <a href="#" class="logo"><i aria-hidden="true"></i>Atlas Commons</a>
     <a href="#tasks" class="search-link"><i aria-hidden="true"></i><span data-en="Search">任务查询</span></a>
+    <a id="github" hidden target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span></a>
     <div class="languages">
       <button id="zh" aria-pressed="true">中文</button>
       <button id="en" aria-pressed="false">EN</button>
@@ -91,10 +92,16 @@
       <button class="close" aria-label="Close">×</button>
     </div>
     <div class="filters">
-      <input type="search" aria-label="Search" placeholder="搜索任务、论文、关键词…" autofocus>
-      <select aria-label="Community">
+      <input type="search" aria-label="Search" placeholder="搜索任务、社区、关键词…" autofocus>
+      <select id="community" aria-label="Community">
         <option value="" data-en="All communities">全部社区</option>
       </select>
+    </div>
+    <div id="tracks" hidden>
+      <div id="track-filter" role="group" aria-label="Platform">
+        <button data-track="" aria-pressed="true" data-en="All">全部</button>
+      </div>
+      <div id="track-links"></div>
     </div>
     <div id="notice" role="status"></div>
     <div id="list"></div>

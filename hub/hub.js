@@ -1,7 +1,8 @@
 const $ = selector => document.querySelector(selector)
 const browser = $('#browser')
 const search = $('input')
-const community = $('select')
+const community = $('#community')
+const trackFilter = $('#track-filter')
 const address = $('#url')
 const localized = document.querySelectorAll('[data-en]')
 const endpoints = document.querySelectorAll('[data-path]')
@@ -11,7 +12,8 @@ const snapshot = service.rel === 'help'
 const mcpUrl = snapshot ? 'http://127.0.0.1:4180/mcp' : service.href
 const marketplace = document.documentElement.dataset.repo || '.'
 const startup = snapshot ? `git clone ${service.href}.git\nnode ${service.href.split('/').at(-1)}/hub/server.mjs` : ''
-const siteNames = new Map()
+const directoryById = new Map()
+let selectedTrack = ''
 let english = false
 let data
 let loadingError = false
@@ -44,10 +46,10 @@ if (snapshot) {
   $('#startup').hidden = false
   $('#startup pre').textContent = startup
   $('#browser a[href="#posts"]').remove()
-  const github = document.createElement('a')
-  github.href = service.href
-  github.textContent = 'GitHub ↗'
-  $('#more').before(github)
+}
+if (marketplace !== '.') {
+  $('#github').href = 'https://github.com/' + marketplace
+  $('#github').hidden = false
 }
 
 for (const button of endpoints) button.onclick = () => selectEndpoint(button)
@@ -101,6 +103,45 @@ $('#connect').onclick = () => {
 }
 $('#more').onclick = () => $('#directory').showModal()
 
+function selectTrack(id) {
+  selectedTrack = id
+  for (const button of trackFilter.children) {
+    button.setAttribute('aria-pressed', button.dataset.track === id)
+  }
+}
+
+function showTracks(initial = '') {
+  const tracks = directoryById.get(community.value)?.tracks || []
+  $('#tracks').hidden = !tracks.length
+  trackFilter.replaceChildren(trackFilter.firstElementChild)
+  const links = $('#track-links')
+  links.replaceChildren()
+  for (const track of tracks) {
+    const button = document.createElement('button')
+    button.dataset.track = track.id
+    button.textContent = track.name
+    trackFilter.append(button)
+    if (!track.url) continue
+    const resource = document.createElement('a')
+    resource.href = track.url
+    resource.target = '_blank'
+    resource.rel = 'noopener'
+    resource.textContent = ({ascend: 'Ascend Atlas', cuda: 'CUDA Docs'}[track.id] || track.name) + ' ↗'
+    links.append(resource)
+  }
+  selectTrack(tracks.some(track => track.id === initial) ? initial : '')
+}
+
+function applyFilters() {
+  const url = new URL(location.href)
+  for (const [key, value] of [['community', community.value], ['track', selectedTrack]]) {
+    if (value) url.searchParams.set(key, value)
+    else url.searchParams.delete(key)
+  }
+  history.replaceState(null, '', url)
+  render()
+}
+
 async function loadDirectory() {
   try {
     const directory = new URL($('#directory-feed').href)
@@ -109,20 +150,29 @@ async function loadDirectory() {
     if (!response.ok) throw Error()
     const sites = await response.json()
     for (const [index, site] of sites.entries()) {
-      siteNames.set(site.id, site.name)
-      if (site.tasksUrl || site.count) community.add(new Option(site.name, site.id))
+      directoryById.set(site.id, site)
+      if (site.tasksUrl || Number.isInteger(site.count)) community.add(new Option(site.name, site.id))
       const link = document.createElement('a')
       link.href = site.url
-      link.textContent = site.name + ' ↗'
+      link.textContent = site.name
+      if (site.tracks?.length) {
+        const tracks = document.createElement('small')
+        tracks.textContent = ' · ' + site.tracks.map(track => track.name).join(' / ')
+        link.append(tracks)
+      }
+      link.append(' ↗')
       if (site.external) {
         link.target = '_blank'
         link.rel = 'noopener'
       }
-      if (index < 3) $('#more').before(link.cloneNode(true))
+      if (index < 4) $('#more').before(link.cloneNode(true))
       $('#all-sites').append(link)
     }
-    if (snapshot) community.value = new URLSearchParams(location.search).get('community') || ''
-    $('#more').hidden = sites.length <= 3
+    const query = new URLSearchParams(location.search)
+    community.value = query.get('community') || ''
+    if (community.selectedIndex < 0) community.value = ''
+    showTracks(query.get('track'))
+    $('#more').hidden = sites.length <= 4
     if (browser.open) render()
   } catch {
     const link = document.createElement('a')
@@ -138,7 +188,8 @@ function addEntry(task, post) {
   entry.className = 'entry'
   entry.href = task.href
   const site = document.createElement('span')
-  site.textContent = siteNames.get(task.community) || task.community
+  const info = directoryById.get(task.community)
+  site.textContent = info?.name || task.community
   const title = document.createElement('b')
   title.textContent = task.title
   const meta = document.createElement('small')
@@ -148,7 +199,8 @@ function addEntry(task, post) {
     title.append(summary)
     meta.textContent = new Date(post.time).toLocaleString()
   } else {
-    meta.textContent = task.field + ' · #' + task.id
+    const track = info?.tracks?.find(item => item.id === task.track)
+    meta.textContent = [track?.name, task.field, '#' + task.id].filter(Boolean).join(' · ')
   }
   entry.append(site, title, meta)
   $('#list').append(entry)
@@ -164,13 +216,17 @@ function render() {
   }
   const activity = location.hash === '#posts'
   const query = search.value.trim().toLowerCase()
-  const tasks = data.tasks.filter(task => !community.value || task.community === community.value)
+  const tasks = data.tasks.filter(task =>
+    (!community.value || task.community === community.value) && (!selectedTrack || task.track === selectedTrack))
   const rows = activity
     ? tasks.flatMap(task => task.posts.map(post => ({task, post}))).sort((a, b) => String(b.post.time).localeCompare(String(a.post.time)))
     : tasks.map(task => ({task}))
 
   for (const {task, post} of rows) {
-    const terms = [task.id, task.title, task.paper, task.field, task.source, task.authors, task.problem, post?.author, post?.content]
+    const terms = [
+      task.id, task.title, directoryById.get(task.community)?.name, task.field, task.track,
+      task.paper, task.source, task.authors, task.problem, post?.author, post?.content
+    ]
     if (terms.join(' ').toLowerCase().includes(query)) addEntry(task, post)
   }
   notice.textContent = ''
@@ -224,7 +280,16 @@ browser.onclose = () => {
   if (isBrowsing()) history.replaceState(null, '', location.pathname + location.search)
 }
 search.oninput = render
-community.onchange = render
+community.onchange = () => {
+  showTracks()
+  applyFilters()
+}
+trackFilter.onclick = event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  selectTrack(button.dataset.track)
+  applyFilters()
+}
 window.onhashchange = navigate
 window.onfocus = refresh
 
@@ -233,7 +298,7 @@ function language(en) {
   english = en
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   for (const item of localized) item.textContent = text(item.dataset.zh, item.dataset.en)
-  search.placeholder = text('搜索任务、论文、关键词…', 'Search tasks or papers…')
+  search.placeholder = text('搜索任务、社区、关键词…', 'Search tasks or communities…')
   $('#zh').setAttribute('aria-pressed', !en)
   $('#en').setAttribute('aria-pressed', en)
   selectEndpoint($('[data-path][aria-pressed="true"]'))

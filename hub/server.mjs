@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {handleMcp, publicHub} from './mcp.mjs'
-import {sites, taskIds, load, profile} from './communities.mjs'
+import {sites, taskIds, trackIds, load, profile} from './communities.mjs'
 import {publish, contributionList} from './contributions.mjs'
 
 const discovery = {
@@ -16,15 +16,16 @@ const discovery = {
   tasks: '/api/tasks',
   parameters: {
     community: taskIds,
+    track: trackIds,
     includePending: 'true to include unverified proposals',
     q: 'Case-insensitive substring',
-    view: 'brief for id, community, title, field, href and postCount. Omit for full records.'
+    view: 'brief for id, community, track (when applicable), title, field, href, status and postCount. Omit for full records.'
   }
 }
 const children=[]
-async function startSite(site,script){
+async function startSite(url,script){
   try {
-    await fetch(site.url,{signal:AbortSignal.timeout(1500)})
+    await fetch(url,{signal:AbortSignal.timeout(1500)})
   } catch {
     const child=spawn(process.execPath,[fileURLToPath(new URL(script,import.meta.url))],{stdio:'inherit',windowsHide:true})
     children.push(child)
@@ -34,7 +35,9 @@ const bundled = new Map([
   ['http://127.0.0.1:4178/', '../server.mjs'],
   ['http://127.0.0.1:4179/', '../paper-atlas/server.mjs']
 ])
-await Promise.all(sites.filter(site => bundled.has(site.url)).map(site => startSite(site, bundled.get(site.url))))
+// Infra, Music and Robotics share one process, each with its own task feed and log.
+const origins = new Set(sites.map(site => new URL('/', site.url).href))
+await Promise.all([...bundled].filter(([url]) => origins.has(url)).map(([url, script]) => startSite(url, script)))
 process.on('exit',()=>children.forEach(child=>child.kill()))
 process.on('SIGINT',()=>process.exit())
 function listCommunities() {
@@ -46,20 +49,22 @@ function getCommunity({community}) {
   return site ? profile(site) : {error: 'Unknown community'}
 }
 
-async function searchTasks({community, q = '', includePending = false}, brief = true) {
-  const selected = sites.filter(site => !community || site.id === community)
+async function searchTasks({community, track, q = '', includePending = false}, brief = true) {
+  const selected = sites.filter(site => (!community || site.id === community) &&
+    (!track || site.tracks?.some(item => item.id === track)))
   const data = await Promise.all(selected.map(load))
   const keyword = q.toLowerCase()
   const tasks = data.flatMap(site => site.tasks).filter(task => {
+    if (track && task.track !== track) return false
     if (!includePending && task.status === 'pending') return false
-    const fields = [task.title, task.problem, task.field, task.paper, task.authors, task.source]
+    const fields = [task.title, task.problem, task.field, task.paper, task.authors, task.source, task.track, task.discipline]
     return fields.join(' ').toLowerCase().includes(keyword)
   })
   const offline = data.filter(site => site.state === 'offline').map(site => site.name)
   if (!brief) return {tasks, offline}
   return {
-    tasks: tasks.map(({id, community, title, field, href, posts, status}) => ({
-      id, community, title, field, href, status, postCount: posts.length
+    tasks: tasks.map(({id, community, track, title, field, href, posts, status}) => ({
+      id, community, track, title, field, href, status, postCount: posts.length
     })),
     offline
   }
@@ -77,7 +82,7 @@ const actions = {
   search_tasks: searchTasks,
   get_task: getTask,
   async list_contributions(args) {
-    const {tasks, offline} = await searchTasks({community: args.community, includePending: true}, false)
+    const {tasks, offline} = await searchTasks({community: args.community, track: args.track, includePending: true}, false)
     return {...contributionList(tasks, args), offline}
   },
   propose_task: args => publish('propose_task', args),
@@ -144,6 +149,7 @@ http.createServer(async(req,res)=>{
   }
   const args = {
     community: scoped?.[1] || url.searchParams.get('community'),
+    track: url.searchParams.get('track')?.toLowerCase(),
     q: url.searchParams.get('q') || '',
     includePending: url.searchParams.get('includePending') === 'true'
   }

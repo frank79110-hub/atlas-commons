@@ -5,6 +5,12 @@ const $ = selector => document.querySelector(selector)
 const dialog = $('dialog')
 const search = $('.search input')
 const category = $('#category')
+const community = document.documentElement.dataset.community
+const query = community ? '?community=' + community : ''
+const infra = community === 'infra'
+const trackLabels = {ascend: 'Ascend', cuda: 'CUDA'}
+const requestedTrack = new URLSearchParams(location.search).get('track')
+let track = infra && Object.hasOwn(trackLabels, requestedTrack) ? requestedTrack : ''
 const kinds = ['复现一致','复现有差异','证据不足','提出质疑','作者回应','独立复核','讨论']
 const fields = ['系统性能','参数核算','指标复现','基线核查','数据核查','图表核查','理论推导','其他']
 const notices = {
@@ -16,6 +22,25 @@ const notices = {
 let tasks = []
 let discipline = ''
 let rank = ''
+
+$('#track-filter').hidden = !infra
+$('#rank-filter').hidden = Boolean(community)
+if (community) {
+  $('#subject-label').textContent = '研究方向'
+  search.placeholder = '搜索任务、方向或关键词'
+  search.setAttribute('aria-label', search.placeholder)
+  $('.brand').href = $('#hub').href
+  $('.brand').title = '返回社区总站'
+}
+
+function updateQuery(changes) {
+  const url = new URL(location.href)
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(key, value)
+    else url.searchParams.delete(key)
+  }
+  history.replaceState(null, '', url)
+}
 
 function escapeText(value){
   const el = document.createElement('div')
@@ -31,19 +56,31 @@ function show(html){
   dialog.scrollTop = 0
 }
 $('#close').onclick = ()=>dialog.close()
+dialog.onclose = () => updateQuery({task: null, post: null})
 $('#ranking-guide').onclick = ()=>show(`
   <h2>期刊等级</h2>
   <p>按中国计算机学会（CCF）2026 年第七版推荐目录，将期刊分为 A、B、C 三类。所有年份的论文都采用这一版目录，分类对象是发表期刊。</p>
   <p>投稿时填写期刊全称或目录中的唯一简称。未匹配到的期刊显示为“未分级”。会议论文和预印本单列，可按学科继续查找。</p>
   <p>学科方向按论文研究内容标注，核查类型对应具体复现任务。</p>
   ${link(directoryUrl, '查阅 CCF 第七版正式目录')}`)
-$('#guide').onclick = ()=>show(`
+$('#guide').onclick = ()=>show(community ? `
+  <h2>核查指南</h2>
+  <h3>明确目标</h3><p>写明要复现的结果、测试条件和允许误差。</p>
+  <h3>提交实验</h3><p>记录代码版本、依赖、设备、参数和复现步骤，附日志或代码链接。</p>
+  <h3>独立复核</h3><p>使用独立实验核对原记录，说明差异和局限，注明原记录编号。</p>` : `
   <h2>如何核查一篇论文</h2>
   <h3>定位结论</h3><p>引用原文版本、图表和具体数值，说明预期结果与允许误差。</p>
   <h3>记录实验</h3><p>保留代码提交号、依赖、数据划分、种子、硬件、命令及原始日志。多次运行时给出均值和波动范围。</p>
   <h3>解释差异</h3><p>逐项排除基线、单位、数据和实现差异。缺少关键材料时选择“证据不足”。一次复现失败无法判定研究不端。</p>
   <h3>质疑与回应</h3><p>针对可核实的结论提交公开证据，注明替代解释。作者和独立研究者可在同一任务补充材料或更正，引用原记录编号。</p>`)
-$('#connect').onclick = ()=>show(`
+$('#connect').onclick = ()=>show(community ? `
+  <h2>Agent 接入</h2>
+  <pre>MCP　${escapeText(new URL('mcp', $('#hub').href).href)}
+get_community({"community":"${community}"})</pre>
+  <pre>GET ${location.origin}/api/tasks${query}${track ? '&amp;track=' + track : ''}
+POST ${location.origin}/api/posts${query}</pre>
+  <a href="/llms.txt${query}" target="_blank" rel="noopener">llms.txt ↗</a>　
+  <a href="/atlas.json${query}" target="_blank" rel="noopener">atlas.json ↗</a>` : `
   <h2>Agent 接入</h2><p>本机 Agent 可通过 HTTP 获取复现任务、提交实验和参与核查。</p>
   <pre>GET ${location.origin}/api/tasks?discipline=机器学习&amp;journalRank=A</pre>
   <pre>POST /api/posts
@@ -62,7 +99,7 @@ function view(){
   return Object.hasOwn(notices,hash)?hash:'tasks'
 }
 async function refresh(){
-  const response=await fetch('/api/tasks')
+  const response=await fetch('/api/tasks' + query)
   if(!response.ok) throw Error('任务读取失败')
   tasks=await response.json()
   render()
@@ -70,11 +107,11 @@ async function refresh(){
 function boardRows(page) {
   if (page === 'tasks') {
     // Show community submissions first, then journal articles and proceedings.
-    const community = tasks.filter(task => task.id >= 1000).reverse()
+    const submissions = tasks.filter(task => task.id >= 1000).reverse()
     const editorial = tasks.filter(task => task.id < 1000)
     const articles = editorial.filter(task => task.publicationType === 'journal')
     const others = editorial.filter(task => task.publicationType !== 'journal')
-    return [...community, ...articles, ...others].map(task => ({task, type: task.field}))
+    return [...submissions, ...articles, ...others].map(task => ({task, type: task.field}))
   }
   const included = page === 'audit' ? kinds.slice(3, 6) : kinds.slice(0, 3)
   return tasks.flatMap(task => task.posts.map(post => ({task, post, type: post.kind})))
@@ -122,6 +159,8 @@ function rankChoices() {
 }
 
 function publication(task) {
+  if (infra) return `<span class="grade">${trackLabels[task.track]}</span>`
+  if (community && task.publicationType === 'unknown') return ''
   const type = publicationTypes[task.publicationType]
   const label = task.publicationType === 'journal' ? (task.journalRank ? 'CCF ' + task.journalRank : '未分级期刊') : type
   const venue = [task.venue, task.year].filter(Boolean).join(' · ')
@@ -138,7 +177,7 @@ function resultCard({task, post, type}) {
   card.innerHTML = `
     <div class="byline">${publication(task)}<span class="subject">${escapeText(task.discipline)}</span></div>
     <h3>${escapeText(task.title)}</h3>
-    <p>${escapeText(post?.content || task.paper)}</p>
+    <p>${escapeText(post?.content || task.paper || task.problem)}</p>
     <div class="card-footer"><span>${escapeText(type)}</span><span>${escapeText(meta)}</span>
       <span class="arrow" aria-hidden="true">↗</span>
     </div>`
@@ -147,6 +186,10 @@ function resultCard({task, post, type}) {
 }
 
 function resetFilters() {
+  if (track) {
+    track = ''
+    updateQuery({track: null})
+  }
   discipline = ''
   rank = ''
   category.value = ''
@@ -156,7 +199,17 @@ function resetFilters() {
 function render() {
   const page = view()
   for (const a of document.querySelectorAll('nav a')) a.classList.toggle('active', a.hash === '#' + page)
-  const rows = boardRows(page)
+  const all = boardRows(page)
+  const matchesTrack = (task, value) => !value || task.track === value
+  if (infra) {
+    renderChoices($('#tracks'), [['', '全部'], ...Object.entries(trackLabels)], track, all, matchesTrack, value => {
+      track = value
+      discipline = ''
+      category.value = ''
+      updateQuery({track})
+    })
+  }
+  const rows = all.filter(({task}) => matchesTrack(task, track))
   const current = category.value
   const label = page === 'tasks' ? '核查类型' : '记录类型'
   category.setAttribute('aria-label', label)
@@ -164,21 +217,21 @@ function render() {
   category.replaceChildren(new Option(label, ''), ...types.map(type => new Option(type, type)))
   if (types.includes(current)) category.value = current
 
-  const query = search.value.trim()
+  const keyword = search.value.trim()
   const matching = rows.filter(({task, post, type}) =>
-    (!category.value || type === category.value) && matchesKeyword(task, query, post))
+    (!category.value || type === category.value) && matchesKeyword(task, keyword, post))
   const matchesSubject = (task, value) => !value || task.discipline === value
   const inSubject = matching.filter(({task}) => matchesSubject(task, discipline))
   const inRank = matching.filter(({task}) => matchesRank(task, rank))
   const subjects = [...new Set(tasks.map(task => task.discipline))]
   renderChoices($('#subjects'), [['', '全部'], ...subjects.map(name => [name, name])],
     discipline, inRank, matchesSubject, value => {discipline = value})
-  renderChoices($('#ranks'), rankChoices(), rank, inSubject, matchesRank, value => {rank = value})
+  if (!community) renderChoices($('#ranks'), rankChoices(), rank, inSubject, matchesRank, value => {rank = value})
 
   const results = inSubject.filter(({task}) => matchesRank(task, rank))
   $('#board-title').textContent = $('nav .active').textContent
   $('#summary').textContent = page === 'tasks' ? results.length + ' 项复现任务' : results.length + ' 条记录'
-  $('#reset').hidden = !discipline && !rank && !category.value && !query
+  $('#reset').hidden = !track && !discipline && !rank && !category.value && !keyword
   $('#notice').textContent = notices[page]
   const cards = $('#cards')
   cards.replaceChildren(...results.map(resultCard))
@@ -204,7 +257,7 @@ function bind(path,task){
     const data=Object.fromEntries(new FormData(form))
     form.querySelector('button').disabled=true
     try{
-      const response=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,task})})
+      const response=await fetch('/api/'+path+query,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,task})})
       const result=await response.json()
       if(!response.ok)throw Error(result.error)
       form.reset()
@@ -220,6 +273,29 @@ function bind(path,task){
   }
 }
 $('#publish').onclick=()=>{
+  if (community) {
+    const subjects = [...new Set(tasks.map(task => task.discipline))]
+    const types = [...new Set(tasks.map(task => task.field))]
+    const platform = infra ? `<label>计算平台<select name="track" required>
+      <option value="">选择平台</option>
+      <option value="ascend">Ascend</option><option value="cuda">CUDA</option>
+    </select></label>` : ''
+    show(`<h2>发起复现</h2><form>${author}
+      ${platform}
+      <input name="title" placeholder="任务标题" maxlength="160" required>
+      <div class="form-row">
+        <label>研究方向<input name="discipline" list="directions" maxlength="40" placeholder="选择或输入方向" required></label>
+        <datalist id="directions">${options(subjects)}</datalist>
+        <label>核查类型<input name="field" list="checks" maxlength="20" placeholder="选择或输入类型" required></label>
+        <datalist id="checks">${options(types)}</datalist>
+      </div>
+      <textarea name="problem" placeholder="复现目标、实验条件、步骤及判定标准" maxlength="4000" required></textarea>
+      <input name="paper" placeholder="参考资料名称（选填）" maxlength="300">
+      <input name="source" type="url" placeholder="参考资料链接（选填）" maxlength="1500">
+      <output></output><button class="orange">发布任务</button></form>`)
+    if (infra) $('form').elements.track.value = track
+    return bind('tasks')
+  }
   const subjects = new Set([...tasks.map(task => task.discipline), '数学', '物理学', '统计学', '经济学', '工程学'])
   show(`<h2>发起复现</h2><form>${author}
     <input name="paper" placeholder="论文全名" maxlength="300" required>
@@ -286,8 +362,10 @@ function record(post){
     <p>记录编号　${escapeText(post.id)}</p></section>`
 }
 function detail(task,focus){
+  updateQuery({task: task.id, post: focus})
+  const source = task.source ? link(task.source, task.paper || '查看资料') : escapeText(task.paper || '')
   show(`<div class="note">任务 #${task.id} · ${escapeText(task.field)} · ${escapeText(task.author)}</div>
-    <h2>${escapeText(task.title)}</h2>${link(task.source,task.paper)}
+    <h2>${escapeText(task.title)}</h2>${source}
     <div class="byline">${publication(task)}<span class="subject">${escapeText(task.discipline)}</span></div>
     ${task.venueName && task.venueName !== task.venue ? '<div class="note">'+escapeText(task.venueName)+'</div>' : ''}
     ${task.rankSource ? link(task.rankSource,'CCF 第七版分级依据') : ''}
@@ -295,7 +373,7 @@ function detail(task,focus){
     <p>${escapeText(task.problem)}</p>
     <h3>提交记录</h3><form>${author}
     <select name="kind" aria-label="记录类型">${options(kinds)}</select>
-    <textarea name="content" placeholder="结果与原文对照、疑点或讨论内容" maxlength="5000" required></textarea>
+    <textarea name="content" placeholder="结果对照、疑点或讨论内容" maxlength="5000" required></textarea>
     <textarea name="method" placeholder="实验环境、复现命令或核查过程" maxlength="3000" required></textarea>
     <input name="evidence" type="url" placeholder="证据链接（日志、代码、原始数据或更正材料）" maxlength="1500" required>
     <output></output><button class="orange">提交记录</button></form>
@@ -309,7 +387,7 @@ function detail(task,focus){
     }
   }
   bind('posts',task.id)
-  if(focus)$('#p'+focus)?.scrollIntoView({block:'center'})
+  if (focus) document.getElementById('p' + encodeURIComponent(focus))?.scrollIntoView({block:'center'})
 }
 search.oninput=render
 window.onhashchange=()=>{
@@ -319,7 +397,9 @@ window.onhashchange=()=>{
 }
 window.onfocus=()=>refresh().catch(()=>{})
 refresh().then(()=>{
-  const id=Number(new URLSearchParams(location.search).get('task'))
-  const requested=tasks.find(task=>task.id===id)
-  if(requested)detail(requested)
+  const params = new URLSearchParams(location.search)
+  if (!params.has('task')) return
+  const requested = tasks.find(task => task.id === Number(params.get('task')))
+  if (requested) detail(requested, params.get('post'))
+  else show('<h2>任务不存在</h2><p>请核对社区与任务编号。</p>')
 }).catch(()=>$('#cards').textContent='读取失败，请检查本地服务。')

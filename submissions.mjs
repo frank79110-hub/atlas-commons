@@ -63,8 +63,7 @@ function requestKey(path, body) {
   return {id: body.requestId, digest}
 }
 
-export function createSubmissionHandler(tasks, {taskFields, postFields, classify = task => task}) {
-  const log = 'community.jsonl'
+export function createSubmissionHandler(tasks, {taskFields, postFields, classify = task => task, log = 'community.jsonl'}) {
   const requests = new Map()
 
   function apply({_request, ...item}) {
