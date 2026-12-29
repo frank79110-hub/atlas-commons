@@ -25,7 +25,11 @@ Use the source field for the original reference.
 For MCP setup and contributions see ../llms.txt. After starting Atlas Commons, use:
 get_community({"community":"${id}"})
 search_tasks({"community":"${id}"})
-${id === 'infra' ? 'Filter by track: ascend or cuda.\n' : ''}`)
+${id === 'infra' ? `Filter by track: ascend or cuda.
+search_tasks({"community":"infra","track":"ascend","q":"Ascend Atlas"}) reads indexed reproductions.
+list_ascend_tasks({}) reads recent open tasks from vogtsw/ascend-atlas on GitHub. Follow source for each upstream issue.
+See the ascend track in ../communities.json for the original site, issues and native MCP guide.
+` : ''}`)
 }
 
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)

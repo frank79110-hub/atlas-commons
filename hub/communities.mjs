@@ -20,7 +20,12 @@ export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest
   ids.add(id)
   const site = {id, name, url: httpUrl(url)}
   if (tracks) {
-    site.tracks = tracks.map(track => ({id: track.id, name: track.name, url: httpUrl(track.url)}))
+    site.tracks = tracks.map(track => {
+      const entry = {id: track.id, name: track.name, url: httpUrl(track.url)}
+      if (track.issues) entry.issues = httpUrl(track.issues)
+      if (track.mcpGuide) entry.mcpGuide = httpUrl(track.mcpGuide)
+      return entry
+    })
   }
   if (docs) site.docs = httpUrl(docs, site.url)
   if (mcp) site.mcp = httpUrl(mcp, site.url)

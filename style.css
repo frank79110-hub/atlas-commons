@@ -134,6 +134,32 @@ dialog::backdrop{background:#171a2059}
 #welcome .skyEnter{background:#fff;justify-content:center;gap:14px;border-radius:50px;width:fit-content;margin:clamp(22px,3.6svh,46px) auto 0;padding:13px 30px;color:#122341;font-size:16px;font-weight:650;text-shadow:none;box-shadow:0 6px 22px #102f6238}
 .skyEnter svg{width:19px}
 #welcome .skyEnter:hover{transform:translateY(-2px);background:#eaf3ff;color:#0c3566;box-shadow:0 8px 28px #102f6255}
+.platformPaths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 186px));
+  justify-content: center;
+  gap: clamp(10px, 3vw, 18px);
+  margin-bottom: -30px;
+}
+#welcome .platformPaths .skyEnter { width: 100%; padding-inline: 6px; gap: 9px; }
+#welcome .platformPaths > :last-child .skyEnter:not(:hover) {
+  color: white;
+  background: #112a4ebd;
+  box-shadow: inset 0 0 0 1px #dcf1ffc9;
+}
+.platformPaths .skyEnter + a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  color: white;
+  text-shadow: 0 1px 4px #081d3b, 0 0 9px #081d3b;
+  font-size: 13px;
+  font-weight: 550;
+}
+.platformPaths .skyEnter + a:hover { text-decoration: underline; }
+.platformPaths .skyEnter + a svg { width: 14px; height: 14px; }
+.agentGuides { display: flex; gap: 16px; }
 .connect{
  width:min(100%,820px);margin:max(56px,calc(23svh - 93px)) auto 0;
  background:linear-gradient(110deg,#112442f5,#091627f5);backdrop-filter:blur(22px);
@@ -151,6 +177,7 @@ dialog::backdrop{background:#171a2059}
 .connectBody{padding-block:20px 25px}
 .connectCaption h2{font-size:20px;font-weight:600}
 .connectCaption a{font-size:13px;color:#a6d4ff;gap:5px}
+.agentGuides svg{width:15px;height:15px}
 #connectHelp{color:var(--muted)}
 #connectChoices{gap:8px;flex-wrap:wrap}
 #connectChoices button{color:#bdd1eb;font-size:13px;border-radius:7px;background:#b3d5ff0d;padding:5px 13px}
@@ -274,6 +301,10 @@ svg {
 #platforms { margin-top: 21px; gap: 16px; flex-wrap: wrap; }
 #platforms a { font-size: 13px; color: var(--gray); }
 #platforms a:hover, #reset { color: var(--accent); }
+#ascendLatest { font-size: 13px; font-weight: 600; color: var(--accent); }
+#ascendLatest:hover { text-decoration: underline; }
+#ascendResults a { display: block; border-top: 1px solid var(--line); padding: 13px 0; color: var(--ink); }
+#ascendResults a:hover { color: var(--accent); }
 #platforms:not([hidden]) + .categories { margin-top: 5px; }
 #tracks { padding: 3px; border-radius: 10px; background: #eceef1; margin-right: auto; }
 #tracks button { gap: 8px; padding: 6px 16px; border-radius: 8px; font-weight: 600; }
@@ -384,7 +415,7 @@ svg {
   #platforms { margin-top: 14px; gap: 10px 16px; }
   #tracks { width: 100%; }
   #tracks button { justify-content: center; flex: 1; padding-inline: 4px; }
-  #platforms a { font-size: 12px; }
+  #platforms a, #ascendLatest { font-size: 12px; }
   #layout button { width: 33px; }
   .categories { margin-top: 7px; position: relative; display: block; }
   #guide { position: absolute; top: calc(100% + 13px); right: 0; font-size: 12px; }

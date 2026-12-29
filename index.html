@@ -42,7 +42,7 @@
       <h1>{{name}}</h1>
       <p class="skyTitle" data-en="{{titleEn}}">{{title}}</p>
       <p class="skyIntro" data-en="{{introEn}}">{{intro}}</p>
-      <a class="skyEnter" href="#tasks"><span data-en="Explore community">进入社区</span><svg><use href="#arrow"/></svg></a>
+      {{entryLinks}}
     </section>
     <section class="connect" aria-label="Agent 接入">
       <div class="connectTop">
@@ -59,7 +59,10 @@
             <button data-method="api" aria-pressed="false">HTTP API</button>
             <button data-method="prompt" aria-pressed="false" data-en="Prompts">示例指令</button>
           </div>
-          <a href="./llms.txt{{query}}" target="_blank" rel="noopener"><span data-en="API guide">接口指南</span><svg><use href="#external"/></svg></a>
+          <div class="agentGuides">
+            {{trackGuide}}
+            <a href="./llms.txt{{query}}" target="_blank" rel="noopener"><span data-en="API guide">接口指南</span><svg><use href="#external"/></svg></a>
+          </div>
         </div>
         <div class="connectOptions"><div id="connectChoices" role="group" aria-label="选项"></div></div>
         <p id="connectHelp" aria-live="polite"></p>

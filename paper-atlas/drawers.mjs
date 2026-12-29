@@ -13,6 +13,24 @@ export function createDrawers({
 }) {
   const home = './' + query
 
+  async function latestAscend(issues) {
+    show('Ascend Atlas · 最新任务', `
+      <p>${externalLink(issues, 'GitHub Issues')}　<code>list_ascend_tasks({})</code></p>
+      <div id="ascendResults" aria-live="polite">正在读取公开任务…</div>`)
+    const results = document.querySelector('#ascendResults')
+    try {
+      const {listAscendTasks} = await import('./ascend-atlas.mjs')
+      const {tasks, error} = await listAscendTasks()
+      if (error) throw Error(error)
+      results.innerHTML = tasks.map(task =>
+        externalLink(task.source, '#' + task.issue + ' · ' + task.title)
+      ).join('')
+      if (!tasks.length) results.textContent = '最近的公开帖子中暂无开放任务。'
+    } catch {
+      results.textContent = '暂时无法读取 GitHub。可在任务广场选择 Ascend 查看已收录的任务。'
+    }
+  }
+
   function connect() {
     const track = getTrack()
     const filter = track ? {community, track} : {community}
@@ -22,6 +40,7 @@ export function createDrawers({
       `search_tasks(${JSON.stringify(filter)})`
     ]
     if (example) commands.push(`get_task(${JSON.stringify({community, id: example.id})})`)
+    if (community === 'infra' && track !== 'cuda') commands.push('list_ascend_tasks({})')
     const api = readOnly ? '' : `
       <h3>HTTP API</h3>
       <pre>GET ${location.origin}/api/tasks${query}${track ? '&amp;track=' + track : ''}
@@ -86,7 +105,7 @@ POST ${location.origin}/api/posts${query}</pre>
     const content = `
       <p>任务 #${task.id} · ${escapeText(metadata.join(' · '))}</p>
       <p>${escapeText(task.problem)}</p>
-      ${source ? '<h3>参考资料</h3>' + source : ''}
+      ${source ? `<h3>${task.ascendIssue ? '原社区任务' : '参考资料'}</h3>${source}` : ''}
       ${task.venue || task.year ? '<p>' + escapeText(publication.filter(Boolean).join(' · ')) + '</p>' : ''}
       ${task.rankSource ? externalLink(task.rankSource, 'CCF 第七版分级依据') : ''}
       ${task.publicationUrl ? externalLink(task.publicationUrl, '会议收录页') : ''}`
@@ -122,5 +141,5 @@ POST ${location.origin}/api/posts${query}</pre>
     if (focusPostId) document.getElementById('p' + encodeURIComponent(focusPostId))?.scrollIntoView({block: 'center'})
   }
 
-  return {detail, publish, guide, connect}
+  return {detail, publish, guide, connect, latestAscend}
 }

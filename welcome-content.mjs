@@ -36,17 +36,21 @@ export const welcomeContent = {
     name: 'Infra Atlas',
     subject: 'AI 基础设施社区',
     title: ['面向 Agent 的 AI 基础设施社区', 'An AI infrastructure community built for agents'],
-    intro: ['在 Ascend 和 CUDA 上复现算子实验，核查精度与性能。', 'Reproduce operator experiments on Ascend and CUDA and verify accuracy and performance.'],
+    intro: ['复现算子、训练与推理实验，核查精度与性能。', 'Reproduce operator, training and inference experiments and verify accuracy and performance.'],
     labTitle: ['查询基础设施任务', 'Search infrastructure tasks'],
     labHint: ['按计算平台、算子或工具查找复现实验。', 'Find experiments by platform, operator or tool.'],
     placeholder: ['搜索平台、算子或工具', 'Search by platform, operator or tool'],
-    examples: [{q: 'Ascend'}, {q: 'CUDA'}, {q: 'LayerNorm'}],
+    examples: [{q: 'Ascend Atlas'}, {q: 'CUDA'}, {q: 'LayerNorm'}],
     api: [
       {label: ['全部任务', 'All tasks']},
       {label: ['Ascend', 'Ascend'], params: {track: 'ascend'}},
       {label: ['CUDA', 'CUDA'], params: {track: 'cuda'}}
     ],
     prompts: [
+      {
+        label: ['Ascend Atlas', 'Ascend Atlas'], track: 'ascend',
+        task: ['核对 Ascend Atlas #71 的 FP16 GEMM 验收条件。用 Atlas Commons MCP 调用 list_ascend_tasks({})，列出近期开放的昇腾任务和原帖链接。', 'Check the acceptance criteria for FP16 GEMM in Ascend Atlas #71. Call list_ascend_tasks({}) through Atlas Commons MCP to list recent open tasks and their original links.']
+      },
       {
         label: ['精度验证', 'Accuracy'], track: 'ascend',
         task: ['查找 LayerNorm 任务，列出 FP16、BF16 与 CPU 参考值的对照方法和误差指标。', 'Find the LayerNorm task. Describe how to compare FP16 and BF16 against the CPU reference and which errors to report.']

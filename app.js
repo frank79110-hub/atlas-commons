@@ -114,6 +114,8 @@ const drawers = createDrawers({
   getTasks: () => tasks, getTrack: () => track
 })
 
+const latest = $('#ascendLatest')
+if (latest) latest.onclick = () => drawers.latestAscend(latest.dataset.issues)
 $('#connect').onclick = drawers.connect
 $('#publish').onclick = drawers.publish
 $('#guide').onclick = drawers.guide
@@ -226,6 +228,7 @@ function render() {
   const items = pageItems()
   const platformFilter = infra && !references.has(page)
   $('#platforms').hidden = !platformFilter
+  if (latest) latest.hidden = page !== 'tasks' || track === 'cuda'
   if (platformFilter) renderChoices($('#tracks'), items, 'track', track, setPlatform, platforms)
   const rows = items.filter(t => !track || t.track === track)
   category.hidden = math || references.has(page)
@@ -272,6 +275,7 @@ function createCard(t) {
   const formula = t.formula && !t.post ? '<div class="formula">' + escapeText(t.formula) + '</div>' : ''
   let source = t.arxiv ? 'arXiv:' + t.arxiv : t.tag
   if (!math) source = [platforms[t.track], t.discipline].filter(Boolean).join(' · ')
+  if (t.ascendIssue) source = t.paper
   if (t.url) source = new URL(t.url).hostname
   if (t.post) source = t.post.author + ' · ' + new Date(t.post.time).toLocaleDateString()
   const discussion = readOnly || t.post || t.url ? '' : ' · ' + (t.posts?.length || 0) + (math ? ' 条讨论' : ' 条记录')

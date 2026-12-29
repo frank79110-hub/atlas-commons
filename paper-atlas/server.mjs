@@ -65,7 +65,10 @@ function siteManifest(community) {
 function siteInstructions(community, name, query) {
   if (!community) return instructions
   const trackRule = community === 'infra'
-    ? 'Every new task requires track ("ascend" or "cuda"). Filter tasks by adding &track=ascend or &track=cuda.\n'
+    ? `Every new task requires track ("ascend" or "cuda"). Filter tasks by adding &track=ascend or &track=cuda.
+For Ascend Atlas tasks use &track=ascend&q=Ascend%20Atlas. Follow source for the upstream issue.
+Call list_ascend_tasks({}) via Atlas Commons MCP for recent open tasks on GitHub.
+`
     : ''
   const records = instructions.slice(instructions.indexOf('## Contributions'))
   return `# ${name}
@@ -94,7 +97,8 @@ function createSite(community) {
     }
     return result
   }
-  const tasks = rows.map(prepare).sort((a, b) => a.id - b.id)
+  const tasks = rows.map(prepare)
+  if (!community) tasks.sort((a, b) => a.id - b.id)
   const submit = createSubmissionHandler(tasks, {
     log: community ? community + '.community.jsonl' : 'community.jsonl',
     classify: prepare,

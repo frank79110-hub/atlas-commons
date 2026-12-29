@@ -1,9 +1,33 @@
+import {ascendIssue} from '../ascend-atlas.mjs'
+
 function openTask(task) {
   return {...task, publicationType: 'unknown', author: '编辑选题', status: 'open', posts: []}
 }
 
+function fromAscendAtlas(number, task) {
+  return {
+    ...task, id: number, track: 'ascend', ascendIssue: number,
+    paper: 'Ascend Atlas #' + number, source: ascendIssue(number)
+  }
+}
+
 export const domainTasks = {
   infra: [
+    fromAscendAtlas(71, {
+      discipline: '算子开发', field: '性能调优',
+      title: '910B2 上的 FP16 GEMM 能跑多快？',
+      problem: '在单张 Ascend 910B2 上对照自定义 FP16 GEMM、torch.matmul、F.linear 与 CANN MatMul。用 4096 和 8192 阶方阵测吞吐上限，再用 Qwen4-35B-A3B 的投影形状测解码和预填充。固定 K=4096、N=2048，检查 M=60 补齐到 64 后的有效输出。先用 FP32 参考值核对误差，再按原帖要求预热，独立测 3 轮，每轮至少 100 次，报告 P50、P95 和 TFLOPS。'
+    }),
+    fromAscendAtlas(69, {
+      discipline: '后训练', field: '模型适配',
+      title: 'Qwen4 Reasoning Lab 的 GRPO 奖励与双卡推理基线',
+      problem: '在昇腾 910B3 上先用 Qwen3-0.6B 做两位数加法，核对奖励函数并检查 GRPO 是否更新了参数。再用 Qwen4-35B-A3B 以 BF16、双卡 TP2 运行固定数学样本。分别记录小模型训练证据和大模型推理的样本量、正确率、输出长度、吞吐与显存，并附环境和复现命令。'
+    }),
+    fromAscendAtlas(68, {
+      discipline: '推理', field: '模型适配',
+      title: 'StrideKV 长上下文解码能否有效复用 KV？',
+      problem: '优先在单张昇腾 910B3 上用小张量确认 StrideKV 的检索、复用与刷新路径，再按原帖选择模型，将上下文从短序列扩展到 8K 和 32K。与完整注意力对照，记录实际输入长度、复用与刷新次数、正确率、每个输出 token 的时延与显存。标明所用内核，并提供触发复用的证据。'
+    }),
     {
       id: 1, track: 'ascend', discipline: '算子开发', field: '精度验证',
       title: '昇腾上 LayerNorm 的低精度误差有多大？',

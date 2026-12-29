@@ -15,7 +15,13 @@
     "tasksUrl": "api/tasks?community=infra",
     "manifest": "atlas.json?community=infra",
     "tracks": [
-      {"id": "ascend", "name": "Ascend", "url": "https://vogtsw.github.io/ascend-atlas/"},
+      {
+        "id": "ascend",
+        "name": "Ascend",
+        "url": "https://vogtsw.github.io/ascend-atlas/",
+        "issues": "https://github.com/vogtsw/ascend-atlas/issues",
+        "mcpGuide": "https://github.com/vogtsw/ascend-atlas/tree/main/mcp"
+      },
       {"id": "cuda", "name": "CUDA", "url": "https://docs.nvidia.com/cuda/"}
     ]
   },

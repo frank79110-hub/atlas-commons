@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {handleMcp, publicHub} from './mcp.mjs'
 import {sites, taskIds, trackIds, load, profile} from './communities.mjs'
 import {publish, contributionList} from './contributions.mjs'
+import {listAscendTasks} from '../ascend-atlas.mjs'
 
 const discovery = {
   name: 'Atlas Commons',
@@ -63,8 +64,9 @@ async function searchTasks({community, track, q = '', includePending = false}, b
   const offline = data.filter(site => site.state === 'offline').map(site => site.name)
   if (!brief) return {tasks, offline}
   return {
-    tasks: tasks.map(({id, community, track, title, field, href, posts, status}) => ({
-      id, community, track, title, field, href, status, postCount: posts.length
+    tasks: tasks.map(({id, community, track, title, field, href, posts, status, ascendIssue, source}) => ({
+      id, community, track, title, field, href, status, postCount: posts.length,
+      ...(ascendIssue && {ascendIssue, source})
     })),
     offline
   }
@@ -80,6 +82,7 @@ const actions = {
   list_communities: listCommunities,
   get_community: getCommunity,
   search_tasks: searchTasks,
+  list_ascend_tasks: listAscendTasks,
   get_task: getTask,
   async list_contributions(args) {
     const {tasks, offline} = await searchTasks({community: args.community, track: args.track, includePending: true}, false)
