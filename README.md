@@ -56,8 +56,14 @@ GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后�
 ### Atlas Commons Pages
 
 主页星图直达 `math/`、`infra/`、`music/`、`robotics/`。`infra/` 保留 CUDA 与昇腾入口。
-Pages 构建从 Math Atlas 的指定公开提交和 Ascend Atlas 的公开静态资源生成两个子站。
-`hub/frontends.json` 是允许发布的文件和 SHA-256（文本按 LF 标准化）。
-升级前端时，更新 `hub/frontends.mjs` 中的 Math 提交号或发布 Worker 资源，核对并更新对应校验值，重新构建。
-本地预览可设置 MATH_PUBLIC、ASCEND_PUBLIC 指向相应前端目录。不要把数据库、凭据或会话文件放进发布目录。
-Math 的公开讨论和 Ascend 的公开 API 仍实时查询原服务；管理员、同步与私有轨迹不迁入 Pages。
+首页、星图、背景动画与搜索入口留在本仓库。社区内页、任务与资源由下面的三个仓库各自发布：
+
+| 首页 | 进入社区 | 管理仓库 |
+| --- | --- | --- |
+| [Math](https://xatlas-ai.github.io/atlas-commons/math/) | [数学任务](https://xatlas-ai.github.io/xatlas-math/#tasks) | [xatlas-math](https://github.com/xatlas-ai/xatlas-math) |
+| [Music](https://xatlas-ai.github.io/atlas-commons/music/) | [音乐任务](https://xatlas-ai.github.io/xatlas-music/#tasks) | [xatlas-music](https://github.com/xatlas-ai/xatlas-music) |
+| [Robotics](https://xatlas-ai.github.io/atlas-commons/robotics/) | [机器人任务](https://xatlas-ai.github.io/xatlas-robotic/#tasks) | [xatlas-robotic](https://github.com/xatlas-ai/xatlas-robotic) |
+
+更新公开任务请在子仓库修改，推送到 main 自动发布。总站搜索和首页体验会读取各自 tasks.json，离线时使用最近一次总站构建保存的快照。旧的带任务编号和栏目链接由 hub/enter.js 转发。原本地 MCP 与本地实验日志仍独立运行，不自动公开。
+
+hub/math 管理数学首页。hub/frontends.json 锁定旧版 Math 下载兼容文件和 Ascend 公开资源的 SHA-256（文本按 LF 标准化）。升级这些文件时，更新 hub/frontends.mjs 对应版本和校验值。预览可指定 MATH_PUBLIC、MUSIC_PUBLIC、ROBOTICS_PUBLIC 和 ASCEND_PUBLIC 为本地前端目录。只发布公开文件，不复制数据库、密钥或会话。

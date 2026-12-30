@@ -59,7 +59,7 @@ function entryLinks(community, repo, track) {
   return labels
 }
 
-export function renderPage(community, repo = '', publishedTasks, {track = '', assets} = {}) {
+export function renderPage(community, repo = '', publishedTasks, {track = '', assets, destination} = {}) {
   const {mark, ...catalog} = catalogs[community]
   const site = {...welcomeContent[community]}
   const math = community === 'math'
@@ -104,6 +104,18 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     ? `<link rel="stylesheet" href="${labels.assets}motion.css">
   <script defer src="${labels.assets}motion.js"></script>
   <script defer src="${labels.assets}${community}.js"></script>` : ''
-  const html = template.replace(/{{(\w+)}}/g, (_, key) => labels[key])
+  let layout = template
+  if (destination) {
+    // Published community content belongs to the standalone repository.
+    labels.content = JSON.stringify({...site, query, destination}).replaceAll('<', '\\u003c')
+    layout = layout.slice(0,layout.indexOf('  <div id="directory"')) + '</body>\n</html>'
+    labels.entryLinks = labels.entryLinks.replace('href="#tasks"', 'href="' + destination + '#tasks"')
+    layout = layout.replace(/.*(?:drawers\.mjs|art\.js|app\.js).*\n/g,'')
+      .replace('<head>', `<head><script src="../enter.js" data-destination="${destination}"></script>`)
+      .replaceAll('<a href="#', '<a href="' + destination + '#')
+      .replace('href="./{{feed}}"', 'href="' + destination + 'tasks.json"')
+      .replaceAll('href="./llms.txt', 'href="' + destination + 'llms.txt')
+  }
+  const html = layout.replace(/{{(\w+)}}/g, (_, key) => labels[key])
   return {name: site.name, query, html}
 }

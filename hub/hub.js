@@ -247,7 +247,16 @@ async function refresh() {
     tasks.searchParams.delete('view')
     const response = await fetch(tasks)
     if (!response.ok) throw Error()
-    data = await response.json()
+    const initial = await response.json()
+    data = initial
+    if (snapshot) {
+      render()
+      try {
+        const {currentIndex} = await import('./branches.mjs')
+        const updated = await currentIndex(initial)
+        if (data === initial) data = updated
+      } catch { /* The deployed snapshot is still usable. */ }
+    }
     loadingError = false
   } catch {
     data = undefined

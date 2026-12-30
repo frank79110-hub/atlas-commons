@@ -181,7 +181,12 @@
       const params = byTrack ? {track: keyword} : {...searchScope, q: keyword}
       let tasks = site.publishedTasks
       if (!tasks) {
-        const response = await fetch(repo ? './tasks.json' : taskApi(params), {signal: controller.signal})
+        const feed = repo ? './tasks.json' : taskApi(params)
+        const response = site.destination
+          ? await fetch(site.destination+'tasks.json', {signal:controller.signal})
+              .then(r => r.ok ? r : Promise.reject())
+              .catch(() => fetch(feed,{signal:controller.signal}))
+          : await fetch(feed,{signal:controller.signal})
         if (!response.ok) throw Error()
         tasks = await response.json()
         if (controller.signal.aborted) return
@@ -196,7 +201,7 @@
       output.replaceChildren(...tasks.map(task => {
         const link = document.createElement('a')
         const target = new URLSearchParams({...scope, task: task.id})
-        link.href = task.href || '?' + target + (task.collection === 'millennium' ? '#millennium' : '#tasks')
+        link.href = site.destination ? site.destination + '?' + target + '#tasks' : task.href || '?' + target + (task.collection === 'millennium' ? '#millennium' : '#tasks')
         link.textContent = task.title + ' · ' + task.field + ' →'
         return link
       }))

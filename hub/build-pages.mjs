@@ -5,6 +5,7 @@ import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
 import {communityAssets, renderPage} from '../page.mjs'
 import {sites} from './communities.mjs'
+import {branches, indexRows} from './branches.mjs'
 
 const output = process.argv[2] || '_site'
 const publicUrl = process.env.ATLAS_PUBLIC_URL?.trim()
@@ -64,7 +65,7 @@ function publishCommunity(site, rows) {
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
 mkdirSync(output, {recursive: true})
 
-const math = await frontends(output)
+const feeds = await frontends(output)
 if (publicUrl) {
   const base = new URL(publicUrl)
   if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash ||
@@ -91,9 +92,23 @@ Agent instructions: ${base}llms.txt
   const tasks = []
   const directory = sites.flatMap(site => {
     const {id, name, url: registeredUrl, tracks} = site
-    if (id === 'math') {
-      tasks.push(...math)
-      return [{id, name, url: './math/', count: math.length, docs:'./math/llms.txt', tasksUrl:'./math/tasks.json'}]
+    if (Object.hasOwn(branches, id)) {
+      const root = branches[id]
+      const rows = indexRows(id, feeds[id])
+      tasks.push(...rows)
+      if (id !== 'math') {
+        const path = id + '/'
+        const assets = join(output, path, assetDir)
+        mkdirSync(assets, {recursive:true})
+        for (const [file, asset] of communityAssets(id)) {
+          if (!['app.js','art.js','drawers.mjs'].includes(file)) copyFileSync(asset.source, join(assets,file))
+        }
+        const options = {assets:'./'+assetDir, destination:root}
+        write(path+'index.html',renderPage(id,repo,undefined,options).html)
+        write(path+'tasks.json', JSON.stringify(rows))
+        write(path+'llms.txt', '# '+name+' Atlas\nCommunity: '+root+'\nTasks: '+root+'tasks.json\nAgent guide: '+root+'llms.txt\n')
+      }
+      return [{id,name,url:'./'+id+'/',communityUrl:root,count:rows.length,docs:root+'llms.txt',tasksUrl:root+'tasks.json'}]
     }
     if (Object.hasOwn(catalog, id)) {
       const url = './' + id + '/'
@@ -132,6 +147,6 @@ Read http://127.0.0.1:4180/llms.txt for local tools and write rules.
 
 write('index.html', html.replace('href="./style.css"', 'href="./style.css?v=' + version + '"')
   .replace('src="./hub.js"', 'src="./hub.js?v=' + version + '"'))
-for (const file of ['hub.js', 'style.css', 'atlas-chart-wide.webp', 'atlas-chart-mobile.webp']) {
+for (const file of ['hub.js', 'branches.mjs', 'enter.js', 'style.css', 'atlas-chart-wide.webp', 'atlas-chart-mobile.webp']) {
   copyFileSync(source(file), join(output, file))
 }
