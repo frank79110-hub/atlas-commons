@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import papers from './papers.mjs'
 import {domainTasks} from './domains.mjs'
 import {communityAssets, renderPage} from '../page.mjs'
+import {ascendSite, ascendTaskUrl} from '../hub/communities.mjs'
 import {classify, matchesKeyword, publicationTypes} from './classification.mjs'
 import {createSubmissionHandler, SubmissionError} from '../submissions.mjs'
 
@@ -68,7 +69,7 @@ function siteInstructions(community, name, query, track) {
   if (community === 'infra') {
     trackRule = track
       ? `Atlas Commons MCP: search_tasks({"community":"infra","track":"${track}"}). Include track="${track}" in new tasks.\n`
-      : 'Subsites: ./?community=infra&subsite=ascend and ./?community=infra&subsite=cuda. New tasks require track ("ascend" or "cuda"). Filter by &track=ascend or &track=cuda.\n'
+      : `Subsites: ${ascendSite} and ./?community=infra&subsite=cuda. New tasks require track ("ascend" or "cuda"). Filter by &track=ascend or &track=cuda.\n`
     if (track !== 'cuda') trackRule += 'Call list_ascend_tasks({}) via Atlas Commons MCP for recent open tasks on GitHub. Follow source for the upstream issue.\n'
   }
   const records = instructions.slice(instructions.indexOf('## Contributions'))
@@ -94,7 +95,7 @@ function createSite(community) {
     if (community) {
       result.community = community
       const path = community === 'infra' && task.track ? query + '&subsite=' + task.track : query
-      result.href = path + '&task=' + task.id + '#tasks'
+      result.href = task.ascendIssue ? ascendTaskUrl(task.ascendIssue) : path + '&task=' + task.id + '#tasks'
       result.status ??= 'open'
     }
     return result

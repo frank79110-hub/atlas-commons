@@ -1,3 +1,5 @@
+import {ascendSite} from './hub/communities.mjs'
+
 export const catalogs = {
   math: {
     mark: '<path fill="currentColor" stroke="none" d="M3 3h24v7h-4l-1-3H10l8 9-8 9h12l1-3h4v7H3v-4l9-9-9-9z M24 11l1.6 3.4L29 16l-3.4 1.6L24 21l-1.6-3.4L19 16l3.4-1.6z"/>',
@@ -30,7 +32,7 @@ export const catalogs = {
     libraryLabel: '开发资源',
     libraryHint: '查找算子开发文档、框架适配和性能分析工具。',
     library: [
-      ['Ascend', 'Ascend Atlas', '查找昇腾算子任务、实现和调优记录。', 'https://vogtsw.github.io/ascend-atlas/'],
+      ['Ascend', 'Ascend Atlas', '查找昇腾算子任务、实现和调优记录。', ascendSite],
       ['Ascend', 'TorchNPU', 'PyTorch 昇腾适配、版本配套和安装说明。', 'https://github.com/Ascend/pytorch'],
       ['Ascend', 'TorchAir', '昇腾图编译后端与图模式示例。', 'https://github.com/Ascend/torchair'],
       ['CUDA', 'CUDA Toolkit', 'CUDA 编程指南、运行时 API 和性能优化手册。', 'https://docs.nvidia.com/cuda/'],

@@ -30,15 +30,15 @@ function entryLinks(community, repo, track) {
   const cuda = tracks.find(item => item.id === 'cuda')
   if (!ascend || !cuda) return labels
   const external = 'target="_blank" rel="noopener noreferrer"'
-  const child = id => repo ? './' + id + '/' : '?community=infra&amp;subsite=' + id
+  const cudaPath = repo ? './cuda/' : '?community=infra&amp;subsite=cuda'
   if (!track) {
     labels.entryLinks = `<div class="platformPaths">
         <div>
-          <a class="skyEnter" href="${child('ascend')}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
+          <a class="skyEnter" href="${ascend.siteUrl}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
           <a href="${ascend.url}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
         </div>
         <div>
-          <a class="skyEnter" href="${child('cuda')}">CUDA Atlas<svg><use href="#arrow"/></svg></a>
+          <a class="skyEnter" href="${cudaPath}">CUDA Atlas<svg><use href="#arrow"/></svg></a>
           <a href="${cuda.url}" ${external}><span data-en="CUDA docs">CUDA 文档</span><svg><use href="#external"/></svg></a>
         </div>
       </div>`

@@ -41,6 +41,10 @@ export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest
       if (site.docs) entry.docs = withParameter(site.docs, 'subsite', track.id)
       if (site.tasksUrl) entry.tasksUrl = withParameter(site.tasksUrl, 'track', track.id)
       if (track.url !== undefined) entry.url = httpUrl(track.url)
+      if (track.external) {
+        entry.siteUrl = httpUrl(track.url)
+        entry.docs = httpUrl('llms.txt', entry.siteUrl)
+      }
       if (track.issues) entry.issues = httpUrl(track.issues)
       if (track.mcpGuide) entry.mcpGuide = httpUrl(track.mcpGuide)
       return entry
@@ -58,6 +62,11 @@ export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest
 export const taskIds = sites.filter(site => site.tasksUrl).map(site => site.id)
 export const contributorIds = sites.filter(site => site.manifest).map(site => site.id)
 export const trackIds = [...new Set(sites.flatMap(site => site.tracks?.map(track => track.id) || []))]
+export const ascendSite = sites.find(site => site.id === 'infra').tracks.find(track => track.id === 'ascend').siteUrl
+
+export function ascendTaskUrl(issue) {
+  return ascendSite + '#tasks?q=%23' + issue
+}
 
 // A shared provider must confirm the requested community before we read or send any of its data.
 function checkScope(endpoint, site, record) {
@@ -93,9 +102,10 @@ export async function contributionTools(site) {
 }
 
 export function taskHref(site, task) {
+  if (site.id === 'infra' && task.ascendIssue) return ascendTaskUrl(task.ascendIssue)
   if (task.href) return httpUrl(task.href, site.url)
   const track = site.tracks?.find(item => item.id === task.track)
-  const url = new URL(track?.siteUrl || site.url)
+  const url = new URL(track ? withParameter(site.url, 'subsite', track.id) : site.url)
   url.searchParams.set('task', task.id)
   let hash = '#tasks'
   if (task.status === 'pending') hash = '#pending'

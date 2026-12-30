@@ -4,7 +4,7 @@ import {frontends} from './frontends.mjs'
 import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
 import {communityAssets, renderPage} from '../page.mjs'
-import {sites} from './communities.mjs'
+import {ascendSite, ascendTaskUrl, sites} from './communities.mjs'
 import {branches, indexRows} from './branches.mjs'
 
 const output = process.argv[2] || '_site'
@@ -18,6 +18,28 @@ const write = (file, content) => writeFileSync(join(output, file), content)
 const version = process.env.GITHUB_SHA?.slice(0, 12) || ''
 const assetDir = version && /^[a-f0-9]+$/i.test(version) ? `assets-${version}/` : ''
 
+// Keep existing Pages bookmarks, including encoded task searches in the fragment.
+function publishAscendLinks() {
+  mkdirSync(join(output, 'infra/ascend'), {recursive: true})
+  for (const file of ['index.html', 'guide.html']) {
+    const target = file === 'index.html' ? ascendSite : ascendSite + file
+    write('infra/ascend/' + file, `<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Ascend Atlas</title>
+<link rel="canonical" href="${target}">
+<script>location.replace(document.querySelector('link[rel="canonical"]').href + location.search + location.hash)</script>
+</head><body><a href="${target}">进入 Ascend Atlas</a></body></html>`)
+  }
+  write('infra/ascend/llms.txt', `# Ascend Atlas
+Community: ${ascendSite}
+Tasks: ${ascendSite}#tasks
+Agent instructions: ${ascendSite}llms.txt
+MCP guide: ${ascendSite}guide.html
+`)
+}
+
 function publishPage({id, name, tracks}, rows, track) {
   const path = track ? `${id}/${track.id}/` : `${id}/`
   const hub = track ? '../../' : '../'
@@ -28,7 +50,10 @@ function publishPage({id, name, tracks}, rows, track) {
   write(path + 'tasks.json', JSON.stringify(rows))
   const links = track
     ? 'Parent community: ../llms.txt\n' + (track.url ? `External resource: ${track.url}\n` : '')
-    : (tracks || []).map(item => `${item.name}: ./${item.id}/ (./${item.id}/llms.txt)\n`).join('')
+    : (tracks || []).map(item => {
+      const root = item.id === 'ascend' ? item.siteUrl : './' + item.id + '/'
+      return `${item.name}: ${root} (${root}llms.txt)\n`
+    }).join('')
   const filter = {community: id, track: track?.id}
   write(path + 'llms.txt', `# ${track ? name + ' / ' + track.name : name}
 Read-only tasks: ./tasks.json (array). Resolve URLs relative to this document.
@@ -50,20 +75,21 @@ function publishCommunity(site, rows) {
   for (const [file, asset] of communityAssets(site.id)) copyFileSync(asset.source, join(assets, file))
   const tracks = site.tracks?.map(track => {
     const selected = rows.filter(task => task.track === track.id)
-      .map(task => ({...task, href: './?task=' + task.id + '#tasks'}))
     if (track.id === 'ascend') {
-      const siteUrl = url + track.id + '/'
-      write('infra/ascend/tasks.json', JSON.stringify(selected.map(t => ({...t,
-        href: t.ascendIssue ? './#tasks?q=%23' + t.ascendIssue : '../?task=' + t.id + '#tasks'}))))
-      return {...track, siteUrl, docs: siteUrl + 'llms.txt', tasksUrl: siteUrl + 'tasks.json', count: selected.length}
+      const tasksUrl = url + track.id + '/tasks.json'
+      write(tasksUrl, JSON.stringify(selected.map(task => ({...task,
+        href: task.ascendIssue ? task.href : '../?task=' + task.id + '#tasks'}))))
+      return {...track, tasksUrl, count: selected.length}
     }
-    return {...track, siteUrl: url + track.id + '/', ...publishPage(site, selected, track)}
+    const local = selected.map(task => ({...task, href: './?task=' + task.id + '#tasks'}))
+    return {...track, siteUrl: url + track.id + '/', ...publishPage(site, local, track)}
   })
   return {id: site.id, name: site.name, tracks, url, ...publishPage(site, rows)}
 }
 
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
 mkdirSync(output, {recursive: true})
+publishAscendLinks()
 
 const feeds = await frontends(output)
 if (publicUrl) {
@@ -115,10 +141,13 @@ Agent instructions: ${base}llms.txt
       const rows = catalog[id].map(item => {
         const task = classify(item)
         const track = tracks?.find(item => item.id === task.track)
-        const detail = track?.id === 'ascend' && task.ascendIssue
-          ? 'ascend/#tasks?q=%23' + task.ascendIssue
-          : (track && track.id !== 'ascend' ? track.id + '/' : '') + '?task=' + task.id + '#tasks'
         const row = {...task, community: id, posts: []}
+        if (track?.id === 'ascend' && task.ascendIssue) {
+          const linked = {...row, href: ascendTaskUrl(task.ascendIssue)}
+          tasks.push(linked)
+          return linked
+        }
+        const detail = (track && track.id !== 'ascend' ? track.id + '/' : '') + '?task=' + task.id + '#tasks'
         tasks.push({...row, href: url + detail})
         return {...row, href: './' + detail}
       })
@@ -133,7 +162,7 @@ Agent instructions: ${base}llms.txt
 Read-only tasks: ./tasks.json
 Community directory: ./communities.json
 Communities: ${directory.map(site => site.id).join(', ')}.
-Each track's siteUrl, tasksUrl and docs are relative to this directory. Its optional url links to the external resource.
+Each track's siteUrl opens its community. Use docs for agent instructions and tasksUrl for the Commons task index.
 Resolve these files relative to this document. Task href opens the community detail page. The source field links to the original reference.
 
 For local MCP and contributions, run with Git and Node.js 22+:
