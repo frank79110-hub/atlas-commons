@@ -55,7 +55,7 @@ GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后�
 
 ### Atlas Commons Pages
 
-主页星图直达 `math/`、`infra/ascend/`、`music/`、`robotics/`。`infra/` 保留 CUDA 与昇腾入口。
+主页星图直达 `math/`、`infra/`、`music/`、`robotics/`。`infra/` 保留 CUDA 与昇腾入口。
 Pages 构建从 Math Atlas 的指定公开提交和 Ascend Atlas 的公开静态资源生成两个子站。
 `hub/frontends.json` 是允许发布的文件和 SHA-256（文本按 LF 标准化）。
 升级前端时，更新 `hub/frontends.mjs` 中的 Math 提交号或发布 Worker 资源，核对并更新对应校验值，重新构建。

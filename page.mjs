@@ -12,6 +12,7 @@ export function communityAssets(community) {
   const artwork = {music:'resonance.webp', robotics:'kinematics.webp'}
   const assets = community === 'infra' ? [...files, 'ascend-atlas.mjs']
     : files.filter(file => !file.endsWith('.webp') || file === (artwork[community] || 'summit.webp'))
+  if (artwork[community]) assets.push('motion.js', 'motion.css', community + '.js')
   return new Map(assets.map(file => {
     const path = file === 'drawers.mjs' && community !== 'math' ? 'paper-atlas/' + file : file
     return [file, {source: new URL(path, import.meta.url), type: types[file.split('.').at(-1)]}]
@@ -99,6 +100,10 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     download: repo ? 'tasks.json' : 'api/tasks' + (math ? '?collection=all' : parentQuery) + (track ? '&amp;track=' + track : ''),
     content: JSON.stringify({...site, ...catalog, track, query, publishedTasks}).replaceAll('<', '\\u003c')
   }
+  labels.animation = ['music','robotics'].includes(community)
+    ? `<link rel="stylesheet" href="${labels.assets}motion.css">
+  <script defer src="${labels.assets}motion.js"></script>
+  <script defer src="${labels.assets}${community}.js"></script>` : ''
   const html = template.replace(/{{(\w+)}}/g, (_, key) => labels[key])
   return {name: site.name, query, html}
 }

@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join, dirname} from 'node:path'
 
 const commons = 'https://xatlas-ai.github.io/atlas-commons/'
@@ -57,6 +57,15 @@ export async function frontends(output) {
     publish(output, 'math', 'math/', process.env.MATH_PUBLIC),
     publish(output, 'ascend', 'infra/ascend/', process.env.ASCEND_PUBLIC)
   ])
+  const mathPath = join(output, 'math')
+  for (const file of ['motion.js','motion.css','ocean.js']) {
+    copyFileSync(new URL('../' + file, import.meta.url), join(mathPath, 'assets', file))
+  }
+  const page = join(mathPath, 'index.html')
+  writeFileSync(page, readFileSync(page, 'utf8').replace('</head>', `<link rel="stylesheet" href="assets/motion.css">
+<script defer src="assets/motion.js"></script>
+<script defer src="assets/ocean.js"></script>
+</head>`))
   return JSON.parse(readFileSync(join(output, 'math/tasks.json'))).map(task => ({
     community: 'math', id: task.id, title: task.title[0], field: task.group,
     problem: task.body[0], authors: task.researchers, source: task.source, status: task.status,

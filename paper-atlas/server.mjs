@@ -119,7 +119,7 @@ const infraPages = new Map(tracks.map(track => {
   const {html, name, query} = renderPage('infra', '', undefined, {track})
   return [track, {html, docs: siteInstructions('infra', name, query, track)}]
 }))
-const assets = communityAssets('infra')
+const assets = new Map(['infra','music','robotics'].flatMap(id => [...communityAssets(id)]))
 
 const files = new Map([
   ['/art.js', 'text/javascript'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css'],

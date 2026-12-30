@@ -10,7 +10,7 @@ const clients = document.querySelectorAll('[data-client]')
 const service = $('#service')
 const snapshot = service.rel === 'help'
 if (!document.documentElement.dataset.repo) {
-  const local = {math: 'http://127.0.0.1:4178/', ascend: 'https://xatlas-ai.github.io/atlas-commons/infra/ascend/',
+  const local = {math: 'http://127.0.0.1:4178/', infra: 'http://127.0.0.1:4179/?community=infra',
     music: 'http://127.0.0.1:4179/?community=music', robot: 'http://127.0.0.1:4179/?community=robotics'}
   for (const [id, href] of Object.entries(local)) $('.star.' + id).href = href
 }
@@ -307,3 +307,15 @@ function language(en) {
 $('#zh').onclick = () => language(false)
 $('#en').onclick = () => language(true)
 navigate()
+
+const motion = $('.sky-motion')
+function motionLabel() {
+  const paused = document.body.classList.contains('still')
+  motion.title = paused ? text('播放星图','Play sky motion') : text('暂停星图','Pause sky motion')
+  motion.setAttribute('aria-label', motion.title)
+}
+motion.onclick = () => {
+  document.body.classList.toggle('still')
+  motionLabel()
+}
+for (const button of document.querySelectorAll('.languages button')) button.addEventListener('click', motionLabel)

@@ -130,7 +130,8 @@ Read http://127.0.0.1:4180/llms.txt for local tools and write rules.
 `)
 }
 
-write('index.html', html.replaceAll('href="./style.css"', 'href="./style.css?v=' + version + '"'))
+write('index.html', html.replace('href="./style.css"', 'href="./style.css?v=' + version + '"')
+  .replace('src="./hub.js"', 'src="./hub.js?v=' + version + '"'))
 for (const file of ['hub.js', 'style.css', 'atlas-chart-wide.webp', 'atlas-chart-mobile.webp']) {
   copyFileSync(source(file), join(output, file))
 }
