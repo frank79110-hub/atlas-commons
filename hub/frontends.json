@@ -3,5 +3,21 @@
     "math-atlas.tgz": "936e9e673fc02736d38fdbdcaf70769faa6d0e206c8e3d82320104d4432be772",
     "POSTING.md": "af856f54567758d6fd39ece99b620aeba52c111a67b01bf55d614459c761b67d",
     "llms.txt": "be5d6bb512257d17179519a51091bb7b6e0690ae6e485b755aca4aaf8044d85f"
+  },
+  "ascend": {
+    "index.html": "032842573312c8fb5e851775af3200ee9b80dacef86b8ed8d1b7c253ef137052",
+    "llms.txt": "81551b8235743933885471ee98db168692aa02d7528a213b56cd7bc07b5cc135",
+    "guide.html": "cdc2cc1fe3b119a227fa11b9b8a39f0c6b938eaba4a84fb173fd9decb4af4922",
+    "assets/app.css": "a3e8bb1625db8752ea88c51a5e27e08454222269104e1c6b8cef61c32e6042b8",
+    "assets/app.js": "60780b86c710c0bd3671ebd95cfddbc31670d821bf46cc39f9081a0debfb4a75",
+    "assets/mark.svg": "19111b3a655e81bc477e4654e4de07cdf3d92f5c2342698ead7b384102343434",
+    "assets/npu.svg": "ea369da82ed2d0beb75af7cf3919b90adbf1b4b7e015c002422a3c10543a4855",
+    "assets/rank.svg": "86e24fd1c0ecfe0cf8baefb7b64c79c3fe5a125b5e6992039a436f308e96a006",
+    "assets/ripple.js": "0338e1181fa209dabf086d77ce69f86e0ec05b905404f5338797f9a8bb836b46",
+    "assets/site.css": "8575d2c02abf19b6000d66a5f67a75b36a37370c7a8f65fd5aa61c34a07a5029",
+    "assets/summit.webp": "fa33f913e428bcc6a5e7a68b83546462f7fc0547cf5a367de9b16b55a99f0746",
+    "assets/wechat-group.png": "155838d08b766c2d1e1b8c308b433caf2ad024e643ebadf5e6caa9e407637870",
+    "assets/welcome.css": "a715bdfaf5d05d66ba721aed8c3c3233757572369d044f9dead8843363a9cb45",
+    "assets/welcome.js": "d53e24010d8a7dcd756b36e1bb30058af378b87929bd15a635864c6915016fbd"
   }
 }

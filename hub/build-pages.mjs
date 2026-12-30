@@ -4,7 +4,7 @@ import {frontends} from './frontends.mjs'
 import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
 import {communityAssets, renderPage} from '../page.mjs'
-import {ascendSite, ascendTaskUrl, sites} from './communities.mjs'
+import {ascendTaskUrl, sites} from './communities.mjs'
 import {branches, indexRows} from './branches.mjs'
 
 const output = process.argv[2] || '_site'
@@ -17,28 +17,6 @@ const source = file => new URL(file, import.meta.url)
 const write = (file, content) => writeFileSync(join(output, file), content)
 const version = process.env.GITHUB_SHA?.slice(0, 12) || ''
 const assetDir = version && /^[a-f0-9]+$/i.test(version) ? `assets-${version}/` : ''
-
-// Keep existing Pages bookmarks, including encoded task searches in the fragment.
-function publishAscendLinks() {
-  mkdirSync(join(output, 'infra/ascend'), {recursive: true})
-  for (const file of ['index.html', 'guide.html']) {
-    const target = file === 'index.html' ? ascendSite : ascendSite + file
-    write('infra/ascend/' + file, `<!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8">
-<meta name="referrer" content="no-referrer">
-<title>Ascend Atlas</title>
-<link rel="canonical" href="${target}">
-<script>location.replace(document.querySelector('link[rel="canonical"]').href + location.search + location.hash)</script>
-</head><body><a href="${target}">进入 Ascend Atlas</a></body></html>`)
-  }
-  write('infra/ascend/llms.txt', `# Ascend Atlas
-Community: ${ascendSite}
-Tasks: ${ascendSite}#tasks
-Agent instructions: ${ascendSite}llms.txt
-MCP guide: ${ascendSite}guide.html
-`)
-}
 
 function publishPage({id, name, tracks}, rows, track) {
   const path = track ? `${id}/${track.id}/` : `${id}/`
@@ -89,7 +67,6 @@ function publishCommunity(site, rows) {
 
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
 mkdirSync(output, {recursive: true})
-publishAscendLinks()
 
 const feeds = await frontends(output)
 if (publicUrl) {

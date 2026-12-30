@@ -1,14 +1,19 @@
 import {createHash} from 'node:crypto'
 import {cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {branches} from './branches.mjs'
+import {ascendSite} from './communities.mjs'
 import {join, dirname} from 'node:path'
 
-const mathSource = 'https://raw.githubusercontent.com/xatlas-ai/xatlas-math/bf7e8926c61e72477a44e64763b0e25fa4acd7fd/'
+const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
+const sources = {
+  math: 'https://raw.githubusercontent.com/xatlas-ai/xatlas-math/bf7e8926c61e72477a44e64763b0e25fa4acd7fd/',
+  ascend: api
+}
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))
 
-async function asset(source, file, local) {
+async function asset(site, file, local, source=sources[site]) {
   if (local) return readFileSync(join(local, file))
-  const url = source + file
+  const url = source + (site === 'ascend' && file === 'index.html' ? '' : file)
   for (let attempt = 1; ; attempt++) {
     try {
       const r = await fetch(url, {signal: AbortSignal.timeout(20000)})
@@ -22,27 +27,50 @@ async function asset(source, file, local) {
 }
 
 // Only published browser files enter Pages. Never copy directories, databases or credentials.
-async function publishMathFiles(mathPath) {
-  await Promise.all(Object.entries(inventory.math).map(async ([file, digest]) => {
-    const raw = await asset(mathSource, file, process.env.MATH_PUBLIC)
-    const data = file.endsWith('.tgz') ? raw : raw.toString('utf8').replaceAll('\r\n', '\n')
-    if (createHash('sha256').update(data).digest('hex') !== digest) throw Error('Verify frontend change: math/' + file)
-    const dest = join(mathPath, file)
+async function publish(output, site, path, local) {
+  await Promise.all(Object.entries(inventory[site]).map(async ([file, digest]) => {
+    const raw = await asset(site, file, local)
+    const binary = /\.(webp|png|tgz)$/.test(file)
+    let data = binary ? raw : raw.toString('utf8').replaceAll('\r\n', '\n')
+    // The Worker already sends public visitors here. Pages must render the UI locally.
+    if (site === 'ascend' && file.endsWith('.html')) {
+      data = data.replace('<script src="/assets/commons-route.js"></script>', '')
+      if (/commons-route\.js|location\.replace\s*\(/.test(data)) throw Error('Unexpected Ascend redirect: ' + file)
+    }
+    if (createHash('sha256').update(data).digest('hex') !== digest) throw Error('Verify frontend change: ' + site + '/' + file)
+    if (!binary && site === 'ascend') {
+      data = data.replaceAll(api + '#', ascendSite + '#')
+        .replaceAll(api + 'guide.html', ascendSite + 'guide.html')
+      if (file.endsWith('.html')) data = data.replaceAll('href="/api/', 'href="' + api + 'api/')
+        .replaceAll('href="/', 'href="./').replaceAll('src="/', 'src="./')
+      if (file === 'index.html') data = data
+        .replace('<head>', '<head>\n<link rel="canonical" href="' + ascendSite + '">')
+        .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + inventory.ascend['assets/welcome.js'].slice(0, 12))
+      if (file === 'assets/app.js') data = data
+        .replace("fetch('/api/'+path", "fetch('" + api + "api/'+path")
+        .replace("location.href='/guide.html'", "location.href='./guide.html'")
+        .replace("location.origin+'/#tasks", "location.origin+location.pathname+'#tasks")
+      if (file === 'llms.txt') data = data.replaceAll('GET /api/', 'GET ' + api + 'api/')
+    }
+    const dest = join(output, path, file)
     mkdirSync(dirname(dest), {recursive:true})
     writeFileSync(dest, data)
   }))
 }
 
 export async function frontends(output) {
+  await Promise.all([
+    publish(output, 'math', 'math/', process.env.MATH_PUBLIC),
+    publish(output, 'ascend', 'infra/ascend/', process.env.ASCEND_PUBLIC)
+  ])
   const mathPath = join(output, 'math')
-  await publishMathFiles(mathPath)
   cpSync(new URL('./math/', import.meta.url), mathPath, {recursive:true})
   for (const file of ['motion.js','motion.css','ocean.js']) {
     copyFileSync(new URL('../' + file, import.meta.url), join(mathPath, 'assets', file))
   }
   const downloads = await Promise.all(Object.entries(branches).map(async ([id,root]) => {
     const local = process.env[id.toUpperCase() + '_PUBLIC']
-    const rows = JSON.parse(await asset(root, 'tasks.json', local))
+    const rows = JSON.parse(await asset(id, 'tasks.json', local, root))
     return [id, rows]
   }))
   const rows = Object.fromEntries(downloads)

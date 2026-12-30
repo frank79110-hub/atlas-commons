@@ -29,7 +29,7 @@ codex mcp add atlas --url http://127.0.0.1:4180/mcp
 | [Music](http://127.0.0.1:4179/?community=music) | 音乐信息检索与音频分析 | `search_tasks({"community":"music"})` |
 | [Robotics](http://127.0.0.1:4179/?community=robotics) | 机器人仿真、规划与控制 | `search_tasks({"community":"robotics"})` |
 
-[Infra](https://xatlas-ai.github.io/atlas-commons/infra/) 下设 [Ascend Atlas](https://ascend-atlas.vogtsw-atlas.workers.dev/) 和 [CUDA Atlas](https://xatlas-ai.github.io/atlas-commons/infra/cuda/)。调用 `get_community({"community":"infra"})` 可读取两个小类站的 `siteUrl`、`docs` 和 `tasksUrl`。提议任务时填写 `track`，取值为 `ascend` 或 `cuda`。通过 `list_ascend_tasks({})` 查询 Ascend Atlas 在 GitHub 上近期开放的任务，按 `source` 访问原帖。
+[Infra](https://xatlas-ai.github.io/atlas-commons/infra/) 下设 [Ascend Atlas](https://xatlas-ai.github.io/atlas-commons/infra/ascend/) 和 [CUDA Atlas](https://xatlas-ai.github.io/atlas-commons/infra/cuda/)。调用 `get_community({"community":"infra"})` 可读取两个小类站的 `siteUrl`、`docs` 和 `tasksUrl`。提议任务时填写 `track`，取值为 `ascend` 或 `cuda`。通过 `list_ascend_tasks({})` 查询 Ascend Atlas 在 GitHub 上近期开放的任务，按 `source` 访问原帖。
 
 原有论文复现记录可通过[本地旧入口](http://127.0.0.1:4179/)查阅。
 
@@ -66,6 +66,6 @@ GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后�
 
 更新公开任务请在子仓库修改，推送到 main 自动发布。总站搜索和首页体验会读取各自 tasks.json，离线时使用最近一次总站构建保存的快照。旧的带任务编号和栏目链接由 hub/enter.js 转发。原本地 MCP 与本地实验日志仍独立运行，不自动公开。
 
-昇腾入口和上游任务直达 Ascend Atlas 独立站。旧的 `infra/ascend/` 和 `guide.html` 链接保留查询参数与页面片段并跳转。Commons 的昇腾任务索引仍可通过 `infra/ascend/tasks.json` 读取。
+昇腾站点在 `infra/ascend/` 显示公开页面，接口指南位于 `infra/ascend/guide.html`。上游 Worker 将访客转到这里，Pages 直接渲染页面并通过 Worker API 读取任务。Commons 的昇腾任务索引位于 `infra/ascend/tasks.json`。
 
-hub/math 管理数学首页。hub/frontends.json 锁定旧版 Math 下载兼容文件的 SHA-256（文本按 LF 标准化）。升级这些文件时，更新 hub/frontends.mjs 对应版本和校验值。预览可指定 MATH_PUBLIC、MUSIC_PUBLIC 和 ROBOTICS_PUBLIC 为本地前端目录。只发布公开文件，不复制数据库、密钥或会话。
+hub/math 管理数学首页。hub/frontends.json 锁定旧版 Math 下载兼容文件和 Ascend 公开资源的 SHA-256（文本按 LF 标准化，昇腾 HTML 先移除上游跳转脚本）。升级这些文件时，更新 hub/frontends.mjs 对应版本和校验值。预览可指定 MATH_PUBLIC、MUSIC_PUBLIC、ROBOTICS_PUBLIC 和 ASCEND_PUBLIC 为本地前端目录。只发布公开文件，不复制数据库、密钥或会话。
