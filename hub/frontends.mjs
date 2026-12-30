@@ -5,7 +5,7 @@ import {join, dirname} from 'node:path'
 const commons = 'https://xatlas-ai.github.io/atlas-commons/'
 const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
 const sources = {
-  math: 'https://raw.githubusercontent.com/vogtsw/math-atlas/1954a53e62922ee8adc320f6554695490ca61f17/',
+  math: 'https://raw.githubusercontent.com/vogtsw/math-atlas/0b14b91f6c1a0e6967383b91d9c932f7e6a718e6/',
   ascend: api
 }
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))
