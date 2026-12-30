@@ -26,9 +26,9 @@
     "assets/desks.js": "fe9ca966c82a3429b1a8f4516047123b147eadcda6c48210b7708781ee13703a"
   },
   "ascend": {
-    "index.html": "6e8f8a944ea8e048fd77bee014505a033390900eea1488f64c81784b2443846a",
-    "llms.txt": "e6f53919badd305d10b93d790ab4cef28d8587e3fefb4dcf30ac32a80dd0d16b",
-    "guide.html": "f4277579a54e76df9c8797d2b1b0d7698fa5b9bdc9897e30c01739e5d8070b83",
+    "index.html": "032842573312c8fb5e851775af3200ee9b80dacef86b8ed8d1b7c253ef137052",
+    "llms.txt": "0770fd44e1da79ecfde57bbf403bf9b3d38933e0fa0c6937acbf6f456d485f97",
+    "guide.html": "edc575068cce8a6cb313a8f030f56a50798a1eac657b1311bcdde3585d53b33e",
     "assets/app.css": "a3e8bb1625db8752ea88c51a5e27e08454222269104e1c6b8cef61c32e6042b8",
     "assets/app.js": "60780b86c710c0bd3671ebd95cfddbc31670d821bf46cc39f9081a0debfb4a75",
     "assets/mark.svg": "19111b3a655e81bc477e4654e4de07cdf3d92f5c2342698ead7b384102343434",
@@ -39,6 +39,6 @@
     "assets/summit.webp": "fa33f913e428bcc6a5e7a68b83546462f7fc0547cf5a367de9b16b55a99f0746",
     "assets/wechat-group.png": "155838d08b766c2d1e1b8c308b433caf2ad024e643ebadf5e6caa9e407637870",
     "assets/welcome.css": "a715bdfaf5d05d66ba721aed8c3c3233757572369d044f9dead8843363a9cb45",
-    "assets/welcome.js": "58c233011e6df835c66c85512cccb91fa8d36e6feb5a11982bc8e95f4c6cca81"
+    "assets/welcome.js": "ada2dc4de3d17a452a46955b84be01335558d9b7bfe619fb186ccc9d657c279c"
   }
 }
