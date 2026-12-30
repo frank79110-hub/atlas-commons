@@ -10,6 +10,7 @@ const sources = {
   ascend: api
 }
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))
+const taskFallback = readFileSync(new URL('ascend-tasks.js', import.meta.url), 'utf8')
 
 async function asset(site, file, local, source=sources[site]) {
   if (local) return readFileSync(join(local, file))
@@ -46,10 +47,20 @@ async function publish(output, site, path, local) {
       if (file === 'index.html') data = data
         .replace('<head>', '<head>\n<link rel="canonical" href="' + ascendSite + '">')
         .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + inventory.ascend['assets/welcome.js'].slice(0, 12))
-      if (file === 'assets/app.js') data = data
-        .replace("fetch('/api/'+path", "fetch('" + api + "api/'+path")
-        .replace("location.href='/guide.html'", "location.href='./guide.html'")
-        .replace("location.origin+'/#tasks", "location.origin+location.pathname+'#tasks")
+        .replace(/assets\/app\.js\?v=\d+/, 'assets/app.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
+      if (file === 'assets/app.js') {
+        data = data
+          .replace("async function api(path,data)", "async function api(path,data,signal)")
+          .replace("fetch('/api/'+path,{", "fetch('" + api + "api/'+path,{signal,")
+          .replace("location.href='/guide.html'", "location.href='./guide.html'")
+          .replace("location.origin+'/#tasks", "location.origin+location.pathname+'#tasks")
+          // Render the selected route independently of the optional dashboard counters.
+          .replace(/if\(!summary\)summary=await api\('v1\/stats'\);\n .*#stats[^\n]+/,
+            'refreshStats().catch(() => {});\n async function refreshStats() {\n  $&\n }')
+          .replace("const data=await api('v1/'+view+'?'+params);",
+            "const data=await loadAtlasView(view,params,version);\n  if(!data)return;")
+        data += '\n' + taskFallback
+      }
       if (file === 'llms.txt') data = data.replaceAll('GET /api/', 'GET ' + api + 'api/')
     }
     const dest = join(output, path, file)
