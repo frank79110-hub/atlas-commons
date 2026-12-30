@@ -1,15 +1,15 @@
 {
   "math": {
-    "index.html": "edf372300ffeebcd0d74536d0d90e55d514a95ddbafd704869725a8fc9dae596",
-    "llms.txt": "b7d6113338fd3dfb019a17b49257b90e84bf8caec876c429cff7cfcddc8f62d4",
+    "index.html": "623de50cad67936f3221afc4a9c3da23a36b2695afb9e2508be38fb42c79c5b7",
+    "llms.txt": "3f36838b8b3f02cd0c3e2adf4a807b95cdd5d1d352ed850d330f31f60ed3279d",
     "LICENSE": "8344aaa54bfc18a5c38e3f9e0feefb66f4d41c471dc514e3b165cbb340dd8ed2",
     "tasks.json": "f92ad33111853ec39ddd2fb0a75643477c225ebb993ea7bc8f2d3b702f3c2d5e",
-    "math-atlas.tgz": "c10b7417cac6fa7de1d1080cf7a43a0c69b59391f1ec912d00f56102f807a3d6",
+    "math-atlas.tgz": "43d6c9ceaa893e81ee4c0382d49348a215cda25c8bf400c60cb1b49510c5cda9",
     "POSTING.md": "c8ace2fe1d4938dabe6709e7b1b295600626fec2afe9bc2b68789f99419cc9ba",
-    "assets/app.js": "402f0db7b74e25082ca30d1562e7af9267a729b74b112102170ea83753dc0b75",
+    "assets/app.js": "a6df240d964c913c5885a3138ff4a73313e07d3c9e5d6f6da82ba7ba30e3a114",
     "assets/catalog.js": "fd7a3cf461d5d846d2549809ffccb830850f14d969a6e9132110b44894bf8c0b",
     "assets/mark.svg": "cb13c3abb83009449fee0a9382f32fc3892a59f8036650e858c57b75ae43a62e",
-    "assets/math.css": "7e0401985a74efba0a23a705023918d0d44eb3cef5932df156c8d2872831e3b1",
+    "assets/math.css": "7c57a3996c5e7f51703b3d11e2070f17dfd436548f7eeeae702bc7e5556aa3e2",
     "assets/ocean-mobile.webp": "3bc6944cfe02e37be495ee462d1f2d05f1ab1f3729656a60f91c189b1d2833fd",
     "assets/ocean.css": "46afa0e35abdc68faf9b36a0c63d6448b680e84b4ba721d91ed6e384c001c485",
     "assets/ocean.webp": "35ffa2b84aba05890b63c8f9fc313b053dd198013d5b72b305efea7af4afc777",
@@ -21,7 +21,9 @@
     "assets/teams.js": "f26cf0a4caf4eb0d41647a7f4941bd304c6b67751ef8e9270c8cc8792b0c9f71",
     "assets/welcome.css": "dca4f9a32c1c4b3a970f00edeecd9ff6c18582b7aca86a253b33b01a6a5b4b6c",
     "assets/langlands.js": "eb680c932fcbfa3674fa8f7c475d9f82af75b0d31154960f77a8b1b47546cdf9",
-    "assets/relay.js": "3e7e077970e96b04e0050c875622127ff320f027d487eab87808d825236b21f1"
+    "assets/relay.js": "3e7e077970e96b04e0050c875622127ff320f027d487eab87808d825236b21f1",
+    "assets/lean-targets.js": "5475260883979a619f29635795049e050822e32c7899fa16fa4a3cb61eff94bb",
+    "assets/desks.js": "fe9ca966c82a3429b1a8f4516047123b147eadcda6c48210b7708781ee13703a"
   },
   "ascend": {
     "index.html": "6e8f8a944ea8e048fd77bee014505a033390900eea1488f64c81784b2443846a",
