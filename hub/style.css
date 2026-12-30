@@ -281,3 +281,67 @@ textarea { width: calc(100% - 36px); min-height: 120px; margin: 18px; }
   .hero { padding: 20px 8px; }
   h1 { margin: 12px 0 20px; }
 }
+
+/* An interactive layer above the existing sky chart. */
+.hero { position: relative; min-height: 325px; }
+.star {
+  --glow: #aedcff;
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 36px auto;
+  min-width: 86px;
+  padding: 6px;
+  transform: translate(-50%, -40%);
+  color: #f5faff;
+  text-shadow: 0 0 5px #061228, 0 1px 9px #061228;
+  font: 500 14px/1.5 "Segoe UI", sans-serif;
+  letter-spacing: .065em;
+  border-radius: 8px;
+}
+.star.math { left: 22%; top: 23%; }
+.star.ascend { left: 80%; top: 30%; --glow: #ffce93; }
+.star.music { left: 15%; top: 73%; --glow: #edb5ff; }
+.star.robot { left: 85%; top: 78%; --glow: #80ffe2; }
+.star i {
+  position: relative;
+  align-self: center;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--glow);
+  box-shadow: 0 0 6px 2px white, 0 0 15px 6px currentColor, 0 0 32px 10px currentColor;
+  transition: transform .3s;
+}
+.star i::before, .star i::after {
+  position: absolute;
+  content: '';
+  top: 50%; left: 50%;
+  translate: -50% -50%;
+}
+.star i::before {
+  width: 43px; height: 43px;
+  background: linear-gradient(white, currentColor);
+  clip-path: polygon(50% 0,54% 41%,61% 47%,100% 50%,61% 53%,54% 59%,50% 100%,46% 59%,39% 53%,0 50%,39% 47%,46% 41%);
+}
+.star i::after {
+  border: 1px solid currentColor;
+  width: 38px; height: 38px; border-radius: 50%;
+  opacity: .32;
+  transition: transform .35s, opacity .35s;
+}
+.star:is(:hover,:focus-visible) { opacity: 1; color: var(--glow); }
+.star:is(:hover,:focus-visible) i { transform: scale(1.18); }
+.star:is(:hover,:focus-visible) i::after { transform: scale(1.2); opacity: .8; }
+@media(max-width: 760px) {
+  .hero { min-height: 384px; padding: 98px 6px; }
+  .star { font-size: 13px; }
+  .star.math, .star.music { left: 21%; }
+  .star.ascend, .star.robot { left: 79%; }
+  .star.math, .star.ascend { top: 11%; }
+  .star.music, .star.robot { top: 84%; }
+  .hero h1 { font-size: min(11.8vw, 65px); margin: 12px 0 20px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .star i, .star i::after { transition: none; }
+}

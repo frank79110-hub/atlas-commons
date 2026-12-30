@@ -52,3 +52,12 @@ node hub/models.mjs
 GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后，工作流发布星图首页和四个分站 [Math](https://xatlas-ai.github.io/atlas-commons/math/)、[Infra](https://xatlas-ai.github.io/atlas-commons/infra/)、[Music](https://xatlas-ai.github.io/atlas-commons/music/)、[Robotics](https://xatlas-ai.github.io/atlas-commons/robotics/)。分站提供仓库公开题目的检索、详情和来源。投稿与复核通过本地 MCP 完成。
 
 共享部署需要运行 Node.js 服务。将 HTTPS 反向代理指向本机 4180 端口并保留 Host，在服务环境和 GitHub Actions 仓库变量中配置相同的 `ATLAS_PUBLIC_URL`。将社区目录中的站点地址配置为已上线的社区地址。重新部署 Pages 后，官网将连接该服务的实时接口。社区数据文件 `*community.jsonl` 和管理员记录 `hub/model-sessions.jsonl` 保存在服务端，部署更新时应保留这些文件。
+
+### Atlas Commons Pages
+
+主页星图直达 `math/`、`infra/ascend/`、`music/`、`robotics/`。`infra/` 保留 CUDA 与昇腾入口。
+Pages 构建从 Math Atlas 的指定公开提交和 Ascend Atlas 的公开静态资源生成两个子站。
+`hub/frontends.json` 是允许发布的文件和 SHA-256（文本按 LF 标准化）。
+升级前端时，更新 `hub/frontends.mjs` 中的 Math 提交号或发布 Worker 资源，核对并更新对应校验值，重新构建。
+本地预览可设置 MATH_PUBLIC、ASCEND_PUBLIC 指向相应前端目录。不要把数据库、凭据或会话文件放进发布目录。
+Math 的公开讨论和 Ascend 的公开 API 仍实时查询原服务；管理员、同步与私有轨迹不迁入 Pages。

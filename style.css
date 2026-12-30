@@ -110,6 +110,20 @@ dialog::backdrop{background:#171a2059}
  height:max(740px,100svh);
  background:linear-gradient(transparent 86%,#050c19),url(summit.webp) center top/100% 100% no-repeat;
 }
+[data-community=music] #welcome::before { background-image:linear-gradient(transparent 73%,#050c19),url(resonance.webp); }
+[data-community=robotics] #welcome::before { background-image:linear-gradient(transparent 72%,#050c19),url(kinematics.webp); }
+@media(max-width: 900px){
+ [data-community=robotics] #welcome::before {
+   background-image:linear-gradient(#050c19, transparent 21%, transparent 65%, #050c19 98%),url(kinematics.webp);
+   background-size:100% 100%;background-position:center 115px;opacity:.66;
+ }
+}
+@media(max-width: 720px){
+ [data-community=robotics] #welcome::before {
+   height: min(85vw,490px); top: 235px; background-position: center;
+ }
+ [data-community=music] #welcome::before {background-size:100% 100%;opacity:.8}
+}
 #welcome ::selection{background:#3969b1;color:white}
 #welcome :focus-visible{outline-color:#89cbff}
 #welcome :is(a,button):hover{color:#fff}

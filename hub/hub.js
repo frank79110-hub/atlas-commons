@@ -9,6 +9,11 @@ const endpoints = document.querySelectorAll('[data-path]')
 const clients = document.querySelectorAll('[data-client]')
 const service = $('#service')
 const snapshot = service.rel === 'help'
+if (!document.documentElement.dataset.repo) {
+  const local = {math: 'http://127.0.0.1:4178/', ascend: 'https://xatlas-ai.github.io/atlas-commons/infra/ascend/',
+    music: 'http://127.0.0.1:4179/?community=music', robot: 'http://127.0.0.1:4179/?community=robotics'}
+  for (const [id, href] of Object.entries(local)) $('.star.' + id).href = href
+}
 const mcpUrl = snapshot ? 'http://127.0.0.1:4180/mcp' : service.href
 const marketplace = document.documentElement.dataset.repo || '.'
 const startup = snapshot ? `git clone ${service.href}.git\nnode ${service.href.split('/').at(-1)}/hub/server.mjs` : ''

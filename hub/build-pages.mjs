@@ -1,6 +1,6 @@
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import papers, {millennium} from '../papers.mjs'
+import {frontends} from './frontends.mjs'
 import {domainTasks} from '../paper-atlas/domains.mjs'
 import {classify} from '../paper-atlas/classification.mjs'
 import {communityAssets, renderPage} from '../page.mjs'
@@ -14,7 +14,7 @@ if (!/^[\w-]+\/[\w.-]+$/.test(repo) || repo.endsWith('/.') || repo.endsWith('/..
 }
 const source = file => new URL(file, import.meta.url)
 const write = (file, content) => writeFileSync(join(output, file), content)
-const version = process.env.GITHUB_SHA?.slice(0, 12)
+const version = process.env.GITHUB_SHA?.slice(0, 12) || ''
 const assetDir = version && /^[a-f0-9]+$/i.test(version) ? `assets-${version}/` : ''
 
 function publishPage({id, name, tracks}, rows, track) {
@@ -50,6 +50,12 @@ function publishCommunity(site, rows) {
   const tracks = site.tracks?.map(track => {
     const selected = rows.filter(task => task.track === track.id)
       .map(task => ({...task, href: './?task=' + task.id + '#tasks'}))
+    if (track.id === 'ascend') {
+      const siteUrl = url + track.id + '/'
+      write('infra/ascend/tasks.json', JSON.stringify(selected.map(t => ({...t,
+        href: t.ascendIssue ? './#tasks?q=%23' + t.ascendIssue : '../?task=' + t.id + '#tasks'}))))
+      return {...track, siteUrl, docs: siteUrl + 'llms.txt', tasksUrl: siteUrl + 'tasks.json', count: selected.length}
+    }
     return {...track, siteUrl: url + track.id + '/', ...publishPage(site, selected, track)}
   })
   return {id: site.id, name: site.name, tracks, url, ...publishPage(site, rows)}
@@ -58,6 +64,7 @@ function publishCommunity(site, rows) {
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
 mkdirSync(output, {recursive: true})
 
+const math = await frontends(output)
 if (publicUrl) {
   const base = new URL(publicUrl)
   if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash ||
@@ -80,17 +87,22 @@ Agent instructions: ${base}llms.txt
     .replace('data-en="Communities API">社区 API', 'data-en="Directory">社区目录')
 
   // Publish only curated tasks for registered communities, never local logs or session data.
-  const catalog = {math: [...papers, ...millennium], ...domainTasks}
+  const catalog = domainTasks
   const tasks = []
   const directory = sites.flatMap(site => {
     const {id, name, url: registeredUrl, tracks} = site
+    if (id === 'math') {
+      tasks.push(...math)
+      return [{id, name, url: './math/', count: math.length, docs:'./math/llms.txt', tasksUrl:'./math/tasks.json'}]
+    }
     if (Object.hasOwn(catalog, id)) {
       const url = './' + id + '/'
       const rows = catalog[id].map(item => {
-        const task = id === 'math' ? item : classify(item)
+        const task = classify(item)
         const track = tracks?.find(item => item.id === task.track)
-        const section = !track && task.collection === 'millennium' ? 'millennium' : 'tasks'
-        const detail = (track ? track.id + '/' : '') + '?task=' + task.id + '#' + section
+        const detail = track?.id === 'ascend' && task.ascendIssue
+          ? 'ascend/#tasks?q=%23' + task.ascendIssue
+          : (track && track.id !== 'ascend' ? track.id + '/' : '') + '?task=' + task.id + '#tasks'
         const row = {...task, community: id, posts: []}
         tasks.push({...row, href: url + detail})
         return {...row, href: './' + detail}
@@ -118,7 +130,7 @@ Read http://127.0.0.1:4180/llms.txt for local tools and write rules.
 `)
 }
 
-write('index.html', html)
+write('index.html', html.replaceAll('href="./style.css"', 'href="./style.css?v=' + version + '"'))
 for (const file of ['hub.js', 'style.css', 'atlas-chart-wide.webp', 'atlas-chart-mobile.webp']) {
   copyFileSync(source(file), join(output, file))
 }

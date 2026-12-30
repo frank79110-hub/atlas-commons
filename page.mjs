@@ -4,12 +4,14 @@ import {catalogs} from './catalog.mjs'
 import {sites} from './hub/communities.mjs'
 
 const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
-const files = ['style.css', 'app.js', 'welcome.js', 'art.js', 'drawers.mjs', 'summit.webp', 'LICENSE-Ascend-Atlas.txt']
+const files = ['style.css', 'app.js', 'welcome.js', 'art.js', 'drawers.mjs', 'summit.webp', 'resonance.webp', 'kinematics.webp', 'LICENSE-Ascend-Atlas.txt']
 const types = {css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', webp: 'image/webp', txt: 'text/plain'}
 
 // Pages and the two local servers share the same asset list. Forms differ by provider.
 export function communityAssets(community) {
-  const assets = community === 'infra' ? [...files, 'ascend-atlas.mjs'] : files
+  const artwork = {music:'resonance.webp', robotics:'kinematics.webp'}
+  const assets = community === 'infra' ? [...files, 'ascend-atlas.mjs']
+    : files.filter(file => !file.endsWith('.webp') || file === (artwork[community] || 'summit.webp'))
   return new Map(assets.map(file => {
     const path = file === 'drawers.mjs' && community !== 'math' ? 'paper-atlas/' + file : file
     return [file, {source: new URL(path, import.meta.url), type: types[file.split('.').at(-1)]}]
@@ -32,7 +34,7 @@ function entryLinks(community, repo, track) {
     labels.entryLinks = `<div class="platformPaths">
         <div>
           <a class="skyEnter" href="${child('ascend')}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
-          <a href="${ascend.url}" ${external}><span data-en="Original site">昇腾原站</span><svg><use href="#external"/></svg></a>
+          <a href="${ascend.url}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
         </div>
         <div>
           <a class="skyEnter" href="${child('cuda')}">CUDA Atlas<svg><use href="#arrow"/></svg></a>

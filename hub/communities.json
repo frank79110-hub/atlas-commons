@@ -18,7 +18,7 @@
       {
         "id": "ascend",
         "name": "Ascend",
-        "url": "https://vogtsw.github.io/ascend-atlas/",
+        "url": "https://xatlas-ai.github.io/atlas-commons/infra/ascend/",
         "issues": "https://github.com/vogtsw/ascend-atlas/issues",
         "mcpGuide": "https://github.com/vogtsw/ascend-atlas/tree/main/mcp"
       },
