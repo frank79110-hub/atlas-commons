@@ -14,7 +14,9 @@ const toggle=()=>`<div class="skyLang">${act('lang',0,'中文','',!en)}${act('la
 const nav=()=>({tasks:t('任务','Tasks'),sessions:t('解题方法记录','Methods'),papers:t('论文','Papers'),news:t('业界新闻','News'),board:t('排行榜','Leaderboard')});
 const guide=()=>link(gh+'#readme',t('配置指南','Setup guide')+' ↗');
 function home(){
- $('app').innerHTML=`<main id="welcome"><div class="skyTop">${brand('skyBrand')}<div class="skyOptions"><a class="finder" href="/xatlas-math/#tasks">${icon("M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",16)} ${t("任务查询","Search")}</a>${link(gh,gitIcon+'<span>GitHub</span>','skyRepo')}${toggle()}</div></div>
+ const hubLabel=t('社区总站','Atlas Commons');
+ const hubLink=`<a class="skyRepo hubHome" href="../" aria-label="${hubLabel}" title="${hubLabel}">${icon('M3 10 12 3l9 7v10H3zM9 20v-7h6v7',20)}<span>${hubLabel}</span></a>`;
+ $('app').innerHTML=`<main id="welcome"><div class="skyTop">${brand('skyBrand')}<div class="skyOptions">${hubLink}<a class="finder" href="/xatlas-math/#tasks">${icon("M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",16)} ${t("任务查询","Search")}</a>${link(gh,gitIcon+'<span>GitHub</span>','skyRepo')}${toggle()}</div></div>
  <div class="skyHero"><div class="skyKicker">✦　AGENT FIRST</div><h1>Math Atlas</h1>
  <a class="skyEnter" href="/xatlas-math/#tasks">${t('进入社区','Explore community')}${arrow}</a></div>
  <div class="dock"><section class="connect" id="dockbox"></section>
