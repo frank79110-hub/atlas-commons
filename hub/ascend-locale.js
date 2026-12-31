@@ -3,6 +3,7 @@
   const directory = document.querySelector('#directory')
   const welcome = document.querySelector('#welcome')
   const labels = new Map()
+  labels.set('模型与算子', 'Models & Operators')
   function group(zh, en) {
     const names = zh.split('|'), translations = en.split('|')
     if (names.length !== translations.length) throw Error('Missing translation: ' + zh)

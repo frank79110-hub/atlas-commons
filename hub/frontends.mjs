@@ -60,7 +60,7 @@ async function publish(output, site, path, local) {
         // Keep the same language switch available after entering the community directory.
         .replace('</head>', '<script defer src="assets/ascend-locale.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12) + '"></script>\n</head>')
         .replace('<div class="actions">', '<div class="actions">' + languageSwitch)
-        .replace('href="#models">模型适配', 'href="#models">模型')
+        .replace('href="#models">模型适配', 'href="#models">模型与算子')
         .replace('href="#projects">框架适配', 'href="#projects">框架')
         .replace(/assets\/app\.css\?v=\d+/, 'assets/app.css?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
       if (file === 'assets/app.css') data += '\n' + readFileSync(new URL('ascend-locale.css', import.meta.url), 'utf8')
@@ -69,7 +69,7 @@ async function publish(output, site, path, local) {
         "document.title='Ascend Atlas · '+el('.skyTitle').textContent;")
       if (file === 'assets/app.js') {
         data = data
-          .replace("models:['模型适配'", "models:['模型'")
+          .replace("models:['模型适配'", "models:['模型与算子'")
           .replace("projects:['框架适配'", "projects:['框架'")
           // Keep form and API values independent of translated option labels.
           .replace("'<option '+(x===state[key]", "'<option value=\"'+e(x)+'\" '+(x===state[key]")

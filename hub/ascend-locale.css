@@ -30,12 +30,19 @@
 }
 @media(max-width:480px){
  #directory nav{gap:6px;font-size:clamp(11px,3vw,13px)}
- :lang(en) #directory nav{height:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
- :lang(en) #directory nav a{height:34px;font-size:13px}
  #directory #publish{min-height:34px;padding:0 9px;font-size:12px}
  #directory #publish i{display:none}
  #directory .brand{font-size:16px;gap:4px}
  #directory .brand img{width:24px;height:24px}
+}
+@media(max-width:570px){
+ :lang(en)[data-page="models"] #directory .eyebrow{letter-spacing:0;white-space:nowrap;gap:5px;font-size:9px}
+ :lang(en)[data-page="models"] #directory .chip{top:16%}
+ :lang(en) #directory nav{height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ :lang(en) #directory nav a{height:38px;font-size:12px;white-space:normal;line-height:1.15;text-align:center;justify-content:center}
+}
+@media(max-width:760px){
+ :lang(en)[data-page="models"] #directory h1{font-size:clamp(26px,5.8vw,34px);max-width:65%;line-height:1.12;text-wrap:balance}
 }
 @media(max-width:374px){
  #directory .brand{font-size:15px;letter-spacing:-.6px}

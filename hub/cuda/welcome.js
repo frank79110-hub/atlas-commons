@@ -93,6 +93,9 @@
  }
  function display(){
    root.lang=lang==='zh'?'zh-CN':'en';
+   document.documentElement.lang=root.lang;
+   el('#labQuery').placeholder=l('例如：H100、vLLM、FP8 或 NCCL','Try H100, vLLM, FP8 or NCCL');
+   el('#labQuery').setAttribute('aria-label',l('查询任务','Search tasks'));
    for(const [node,zh] of labels)node.textContent=l(zh,node.dataset.en);
    if(!root.hidden)document.title='CUDA Atlas · '+el('.skyTitle').textContent;
    all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
@@ -116,6 +119,7 @@
    lang=b.dataset.lang;
    try{localStorage.setItem('atlas-welcome-lang',lang)}catch{}
    display();
+   if(mode==='lab' && el('#labOutput a') && el('#labQuery').value.trim()) el('#labForm').requestSubmit();
  });
  all('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display()});
  el('#examples').onclick=()=>{prompt=!prompt;display()};
@@ -148,20 +152,30 @@
    const terms=q.toLowerCase().split(/\s+/);
    out.textContent='…';
    try {
-     const [tasks,catalog]=await Promise.all([
+     const [tasks,catalog,en]=await Promise.all([
        index(site+'tasks.json').catch(()=>index('./tasks.json')),
-       index(site+'catalog.json').catch(()=>({}))
+       index(site+'catalog.json').catch(()=>({})),
+       index(site+'assets/en.json').catch(()=>({}))
      ]);
      if(id!==searchId)return;
      const results=[];
-     for(const section of ['tasks','models','operators','projects','people','papers','board']){
+     const sections={
+       tasks:l('任务','Task'),models:l('模型','Model'),operators:l('算子','Operator'),
+       projects:l('仓库','Repository'),people:l('经验','Insight'),papers:l('论文','Paper'),board:l('基线','Benchmark')
+     };
+     for(const section of Object.keys(sections)){
        const records=section==='tasks'?tasks:catalog[section]||[];
-       const matches=records.filter(r=>terms.every(t=>JSON.stringify(r).toLowerCase().includes(t)));
+       const matches=records.filter(r=>{
+         const translated=JSON.stringify(r,(_,v)=>typeof v==='string' && Object.hasOwn(en,v)?en[v]:v);
+         const search=(JSON.stringify(r)+' '+translated).toLowerCase();
+         return terms.every(t=>search.includes(t));
+       });
        for(const row of matches.slice(0,3)){
          const link=document.createElement('a');
          link.className='accent';
-         link.textContent=row.title+' →';
-         link.href=site+'#'+section+'?'+new URLSearchParams(row.id?{task:row.id}:{q:row.title});
+         const title=l(row.title,en[row.title]||row.title);
+         link.textContent=sections[section]+' · '+title+' →';
+         link.href=site+'#'+section+'?'+new URLSearchParams(row.id?{task:row.id}:{q:title});
          const line=document.createElement('div');
          line.className='aa-links';
          line.append(link);
@@ -176,7 +190,7 @@
  };
  all('[data-example]').forEach(b=>b.onclick=()=>{query.value=b.dataset.example;el('#labForm').requestSubmit()});
  el('#labEstimate').onclick=()=>{
-   const input=prompt(l('模型总参数量（单位 B，按 BF16 估算权重下限）','Number of parameters in billions, for BF16 weights'));
+   const input=window.prompt(l('模型总参数量（单位 B，按 BF16 估算权重下限）','Number of parameters in billions, for BF16 weights'));
    if(input===null)return;
    searchId++;
    const n=Number(input);
