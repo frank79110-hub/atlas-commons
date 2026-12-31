@@ -11,6 +11,11 @@ const sources = {
 }
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))
 const taskFallback = readFileSync(new URL('ascend-tasks.js', import.meta.url), 'utf8')
+const ascendTitle = '公共 Infra RSI 协作平台'
+const ascendIntro = ['面向昇腾生态的模型适配、算子优化、', '性能复现与开源问题追踪平台。']
+const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI collaboration">${ascendTitle}</p>
+ <p class="skyIntro"><span style="display:inline-block" data-en="Adapt models, optimize operators, ">${ascendIntro[0]}</span><span style="display:inline-block" data-en="reproduce benchmarks and track open-source issues across the Ascend ecosystem.">${ascendIntro[1]}</span></p>
+ <p class="skyIntro" data-en="Make every Ascend adaptation reusable, traceable and independently verifiable.">让每一次昇腾适配，都留下可复用、可追踪、可复验的证据。</p>`
 
 async function asset(site, file, local, source=sources[site]) {
   if (local) return readFileSync(join(local, file))
@@ -46,8 +51,13 @@ async function publish(output, site, path, local) {
         .replaceAll('href="/', 'href="./').replaceAll('src="/', 'src="./')
       if (file === 'index.html') data = data
         .replace('<head>', '<head>\n<link rel="canonical" href="' + ascendSite + '">')
-        .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + inventory.ascend['assets/welcome.js'].slice(0, 12))
+        .replace(/<p class="skyTitle"[^>]*>.*?<\/p>\s*<p class="skyIntro"[^>]*>.*?<\/p>/, ascendHero)
+        .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${ascendIntro.join('')}">`)
+        .replace(/<title>.*?<\/title>/, `<title>Ascend Atlas · ${ascendTitle}</title>`)
+        .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         .replace(/assets\/app\.js\?v=\d+/, 'assets/app.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
+      if (file === 'assets/welcome.js') data = data.replace(/document\.title=l\('Ascend Atlas .*?\);/,
+        "document.title='Ascend Atlas · '+el('.skyTitle').textContent;")
       if (file === 'assets/app.js') {
         data = data
           .replace("async function api(path,data)", "async function api(path,data,signal)")
