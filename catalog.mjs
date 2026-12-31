@@ -1,4 +1,4 @@
-import {ascendTasks} from './hub/communities.mjs'
+import {ascendSite} from './hub/communities.mjs'
 
 export const catalogs = {
   math: {
@@ -31,7 +31,7 @@ export const catalogs = {
     libraryLabel: '开发资源',
     libraryHint: '查找算子开发文档、框架适配和性能分析工具。',
     library: [
-      ['Ascend', 'Ascend Atlas', '查找昇腾算子任务、实现和调优记录。', ascendTasks],
+      ['Ascend', 'Ascend Atlas', '查找昇腾算子任务、实现和调优记录。', ascendSite],
       ['Ascend', 'TorchNPU', 'PyTorch 昇腾适配、版本配套和安装说明。', 'https://github.com/Ascend/pytorch'],
       ['Ascend', 'TorchAir', '昇腾图编译后端与图模式示例。', 'https://github.com/Ascend/torchair'],
       ['CUDA', 'CUDA Toolkit', 'CUDA 编程指南、运行时 API 和性能优化手册。', 'https://docs.nvidia.com/cuda/'],

@@ -34,18 +34,15 @@ function entryLinks(community, repo, track) {
   const cuda = tracks.find(item => item.id === 'cuda')
   if (!ascend || !cuda) return labels
   const external = 'target="_blank" rel="noopener noreferrer"'
-  const cudaPath = repo ? './cuda/' : cuda.siteUrl
   if (!track) {
-    labels.entryLinks = `<div class="platformPaths">
-        <div>
-          <a class="skyEnter" href="${ascend.url}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
-          <a href="${ascend.url}"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
-        </div>
-        <div>
-          <a class="skyEnter" href="${cudaPath}">CUDA Atlas<svg><use href="#arrow"/></svg></a>
-          <a href="${cudaPath}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
-        </div>
-      </div>`
+    const platforms = [ascend, cuda].map(platform => {
+      const landing = repo ? './' + platform.id + '/' : platform.siteUrl
+      return `<div>
+          <a class="skyEnter" href="${landing}">${platform.name} Atlas<svg><use href="#arrow"/></svg></a>
+          <a href="${landing}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
+        </div>`
+    })
+    labels.entryLinks = `<div class="platformPaths">${platforms.join('')}</div>`
   } else {
     labels.entryLinks = '<a class="skyEnter" href="#tasks"><span data-en="Browse tasks">进入任务广场</span><svg><use href="#arrow"/></svg></a>'
     if (track === 'ascend') {

@@ -42,10 +42,7 @@ export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest
       if (site.tasksUrl) entry.tasksUrl = withParameter(site.tasksUrl, 'track', track.id)
       if (track.url !== undefined) entry.url = httpUrl(track.url)
       if (track.external) {
-        // A navigation link can target a section. Keep the site root for docs and deep links.
-        const root = new URL(entry.url)
-        root.hash = ''
-        entry.siteUrl = root.href
+        entry.siteUrl = httpUrl(track.url)
         entry.docs = httpUrl('llms.txt', entry.siteUrl)
       }
       if (track.issues) entry.issues = httpUrl(track.issues)
@@ -65,9 +62,8 @@ export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest
 export const taskIds = sites.filter(site => site.tasksUrl).map(site => site.id)
 export const contributorIds = sites.filter(site => site.manifest).map(site => site.id)
 export const trackIds = [...new Set(sites.flatMap(site => site.tracks?.map(track => track.id) || []))]
-const ascend = sites.find(site => site.id === 'infra').tracks.find(track => track.id === 'ascend')
-export const ascendSite = ascend.siteUrl
-export const ascendTasks = ascend.url
+export const ascendSite = sites.find(site => site.id === 'infra').tracks.find(track => track.id === 'ascend').siteUrl
+export const ascendTasks = ascendSite + '#tasks'
 
 export function ascendTaskUrl(issue) {
   return ascendTasks + '?q=%23' + issue
