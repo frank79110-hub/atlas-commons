@@ -1,3 +1,8 @@
+#welcome .skyBrand img{filter:none;color-scheme:dark}
+header .brand img{color-scheme:light;height:auto}
+@media(max-width:374px){
+ header .brand img,#directory .brand img{display:block;width:19px;height:19px}
+}
 .infraLinks{display:flex;align-items:center;gap:12px;font-weight:550;white-space:nowrap}
 .infraLinks a{display:inline-flex;gap:6px;align-items:center;min-height:36px}
 .infraLinks>span{opacity:.5}

@@ -22,6 +22,7 @@ const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI
 const tracks = sites.find(site => site.id === 'infra').tracks
 const navStyle = readFileSync(new URL('infra-links.css', import.meta.url), 'utf8')
 function infraLinks(html, track, file) {
+  html = html.replaceAll('assets/mark.svg"', 'assets/mark.svg?v=infra1"')
   const repo = tracks.find(item => item.id === track).issues.replace(/\/issues$/, '')
   const parents = '<a href="../../"><span aria-hidden="true">←</span> <span data-en="Atlas Commons">社区总站</span></a><span aria-hidden="true">/</span><a href="../">Infra</a>'
   const bar = `<div class="infraBar"><div class="wrap infraLinks">${parents}<a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>`
@@ -127,6 +128,7 @@ export async function frontends(output) {
   ])
   // Both Infra front doors use the same verified artwork and style sheets.
   // Only the CUDA landing scripts run here; directory data lives in xatlas-cuda.
+  copyFileSync(new URL('./marks/infra.svg', import.meta.url), join(output, 'infra/ascend/assets/mark.svg'))
   const cuda = join(output, 'infra/cuda')
   mkdirSync(join(cuda, 'assets'), {recursive:true})
   for (const file of ['index.html', 'guide.html']) {
