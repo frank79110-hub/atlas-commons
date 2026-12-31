@@ -101,6 +101,9 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     ...entryLinks(community, repo, track),
     communityTabs: repo ? '' : Object.entries(sections).map(([id, title]) => `<a href="#${id}">${title}</a>`).join(''),
     hub, backUrl: track ? parent : hub, backLabel: track ? 'Infra' : '社区总站',
+    repoLink: community === 'infra' && !track
+      ? '<a class="infraRepo" href="https://github.com/xatlas-ai/atlas-commons" target="_blank" rel="noopener noreferrer">GitHub ↗</a>'
+      : '',
     parentLink: track ? `<a class="parentLink" href="${parent}">Infra</a>` : '',
     assets: assetRoot,
     feed: repo ? 'tasks.json' : 'atlas.json' + parentQuery,

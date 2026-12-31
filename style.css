@@ -137,6 +137,16 @@ dialog::backdrop{background:#171a2059}
 .skyOptions{gap:25px}
 .skyRepo{font-weight:550}
 .skyRepo svg{width:20px;height:20px}
+.infraRepo{display:inline-flex;align-items:center;min-height:36px;white-space:nowrap;font-weight:550}
+.infraRepo:hover,.skyOptions:has(.infraRepo) .skyRepo:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){
+ #welcome .skyTop:has(.infraRepo){display:grid;grid-template-columns:1fr auto;height:auto;gap:0 12px;padding-top:10px}
+ #welcome .skyOptions:has(.infraRepo){display:contents}
+ #welcome .skyOptions:has(.infraRepo) .skyLang{grid-area:1/2}
+ #welcome .skyOptions:has(.infraRepo) .skyRepo{grid-area:2/1;min-height:36px;font-size:13px}
+ #welcome .skyOptions:has(.infraRepo) .skyRepo span{display:inline}
+ #welcome .infraRepo{grid-area:2/2;justify-self:end;font-size:13px}
+}
 .parentLink { display: inline-flex; align-items: center; gap: 14px; font-weight: 600; }
 .parentLink::before { content: '/'; font-weight: 400; color: #c4d8f4; }
 .skyLang{border:1px solid #ffffff40;border-radius:99px;padding:3px;gap:0;background:#081d3b33}

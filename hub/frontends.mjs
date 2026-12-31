@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {branches} from './branches.mjs'
-import {ascendSite} from './communities.mjs'
+import {ascendSite, sites} from './communities.mjs'
 import {join, dirname} from 'node:path'
 
 const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
@@ -17,6 +17,22 @@ const ascendIntro = ['面向昇腾生态的模型适配、算子优化、', '性
 const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI collaboration">${ascendTitle}</p>
  <p class="skyIntro"><span style="display:inline-block" data-en="Adapt models, optimize operators, ">${ascendIntro[0]}</span><span style="display:inline-block" data-en="reproduce benchmarks and track open-source issues across the Ascend ecosystem.">${ascendIntro[1]}</span></p>
  <p class="skyIntro" data-en="Make every Ascend adaptation reusable, traceable and independently verifiable.">让每一次昇腾适配，都留下可复用、可追踪、可复验的证据。</p>`
+
+// Apply navigation after checking the pinned upstream files, including the two setup guides.
+const tracks = sites.find(site => site.id === 'infra').tracks
+const navStyle = readFileSync(new URL('infra-links.css', import.meta.url), 'utf8')
+function infraLinks(html, track, file) {
+  const repo = tracks.find(item => item.id === track).issues.replace(/\/issues$/, '')
+  const parents = '<a href="../../"><span aria-hidden="true">←</span> <span data-en="Atlas Commons">社区总站</span></a><span aria-hidden="true">/</span><a href="../">Infra</a>'
+  const bar = `<div class="infraBar"><div class="wrap infraLinks">${parents}<a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>`
+  const css = '<style>' + navStyle + '</style>'
+  if (file === 'guide.html') {
+    return html.replace('<title>', css + '<title>').replace(/<(header|main)\b/, bar + '<$1')
+  }
+  return html.replace('</head>', css + '</head>')
+    .replace('<div class="skyOptions">', '<div class="skyOptions"><div class="infraLinks">' + parents + '</div>')
+    .replace('<header>', '<header>' + bar)
+}
 
 async function asset(site, file, local, source=sources[site]) {
   if (local) return readFileSync(join(local, file))
@@ -55,6 +71,7 @@ async function publish(output, site, path, local) {
         .replaceAll(api + 'guide.html', ascendSite + 'guide.html')
       if (file.endsWith('.html')) data = data.replaceAll('href="/api/', 'href="' + api + 'api/')
         .replaceAll('href="/', 'href="./').replaceAll('src="/', 'src="./')
+      if (file.endsWith('.html')) data = infraLinks(data, 'ascend', file)
       if (file === 'index.html') data = data
         .replace('<head>', '<head>\n<link rel="canonical" href="' + ascendSite + '">')
         .replace(/<p class="skyTitle"[^>]*>.*?<\/p>\s*<p class="skyIntro"[^>]*>.*?<\/p>/, ascendHero)
@@ -112,7 +129,11 @@ export async function frontends(output) {
   // Only the CUDA landing scripts run here; directory data lives in xatlas-cuda.
   const cuda = join(output, 'infra/cuda')
   mkdirSync(join(cuda, 'assets'), {recursive:true})
-  for (const file of ['index.html', 'guide.html', 'routes.js', 'llms.txt']) {
+  for (const file of ['index.html', 'guide.html']) {
+    const html = readFileSync(new URL('./cuda/' + file, import.meta.url), 'utf8')
+    writeFileSync(join(cuda, file), infraLinks(html, 'cuda', file))
+  }
+  for (const file of ['routes.js', 'llms.txt']) {
     copyFileSync(new URL('./cuda/' + file, import.meta.url), join(cuda, file))
   }
   for (const file of ['site.css','app.css','welcome.css','summit.webp','mark.svg','ripple.js','rank.svg']) {

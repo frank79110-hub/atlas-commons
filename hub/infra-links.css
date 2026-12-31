@@ -1,0 +1,15 @@
+.infraLinks{display:flex;align-items:center;gap:12px;font-weight:550;white-space:nowrap}
+.infraLinks a{display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.infraLinks>span{opacity:.5}
+.infraLinks a:hover,#welcome .skyRepo:hover{text-decoration:underline;text-underline-offset:4px}
+.infraBar{color:#535c6b;background:#f8f9fa;border-bottom:1px solid #eceeef;font-size:13px}
+.infraBar .infraLinks a:last-child{margin-left:auto}
+@media(max-width:680px){
+ #welcome .skyTop{height:auto;display:grid;grid-template-columns:1fr auto auto;gap:0 12px;padding-top:10px}
+ #welcome .skyOptions{display:contents}
+ #welcome .skyLang{grid-column:3;grid-row:1}
+ #welcome .infraLinks{grid-column:1/3;grid-row:2;font-size:13px}
+ #welcome .skyRepo{grid-column:3;grid-row:2;justify-self:end;min-height:36px;font-size:13px}
+ #welcome .skyRepo svg{width:16px;height:16px}
+ #welcome .skyRepo span{display:inline}
+}

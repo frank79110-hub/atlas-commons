@@ -4,6 +4,7 @@
   const welcome = document.querySelector('#welcome')
   const labels = new Map()
   labels.set('模型与算子', 'Models & Operators')
+  labels.set('社区总站', 'Atlas Commons')
   function group(zh, en) {
     const names = zh.split('|'), translations = en.split('|')
     if (names.length !== translations.length) throw Error('Missing translation: ' + zh)
