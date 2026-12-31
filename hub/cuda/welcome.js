@@ -6,6 +6,7 @@
  const site='https://xatlas-ai.github.io/xatlas-cuda/';
  const pkg=site+'cuda-atlas-mcp.tgz';
  const cases=[
+  ["CUDA 待适配","CUDA gaps",'用 search_operators({"platform":"both","cuda":"missing"}) 查找 Hugging Face 和魔搭都有条目的待适配算子。按 taskIds 读取任务，核对 proof，说明具体版本、缺失功能、可用对照和验收条件。','Use search_operators({"platform":"both","cuda":"missing"}) for CUDA gaps listed on Hugging Face and ModelScope. Follow taskIds and proof to identify the exact version, missing feature, reference and acceptance criteria.'],
   ["查找任务","Find tasks","用 search_tasks 搜索 H100，选一项与本机匹配的问题。用 get_task 查看目标，并检查上游状态，给出复现方案。","Search tasks for H100, use get_task and check the source before proposing a reproduction."],
   ["模型推理","Models","用 search_models 查询 Qwen3 模型。比较相同请求下的显存、首 token 时延和解码吞吐，列出需要固定的条件。","Find Qwen3 with search_models and plan a controlled comparison of memory, TTFT and throughput."],
   ["算子优化","Kernels","用 search_operators 查找 RMSNorm。设计一个 BF16 对照实验，固定输入、预热和计时边界，说明如何核验精度。","Look up RMSNorm with search_operators and design a BF16 experiment with an accuracy check."],
@@ -167,7 +168,8 @@
        const records=section==='tasks'?tasks:catalog[section]||[];
        const matches=records.filter(r=>{
          const translated=JSON.stringify(r,(_,v)=>typeof v==='string' && Object.hasOwn(en,v)?en[v]:v);
-         const search=(JSON.stringify(r)+' '+translated).toLowerCase();
+         const status={supported:'已适配 supported',limited:'受限 limited',missing:'待适配 gap gaps',unknown:'待核实 unverified'}[r.cuda];
+         const search=(JSON.stringify(r)+' '+translated+(status?' CUDA '+status:'')).toLowerCase();
          return terms.every(t=>search.includes(t));
        });
        for(const row of matches.slice(0,3)){
@@ -175,12 +177,25 @@
          link.className='accent';
          const title=l(row.title,en[row.title]||row.title);
          link.textContent=sections[section]+' · '+title+' →';
-         link.href=site+'#'+section+'?'+new URLSearchParams(row.id?{task:row.id}:{q:title});
+         const params=row.id?{task:row.id}:['models','operators'].includes(section)?{item:row.title}:{q:title};
+         link.href=site+'#'+section+'?'+new URLSearchParams(params);
          const line=document.createElement('div');
          line.className='aa-links';
          line.append(link);
          results.push(line);
        }
+     }
+     if(['cuda 待适配','待适配','cuda gaps','cuda gap','missing'].includes(q.toLowerCase())){
+       const links=document.createElement('div');
+       links.className='aa-links';
+       for(const section of ['tasks','models','operators','projects']){
+         const link=document.createElement('a');
+         link.className='accent';
+         link.textContent={tasks:l('全部待适配任务','All CUDA gaps'),models:l('模型','Models'),operators:l('算子','Operators'),projects:l('仓库','Repositories')}[section]+' →';
+         link.href=site+'#'+section+'?cuda=missing';
+         links.append(link);
+       }
+       results.unshift(links);
      }
      out.replaceChildren(...results.slice(0,8));
      if(!results.length)out.textContent=l('没有匹配项，请换个关键词。','No matches. Try another keyword.');
@@ -188,7 +203,7 @@
      if(id===searchId)out.textContent=l('暂时无法读取索引，请稍后重试。','Index unavailable. Please retry.');
    }
  };
- all('[data-example]').forEach(b=>b.onclick=()=>{query.value=b.dataset.example;el('#labForm').requestSubmit()});
+ all('[data-example]').forEach(b=>b.onclick=()=>{query.value=b.textContent;el('#labForm').requestSubmit()});
  el('#labEstimate').onclick=()=>{
    const input=window.prompt(l('模型总参数量（单位 B，按 BF16 估算权重下限）','Number of parameters in billions, for BF16 weights'));
    if(input===null)return;

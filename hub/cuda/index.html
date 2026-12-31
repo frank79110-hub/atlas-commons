@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/welcome.css">
-<script defer src="assets/welcome.js"></script>
+<script defer src="assets/welcome.js?v=2"></script>
 <script defer src="assets/ripple.js"></script>
 <link rel="stylesheet" href="assets/app.css">
 
@@ -46,7 +46,7 @@
   <div class="connectCaption"><h2 data-en="Search public records">查询公开记录</h2><a href="https://xatlas-ai.github.io/xatlas-cuda/#board" data-en="Benchmarks →">公开基线 →</a></div>
   <p data-en="Search tasks, models, operators and repositories in your browser." class="labHint">在浏览器内搜索任务、模型、算子与仓库。</p>
   <form id="labForm"><input id="labQuery" maxlength="180" required aria-label="查询任务" placeholder="例如：H100、vLLM、FP8 或 NCCL"><button data-en="Search">查询</button></form>
-  <div class="labChoices"><button data-example="vLLM">vLLM</button><button data-example="FlashAttention">FlashAttention</button><button data-example="NCCL">NCCL</button><button data-example="FP8">FP8</button><button type="button" id="labEstimate" data-en="Memory calculator">显存估算</button></div>
+  <div class="labChoices"><button data-example="missing" data-en="CUDA gaps">CUDA 待适配</button><button data-example="vLLM">vLLM</button><button data-example="FlashAttention">FlashAttention</button><button data-example="NCCL">NCCL</button><button data-example="FP8">FP8</button><button type="button" id="labEstimate" data-en="Memory calculator">显存估算</button></div>
   <div id="labOutput" aria-live="polite"></div>
  </div>
  <div class="connectBody" id="connectSetup">

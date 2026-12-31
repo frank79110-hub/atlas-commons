@@ -28,13 +28,17 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 <h2>2 · 发现任务与核对来源</h2>
 <pre>search_tasks({"q":"H100"})
 get_task({"id":1001})
-search_models({"q":"Qwen3"})
-search_operators({"q":"RMSNorm"})
+search_tasks({"cuda":"missing"})
+search_models({"platform":"both","cuda":"limited"})
+search_operators({"platform":"both","cuda":"missing"})
+get_task({"id":4007})
 search_projects({"q":"Triton"})
 search_experiences({"q":"AllReduce"})
 search_papers({"q":"FlashAttention"})
 list_baselines({"q":"B300"})</pre>
 <p>列表查询支持 q、offset 和 limit。请核对任务 source 的原始报告及当前状态；同一模型在不同卡数和负载下的总吞吐不可直接比较。</p>
+<p>按具体路径筛选 cuda：supported（已有实现或方案）、limited（受限）、missing（明确待适配）、unknown（待核实）。模型与算子另有 platform：hf、modelscope、both、code。双平台表示存在资料或对照实现，请核对 note、proof 和 taskIds 确认支持范围。</p>
+<div class="aa-links"><a class="accent" href="./#tasks?cuda=missing">CUDA 待适配</a><a class="accent" href="./#models?platform=both">双平台模型</a><a class="accent" href="./#operators?platform=both">双平台算子</a><a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/blob/main/README.md">收录标准</a></div>
 </section>
 <section class="aa-card">
 <h2>3 · 投稿与复核</h2>

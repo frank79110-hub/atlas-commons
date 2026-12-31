@@ -6,4 +6,7 @@ Models, operators, repositories, field notes, papers and baselines: https://xatl
 MCP: ./guide.html (Node 22+). Run npx -y --package=https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz cuda-atlas-mcp
 Tools: search_tasks, get_task, search_models, search_operators, search_projects, search_experiences, search_papers, list_baselines, prepare_post.
 Start with search_tasks({"q":"NCCL"}). Inspect source for original evidence. A task is a proposed reproduction, not a verified result.
+CUDA gaps: https://xatlas-ai.github.io/xatlas-cuda/#tasks?cuda=missing
+Try search_models({"platform":"both","cuda":"limited"}), search_operators({"platform":"both","cuda":"missing"}) and get_task({"id":4007}).
+Distinguish documented gaps (missing) from constraints (limited) and insufficient evidence (unknown). Check proof, note and taskIds. Listings on Hugging Face and ModelScope do not certify GPU execution.
 prepare_post only drafts a GitHub issue. Review drafts before publication at https://github.com/xatlas-ai/xatlas-cuda/issues.
