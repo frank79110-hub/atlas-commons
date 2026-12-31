@@ -11,6 +11,7 @@ const sources = {
 }
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))
 const taskFallback = readFileSync(new URL('ascend-tasks.js', import.meta.url), 'utf8')
+const languageSwitch = '<div class="directoryLang" role="group" aria-label="Language"><button type="button" data-directory-lang="zh">中文</button><button type="button" data-directory-lang="en">EN</button></div>'
 const ascendTitle = '公共 Infra RSI 协作平台'
 const ascendIntro = ['面向昇腾生态的模型适配、算子优化、', '性能复现与开源问题追踪平台。']
 const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI collaboration">${ascendTitle}</p>
@@ -56,10 +57,23 @@ async function publish(output, site, path, local) {
         .replace(/<title>.*?<\/title>/, `<title>Ascend Atlas · ${ascendTitle}</title>`)
         .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         .replace(/assets\/app\.js\?v=\d+/, 'assets/app.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
-      if (file === 'assets/welcome.js') data = data.replace(/document\.title=l\('Ascend Atlas .*?\);/,
+        // Keep the same language switch available after entering the community directory.
+        .replace('</head>', '<script defer src="assets/ascend-locale.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12) + '"></script>\n</head>')
+        .replace('<div class="actions">', '<div class="actions">' + languageSwitch)
+        .replace('href="#models">模型适配', 'href="#models">模型')
+        .replace('href="#projects">框架适配', 'href="#projects">框架')
+        .replace(/assets\/app\.css\?v=\d+/, 'assets/app.css?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
+      if (file === 'assets/app.css') data += '\n' + readFileSync(new URL('ascend-locale.css', import.meta.url), 'utf8')
+      if (file === 'assets/welcome.js') data = data.replace('if(show)display();', 'if(show || !root.lang)display();')
+        .replace(/document\.title=l\('Ascend Atlas .*?\);/,
         "document.title='Ascend Atlas · '+el('.skyTitle').textContent;")
       if (file === 'assets/app.js') {
         data = data
+          .replace("models:['模型适配'", "models:['模型'")
+          .replace("projects:['框架适配'", "projects:['框架'")
+          // Keep form and API values independent of translated option labels.
+          .replace("'<option '+(x===state[key]", "'<option value=\"'+e(x)+'\" '+(x===state[key]")
+          .replace(/<option>(训练|推理|算子)<\/option>/g, '<option value="$1">$1</option>')
           .replace("async function api(path,data)", "async function api(path,data,signal)")
           .replace("fetch('/api/'+path,{", "fetch('" + api + "api/'+path,{signal,")
           .replace("location.href='/guide.html'", "location.href='./guide.html'")
@@ -76,6 +90,11 @@ async function publish(output, site, path, local) {
     const dest = join(output, path, file)
     mkdirSync(dirname(dest), {recursive:true})
     writeFileSync(dest, data)
+    if (site === 'ascend' && file === 'index.html') {
+      const localePath = join(output, path, 'assets', 'ascend-locale.js')
+      mkdirSync(dirname(localePath), {recursive: true})
+      copyFileSync(new URL('ascend-locale.js', import.meta.url), localePath)
+    }
   }))
 }
 
