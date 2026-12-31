@@ -31,7 +31,7 @@ function infraLinks(html, track, file) {
     return html.replace('<title>', css + '<title>').replace(/<(header|main)\b/, bar + '<$1')
   }
   return html.replace('</head>', css + '</head>')
-    .replace('<div class="skyOptions">', '<div class="skyOptions"><div class="infraLinks">' + parents + '</div>')
+    .replace(/(<div class="skyOptions">\s*)<a [^>]*class="skyRepo"[^>]*>.*?<\/a>/, '$1')
     .replace('<header>', '<header>' + bar)
 }
 
