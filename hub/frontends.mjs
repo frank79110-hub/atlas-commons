@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {branches} from './branches.mjs'
-import {ascendSite, sites} from './communities.mjs'
+import {ascendSite} from './communities.mjs'
 import {join, dirname} from 'node:path'
 
 const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
@@ -11,6 +11,8 @@ const sources = {
 }
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))
 const taskFallback = readFileSync(new URL('ascend-tasks.js', import.meta.url), 'utf8')
+const news = JSON.parse(readFileSync(new URL('ascend-news.json', import.meta.url))).sort((a,b)=>b.date.localeCompare(a.date))
+const updates = readFileSync(new URL('ascend-updates.js', import.meta.url), 'utf8')
 const languageSwitch = '<div class="directoryLang" role="group" aria-label="Language"><button type="button" data-directory-lang="zh">中文</button><button type="button" data-directory-lang="en">EN</button></div>'
 const ascendTitle = '公共 Infra RSI 协作平台'
 const ascendIntro = ['面向昇腾生态的模型适配、算子优化、', '性能复现与开源问题追踪平台。']
@@ -18,21 +20,19 @@ const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI
  <p class="skyIntro"><span style="display:inline-block" data-en="Adapt models, optimize operators, ">${ascendIntro[0]}</span><span style="display:inline-block" data-en="reproduce benchmarks and track open-source issues across the Ascend ecosystem.">${ascendIntro[1]}</span></p>
  <p class="skyIntro" data-en="Make every Ascend adaptation reusable, traceable and independently verifiable.">让每一次昇腾适配，都留下可复用、可追踪、可复验的证据。</p>`
 
-// Apply navigation after checking the pinned upstream files, including the two setup guides.
-const tracks = sites.find(site => site.id === 'infra').tracks
+// Keep each track self-contained, including its setup guide.
 const navStyle = readFileSync(new URL('infra-links.css', import.meta.url), 'utf8')
-function infraLinks(html, track, file) {
+function infraHeader(html, file) {
   html = html.replaceAll('assets/mark.svg"', 'assets/mark.svg?v=infra1"')
-  const repo = tracks.find(item => item.id === track).issues.replace(/\/issues$/, '')
-  const parents = '<a href="../../"><span aria-hidden="true">←</span> <span data-en="Atlas Commons">社区总站</span></a><span aria-hidden="true">/</span><a href="../">Infra</a>'
-  const bar = `<div class="infraBar"><div class="wrap infraLinks">${parents}<a href="${repo}" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>`
+    .replace(/<a [^>]*class="(skyBrand|brand)"[^>]*>(.*?)<\/a>/g, '<span class="$1">$2</span>')
   const css = '<style>' + navStyle + '</style>'
   if (file === 'guide.html') {
-    return html.replace('<title>', css + '<title>').replace(/<(header|main)\b/, bar + '<$1')
+    return html.replace('<title>', css + '<title>')
+      .replace('<a class="accent" href="./">← Ascend Atlas</a>', '')
+      .replace('<a class="accent" href="./">首页</a>', '首页')
   }
   return html.replace('</head>', css + '</head>')
     .replace(/(<div class="skyOptions">\s*)<a [^>]*class="skyRepo"[^>]*>.*?<\/a>/, '$1')
-    .replace('<header>', '<header>' + bar)
 }
 
 async function asset(site, file, local, source=sources[site]) {
@@ -72,7 +72,7 @@ async function publish(output, site, path, local) {
         .replaceAll(api + 'guide.html', ascendSite + 'guide.html')
       if (file.endsWith('.html')) data = data.replaceAll('href="/api/', 'href="' + api + 'api/')
         .replaceAll('href="/', 'href="./').replaceAll('src="/', 'src="./')
-      if (file.endsWith('.html')) data = infraLinks(data, 'ascend', file)
+      if (file.endsWith('.html')) data = infraHeader(data, file)
       if (file === 'index.html') data = data
         .replace('<head>', '<head>\n<link rel="canonical" href="' + ascendSite + '">')
         .replace(/<p class="skyTitle"[^>]*>.*?<\/p>\s*<p class="skyIntro"[^>]*>.*?<\/p>/, ascendHero)
@@ -85,6 +85,7 @@ async function publish(output, site, path, local) {
         .replace('<div class="actions">', '<div class="actions">' + languageSwitch)
         .replace('href="#models">模型适配', 'href="#models">模型与算子')
         .replace('href="#projects">框架适配', 'href="#projects">框架')
+        .replace('href="#papers">学术进展', 'href="#papers">业界进展')
         .replace(/assets\/app\.css\?v=\d+/, 'assets/app.css?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
       if (file === 'assets/app.css') data += '\n' + readFileSync(new URL('ascend-locale.css', import.meta.url), 'utf8')
       if (file === 'assets/welcome.js') data = data.replace('if(show)display();', 'if(show || !root.lang)display();')
@@ -92,6 +93,18 @@ async function publish(output, site, path, local) {
         "document.title='Ascend Atlas · '+el('.skyTitle').textContent;")
       if (file === 'assets/app.js') {
         data = data
+          .replace("papers:['学术进展','按发表时间与研究方向查找论文。','全部|预训练|后训练|推理|算子|Agent|评测']",
+            "papers:['业界进展','按时间查看昇腾生态的项目动态与研究成果。','行业动态|学术进展']")
+          .replace("if(page==='tasks'&&state.tab==='论文'){page='papers';state.tab=''}",
+            "if(page==='tasks'&&state.tab==='论文'){page='papers';state.tab='学术进展'}\n if(page==='papers')restorePaperTopic();")
+          .replace("view=views[state.tab]||", "view=page==='papers'&&!state.tab?'news':views[state.tab]||")
+          .replace("$('#publish').hidden=page==='admin'", "$('#publish').hidden=page==='admin'||view==='news'")
+          .replace("$('#q').placeholder=", "$('#q').placeholder=view==='news'?'搜索项目、版本或关键词…':")
+          .replace("$('#filters').innerHTML=({", `$('#filters').innerHTML=({
+   papers:filter('kind','全部方向',paperTopics),
+   news:filter('source','全部来源',[...new Set(industryNews.map(r=>r.source))].join('|')),`)
+          .replace("case 'papers':return card", "case 'news':return releaseRow(r);\n case 'papers':return card")
+          .replace("if(tab!==undefined)return update({tab,", "if(tab!==undefined)return update({tab,...(page==='papers'?{q:''}:{}),")
           .replace("models:['模型适配'", "models:['模型与算子'")
           .replace("projects:['框架适配'", "projects:['框架'")
           // Keep form and API values independent of translated option labels.
@@ -106,7 +119,7 @@ async function publish(output, site, path, local) {
             'refreshStats().catch(() => {});\n async function refreshStats() {\n  $&\n }')
           .replace("const data=await api('v1/'+view+'?'+params);",
             "const data=await loadAtlasView(view,params,version);\n  if(!data)return;")
-        data += '\n' + taskFallback
+        data = `'use strict';\nconst industryNews = ${JSON.stringify(news)};\n` + updates + '\n' + data + '\n' + taskFallback
       }
       if (file === 'llms.txt') data = data.replaceAll('GET /api/', 'GET ' + api + 'api/')
     }
@@ -133,7 +146,7 @@ export async function frontends(output) {
   mkdirSync(join(cuda, 'assets'), {recursive:true})
   for (const file of ['index.html', 'guide.html']) {
     const html = readFileSync(new URL('./cuda/' + file, import.meta.url), 'utf8')
-    writeFileSync(join(cuda, file), infraLinks(html, 'cuda', file))
+    writeFileSync(join(cuda, file), infraHeader(html, file))
   }
   for (const file of ['routes.js', 'llms.txt']) {
     copyFileSync(new URL('./cuda/' + file, import.meta.url), join(cuda, file))

@@ -1,0 +1,82 @@
+[
+  {
+    "date": "2026-12-22",
+    "source": "vLLM-Ascend",
+    "version": "v0.35.0rc1",
+    "zh": "Qwen4-35B-A3B 支持 A2/A3 的 W4A8 和 950DT 的 W4A8-MXFP",
+    "en": "Qwen4-35B-A3B supports W4A8 on A2/A3 and W4A8-MXFP on 950DT",
+    "url": "https://github.com/vllm-project/vllm-ascend/releases/tag/v0.35.0rc1"
+  },
+  {
+    "date": "2026-12-22",
+    "source": "SGLang",
+    "version": "v1.0.1",
+    "zh": "昇腾新增在线 W4A4 MoE 量化，支持 PD 分离时校验 KV",
+    "en": "Ascend adds online W4A4 MoE quantization and KV checksums for disaggregated serving",
+    "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.1"
+  },
+  {
+    "date": "2026-12-08",
+    "source": "vLLM-Ascend",
+    "version": "v0.30.0.post2",
+    "zh": "修复分块预填充时滑动窗口模型的 KV Pool 缓存问题",
+    "en": "Fixes stale KV Pool entries for sliding-window models during chunked prefill",
+    "url": "https://github.com/vllm-project/vllm-ascend/releases/tag/v0.30.0.post2"
+  },
+  {
+    "date": "2026-12-07",
+    "source": "MS-SWIFT",
+    "version": "v4.6.2",
+    "zh": "Ling-3.0-tiny 在昇腾上支持 FSDP2 LoRA 微调与样本打包",
+    "en": "Ling-3.0-tiny gains FSDP2 LoRA fine-tuning with packing on Ascend",
+    "url": "https://github.com/modelscope/ms-swift/releases/tag/v4.6.2"
+  },
+  {
+    "date": "2026-12-04",
+    "source": "SGLang",
+    "version": "v1.0.0",
+    "zh": "昇腾 950 支持 DeepSeek-V4 DSpark，Qwen3.8-Flash-Next 支持 MTP",
+    "en": "DeepSeek-V4 DSpark arrives on Ascend 950; Qwen3.8-Flash-Next adds MTP on NPU",
+    "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.0"
+  },
+  {
+    "date": "2026-12-03",
+    "source": "verl",
+    "version": "v0.10.0",
+    "zh": "昇腾 950 支持 MXFP8 GRPO，PD 分离接入 MooncakeConnectorV1",
+    "en": "MXFP8 GRPO on Ascend 950 and disaggregated serving via MooncakeConnectorV1",
+    "url": "https://github.com/verl-project/verl/releases/tag/v0.10.0"
+  },
+  {
+    "date": "2026-12-03",
+    "source": "vLLM-Ascend",
+    "version": "v0.34.0rc1",
+    "zh": "公布 Kimi-K3.1-Pro 在 A3、950DT 上的推理支持范围",
+    "en": "Details Kimi-K3.1-Pro serving support on A3 and 950DT",
+    "url": "https://github.com/vllm-project/vllm-ascend/releases/tag/v0.34.0rc1"
+  },
+  {
+    "date": "2026-11-13",
+    "source": "MS-SWIFT",
+    "version": "v4.6.1",
+    "zh": "昇腾 Megatron 训练迁移到 Megatron-Core 0.18，新增环境检查脚本",
+    "en": "Ascend training moves to Megatron-Core 0.18 with a standalone environment check",
+    "url": "https://github.com/modelscope/ms-swift/releases/tag/v4.6.1"
+  },
+  {
+    "date": "2026-11-03",
+    "source": "Mooncake",
+    "version": "v0.3.14",
+    "zh": "昇腾新增 MemFabric 传输后端及独立安装包",
+    "en": "Adds MemFabric transport and a dedicated wheel for Ascend NPUs",
+    "url": "https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.14"
+  },
+  {
+    "date": "2026-09-20",
+    "source": "verl",
+    "version": "v0.9.1",
+    "zh": "修复 NPU 上 HCCL 权重更新错误和 TND 注意力掩码形状问题",
+    "en": "Fixes HCCL weight updates and TND attention mask shapes on NPU",
+    "url": "https://github.com/verl-project/verl/releases/tag/v0.9.1"
+  }
+]

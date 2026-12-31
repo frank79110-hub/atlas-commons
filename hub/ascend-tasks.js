@@ -1,5 +1,11 @@
 // Appended to the pinned Ascend frontend. Use its card helpers and navigation sequence.
 async function loadAtlasView(view, params, version) {
+  if (view === 'news') return filterNews(params)
+  if (view === 'papers') {
+    params.set('tag', params.get('kind') || '')
+    params.delete('tab')
+    params.delete('kind')
+  }
   try {
     const signal = view === 'work' ? AbortSignal.timeout(6500) : undefined
     return await api('v1/' + view + '?' + params, undefined, signal)

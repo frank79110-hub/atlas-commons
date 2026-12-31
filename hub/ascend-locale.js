@@ -3,6 +3,12 @@
   const directory = document.querySelector('#directory')
   const welcome = document.querySelector('#welcome')
   const labels = new Map()
+  for (const row of industryNews) labels.set(row.zh,row.en)
+  labels.set('业界进展','Updates')
+  labels.set('行业动态','Industry news')
+  labels.set('全部方向','All topics')
+  labels.set('搜索项目、版本或关键词…','Search projects, versions or keywords…')
+  labels.set('按时间查看昇腾生态的项目动态与研究成果。','Browse project updates and research for Ascend by date.')
   labels.set('模型与算子', 'Models & Operators')
   labels.set('社区总站', 'Atlas Commons')
   function group(zh, en) {

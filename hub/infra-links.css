@@ -3,9 +3,3 @@ header .brand img{color-scheme:light;height:auto}
 @media(max-width:374px){
  header .brand img,#directory .brand img{display:block;width:19px;height:19px}
 }
-.infraLinks{display:flex;align-items:center;gap:12px;font-weight:550;white-space:nowrap}
-.infraLinks a{display:inline-flex;gap:6px;align-items:center;min-height:36px}
-.infraLinks>span{opacity:.5}
-.infraLinks a:hover{text-decoration:underline;text-underline-offset:4px}
-.infraBar{color:#535c6b;background:#f8f9fa;border-bottom:1px solid #eceeef;font-size:13px}
-.infraBar .infraLinks a:last-child{margin-left:auto}
