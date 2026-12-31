@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-28",
+    "source": "vime",
+    "version": "v0.4.0",
+    "zh": "原生支持昇腾 NPU，覆盖强化学习训推混部、分离和 PD 分离；A3 四卡 Qwen3-4B GRPO 测试中，DSpark 采样加速 1.51×，端到端训练步加速 1.23×",
+    "en": "Native Ascend NPU support for colocated and split RL training and rollout, plus P/D disaggregation. On four A3 cards with Qwen3-4B GRPO, DSpark sped up rollout by 1.51× and end-to-end steps by 1.23×",
+    "url": "https://github.com/vllm-project/vime/releases/tag/v0.4.0"
+  },
+  {
+    "date": "2026-12-28",
+    "source": "vLLM Blog",
+    "version": "",
+    "zh": "从独立分支到原生插件：vLLM Ascend 的硬件插件架构演进",
+    "en": "From vendor forks to native plugins: inside vLLM Ascend’s plugin architecture",
+    "url": "https://vllm.ai/blog/2026-12-28-vllm-ascend-hardware-plugin"
+  },
+  {
+    "date": "2026-12-28",
+    "source": "vLLM Blog",
+    "version": "",
+    "zh": "vLLM-Router 多轮 Agent 调度实测：昇腾 910C 采用 W4A8，仅测试 PD 混部",
+    "en": "vLLM-Router scheduling for multi-turn agents: Ascend 910C tested with W4A8 and colocated serving only",
+    "url": "https://vllm.ai/blog/2026-12-28-vllm-router-agent-aware-scheduling"
+  },
+  {
     "date": "2026-12-22",
     "source": "vLLM-Ascend",
     "version": "v0.35.0rc1",
@@ -14,6 +38,22 @@
     "zh": "昇腾新增在线 W4A4 MoE 量化，支持 PD 分离时校验 KV",
     "en": "Ascend adds online W4A4 MoE quantization and KV checksums for disaggregated serving",
     "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.1"
+  },
+  {
+    "date": "2026-12-18",
+    "source": "vLLM Blog",
+    "version": "",
+    "zh": "vLLM Ascend 如何用异步 EPLB 缓解 MoE 集群的专家负载不均",
+    "en": "How vLLM Ascend balances MoE expert load with asynchronous EPLB",
+    "url": "https://vllm.ai/blog/2026-12-18-vllm-ascend-eplb"
+  },
+  {
+    "date": "2026-12-14",
+    "source": "vLLM Blog",
+    "version": "",
+    "zh": "在 64 张 NPU 的 Atlas 950 SuperPoD 上用 vLLM Ascend 部署 DeepSeek-V4.1-Flash",
+    "en": "Serving DeepSeek-V4.1-Flash on a 64-NPU Atlas 950 SuperPoD with vLLM Ascend",
+    "url": "https://vllm.ai/blog/2026-12-14-atlas-950-superpod-deepseek-v41-flash"
   },
   {
     "date": "2026-12-08",

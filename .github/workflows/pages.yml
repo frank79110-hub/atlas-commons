@@ -3,6 +3,8 @@ name: Atlas Commons Pages
 on:
   push:
   workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *' # 09:17 Asia/Shanghai
 
 permissions:
   contents: read
@@ -14,8 +16,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  news:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      revision: ${{ steps.sync.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: sync
+        run: |
+          python3 hub/sync_ascend_news.py
+          if git diff --quiet -- hub/ascend-news.json; then exit 0; fi
+          git add -- hub/ascend-news.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Collect official Ascend announcements'
+          git push origin HEAD:main
+          git rev-parse HEAD | sed 's/^/revision=/' >> "$GITHUB_OUTPUT"
+
   deploy:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: news
+    if: >-
+      ${{ !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+          && (needs.news.result == 'skipped' || (needs.news.result == 'success' && needs.news.outputs.revision != '')) }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -23,12 +47,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.news.outputs.revision || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - uses: actions/configure-pages@v6
-      - run: node hub/build-pages.mjs
+      - run: |
+          export GITHUB_SHA="${{ needs.news.outputs.revision || github.sha }}"
+          node hub/build-pages.mjs
         env:
           ATLAS_PUBLIC_URL: ${{ vars.ATLAS_PUBLIC_URL }}
       - uses: actions/upload-pages-artifact@v5
