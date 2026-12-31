@@ -21,7 +21,7 @@
         "url": "https://xatlas-ai.github.io/atlas-commons/infra/ascend/",
         "external": true,
         "issues": "https://github.com/vogtsw/ascend-atlas/issues",
-        "mcpGuide": "https://github.com/vogtsw/ascend-atlas/tree/main/mcp"
+        "mcpGuide": "https://xatlas-ai.github.io/atlas-commons/infra/ascend/install.md"
       },
       {
         "id": "cuda",
@@ -29,7 +29,7 @@
         "url": "https://xatlas-ai.github.io/atlas-commons/infra/cuda/",
         "external": true,
         "issues": "https://github.com/xatlas-ai/xatlas-cuda/issues",
-        "mcpGuide": "https://github.com/xatlas-ai/xatlas-cuda/tree/main/mcp"
+        "mcpGuide": "https://xatlas-ai.github.io/atlas-commons/infra/cuda/install.md"
       }
     ]
   },

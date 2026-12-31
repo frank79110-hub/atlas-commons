@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {welcomeContent, infraSubsites} from './welcome-content.mjs'
 import {catalogs} from './catalog.mjs'
 import {sites} from './hub/communities.mjs'
+import {installInfo, installText} from './hub/install-prompt.mjs'
 
 const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const files = ['style.css', 'app.js', 'welcome.js', 'art.js', 'drawers.mjs', 'summit.webp', 'resonance.webp', 'kinematics.webp', 'LICENSE-Ascend-Atlas.txt']
@@ -20,6 +21,9 @@ export function communityAssets(community) {
   filesByName.set(community + '.svg', {
     source: new URL('./hub/marks/' + community + '.svg', import.meta.url), type: 'image/svg+xml'
   })
+  if (community === 'infra') filesByName.set('infra.js', {
+    source: new URL('./hub/infra.js', import.meta.url), type: types.js
+  })
   return filesByName
 }
 
@@ -35,14 +39,10 @@ function entryLinks(community, repo, track) {
   if (!ascend || !cuda) return labels
   const external = 'target="_blank" rel="noopener noreferrer"'
   if (!track) {
-    const platforms = [ascend, cuda].map(platform => {
-      const landing = repo ? './' + platform.id + '/' : platform.siteUrl
-      return `<div>
-          <a class="skyEnter" href="${landing}">${platform.name} Atlas<svg><use href="#arrow"/></svg></a>
-          <a href="${landing}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
-        </div>`
-    })
+    const platforms = [ascend, cuda].map(platform =>
+      `<div><a class="skyEnter" href="${repo ? './' + platform.id + '/' : platform.siteUrl}">${platform.name} Atlas<svg><use href="#arrow"/></svg></a></div>`)
     labels.entryLinks = `<div class="platformPaths">${platforms.join('')}</div>`
+    return labels
   } else {
     labels.entryLinks = '<a class="skyEnter" href="#tasks"><span data-en="Browse tasks">进入任务广场</span><svg><use href="#arrow"/></svg></a>'
     if (track === 'ascend') {
@@ -101,9 +101,7 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     ...entryLinks(community, repo, track),
     communityTabs: repo ? '' : Object.entries(sections).map(([id, title]) => `<a href="#${id}">${title}</a>`).join(''),
     backUrl: track ? parent : hub, backLabel: track ? 'Infra' : '社区总站',
-    repoLink: community === 'infra' && !track
-      ? '<a class="infraRepo" href="https://github.com/xatlas-ai/atlas-commons" target="_blank" rel="noopener noreferrer">GitHub ↗</a>'
-      : '',
+    repoLink: '',
     landingHome: community === 'infra' ? '' : `<a class="skyRepo" href="${hub}" aria-label="社区总站">
           <svg><use href="#home"/></svg><span data-en="Atlas Commons">社区总站</span>
         </a>`,
@@ -118,6 +116,37 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
   <script defer src="${labels.assets}motion.js"></script>
   <script defer src="${labels.assets}${community}.js"></script>` : ''
   let layout = template
+  // The Infra landing is a platform selector. Only the two child sites own directories.
+  if (community === 'infra' && !track) {
+    const platforms = ['ascend', 'cuda']
+    labels.content = JSON.stringify(Object.fromEntries(platforms.map(id => [id, installText(id)])))
+    layout = template.slice(0, template.indexOf('    <section class="connect"'))
+      .replace(/.*(?:drawers\.mjs|art\.js|app\.js).*\n/g,'')
+      .replace('welcome.js', 'infra.js')
+      .replace('</head>', platforms.map(id => `  <link rel="alternate" type="text/markdown" title="${installInfo(id).title}" href="${installInfo(id).guide}">`).join('\n') + '\n</head>')
+      + `    <section class="connect infraSetup" aria-label="MCP">
+      <div class="connectTop">
+        <div class="connectModes" role="group" aria-label="MCP">
+          <button data-platform="ascend" aria-pressed="true">Ascend MCP</button>
+          <button data-platform="cuda" aria-pressed="false">CUDA MCP</button>
+        </div>
+        <small class="publicOnly"><b></b><span data-en="Local · No API key">本地接入 · 无需 API Key</span></small>
+      </div>
+      <div class="connectBody">
+        <p id="connectHelp" data-en="Send the prompt to your agent. Searches are not recorded. Starting a task sends encrypted, sanitized progress by default.">复制提示词发给你的 Agent。查询不记录，开始任务后默认加密上传脱敏进度。</p>
+        <div class="connectCode">
+          <p id="connectText" aria-live="polite">${installText('ascend').zh}</p>
+          <button id="connectCopy" aria-live="polite">
+            <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+            <span>复制提示词</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>`
+  }
   if (destination) {
     // Published community content belongs to the standalone repository.
     labels.content = JSON.stringify({...site, query, destination}).replaceAll('<', '\\u003c')

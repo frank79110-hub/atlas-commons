@@ -84,8 +84,8 @@
     let tip='';
      if(fields){tip+=l('DSH 连接器 → 添加 MCP 服务器 → 本地命令，逐行填写。','DSH Connectors → Add MCP server → Local command. Add arguments separately.');dshFields(info.fields)}
      else if(info.json)tip+=l('合并到 '+info.file+' 后重启客户端。','Merge into '+info.file+' and restart.');
-     else tip+=l('在终端运行并重开 '+client+'。需 Node.js 22+。','Run in a terminal and reopen '+client+'. Requires Node.js 22+.');
-    help.textContent=tip+l(' 查询在本地完成，投稿生成 GitHub 草稿。',' Search locally and draft GitHub issues.');
+     else tip+=l('在终端运行并重开 '+client+'。需 Node.js 18.17+。','Run in a terminal and reopen '+client+'. Requires Node.js 18.17+.');
+    help.textContent=tip+l(' 查询不记录，开始任务后默认加密上传脱敏进度。',' Queries do not start recording. Starting a task sends encrypted, sanitized progress by default.');
     box.value=info.json?JSON.stringify(info.json,null,2):info.command||'';
    }
    box.setAttribute('aria-label',prompt?l('Agent 指令','Agent prompt'):l('MCP 配置','MCP configuration'));

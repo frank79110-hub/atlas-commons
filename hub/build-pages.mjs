@@ -33,7 +33,14 @@ function publishPage({id, name, tracks}, rows, track) {
       return `${item.name}: ${root} (${root}llms.txt)\n`
     }).join('')
   const filter = {community: id, track: track?.id}
-  write(path + 'llms.txt', `# ${track ? name + ' / ' + track.name : name}
+  if (id === 'infra' && !track) {
+    write(path + 'llms.txt', `# Infra Atlas
+Choose the requested platform. Each platform has a separate local MCP server and task identifiers.
+${tracks.map(t => `- ${t.name} Atlas: ${t.siteUrl} | Install: ${t.mcpGuide} | Tools: ${t.docs}`).join('\n')}
+Use only read-only searches for setup verification. Do not start a task or enable recording.
+Read-only task index: ./tasks.json
+`)
+  } else write(path + 'llms.txt', `# ${track ? name + ' / ' + track.name : name}
 Read-only tasks: ./tasks.json (array). Resolve URLs relative to this document.
 Use the source field for the original reference.
 ${links}For MCP setup and contributions see ${hub}llms.txt. After starting Atlas Commons, use:
@@ -50,7 +57,10 @@ function publishCommunity(site, rows) {
   const url = './' + site.id + '/'
   const assets = join(output, site.id, assetDir)
   mkdirSync(assets, {recursive: true})
-  for (const [file, asset] of communityAssets(site.id)) copyFileSync(asset.source, join(assets, file))
+  for (const [file, asset] of communityAssets(site.id)) {
+    if (site.id === 'infra' && !['style.css','infra.js','infra.svg','summit.webp','LICENSE-Ascend-Atlas.txt'].includes(file)) continue
+    copyFileSync(asset.source, join(assets, file))
+  }
   const tracks = site.tracks?.map(track => {
     const selected = rows.filter(task => task.track === track.id)
     if (track.id === 'cuda') {
@@ -60,8 +70,7 @@ function publishCommunity(site, rows) {
     }
     if (track.id === 'ascend') {
       const tasksUrl = url + track.id + '/tasks.json'
-      write(tasksUrl, JSON.stringify(selected.map(task => ({...task,
-        href: task.ascendIssue ? task.href : '../?task=' + task.id + '#tasks'}))))
+      write(tasksUrl, JSON.stringify(selected))
       return {...track, tasksUrl, count: selected.length}
     }
     const local = selected.map(task => ({...task, href: './?task=' + task.id + '#tasks'}))
@@ -121,7 +130,8 @@ Agent instructions: ${base}llms.txt
     }
     if (Object.hasOwn(catalog, id)) {
       const url = './' + id + '/'
-      const rows = catalog[id].filter(item => id !== 'infra' || item.track !== 'cuda').map(item => {
+      // Local-only sample tasks have no destination in either published directory.
+      const rows = catalog[id].filter(item => id !== 'infra' || (item.track === 'ascend' && item.ascendIssue)).map(item => {
         const task = classify(item)
         const track = tracks?.find(item => item.id === task.track)
         const row = {...task, community: id, posts: []}

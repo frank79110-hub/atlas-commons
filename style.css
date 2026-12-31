@@ -137,8 +137,10 @@ dialog::backdrop{background:#171a2059}
 .skyOptions{gap:25px}
 .skyRepo{font-weight:550}
 .skyRepo svg{width:20px;height:20px}
-.infraRepo{display:inline-flex;align-items:center;min-height:36px;white-space:nowrap;font-weight:550}
-.infraRepo:hover{text-decoration:underline;text-underline-offset:4px}
+.infraSetup #connectText{user-select:text;overflow:visible;font-family:var(--sans);font-size:14px}
+.infraSetup #connectCopy{white-space:nowrap}
+#welcome:has(.infraSetup){padding-bottom:36px}
+#welcome .infraSetup{margin-top:clamp(40px,9svh,96px)}
 .skyLang{border:1px solid #ffffff40;border-radius:99px;padding:3px;gap:0;background:#081d3b33}
 .skyLang button{color:#dceaff;font-size:13px;text-align:center;padding:4px 11px;border-radius:99px}
 .skyLang [aria-pressed=true]{background:#ffffff30;color:white}
