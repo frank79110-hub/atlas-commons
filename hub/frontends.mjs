@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {cpSync, copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {branches} from './branches.mjs'
 import {ascendSite} from './communities.mjs'
 import {join, dirname} from 'node:path'
@@ -20,6 +20,11 @@ const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI
 
 async function asset(site, file, local, source=sources[site]) {
   if (local) return readFileSync(join(local, file))
+  // Keep the MCP landing, setup script and guides on one verified release.
+  if (site === 'ascend') {
+    const pinned = new URL('./ascend/' + file, import.meta.url)
+    if (existsSync(pinned)) return readFileSync(pinned)
+  }
   const url = source + (site === 'ascend' && file === 'index.html' ? '' : file)
   for (let attempt = 1; ; attempt++) {
     try {
