@@ -4,7 +4,7 @@ import {branches} from './branches.mjs'
 import {ascendSite} from './communities.mjs'
 import {join, dirname} from 'node:path'
 import {setupOnly} from './infra-connect.mjs'
-import {installPrompt} from './install-prompt.mjs'
+import {installGuide, installInfo, installPrompt} from './install-prompt.mjs'
 
 const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
 const sources = {
@@ -24,17 +24,23 @@ const ascendHero = `<p class="skyTitle" data-en="A public platform for Infra RSI
 
 // Keep each track self-contained, including its setup guide.
 const navStyle = readFileSync(new URL('infra-links.css', import.meta.url), 'utf8')
-function infraHeader(html, file) {
+function infraHeader(html, file, track) {
+  const {title, guide} = installInfo(track)
+  const link = `<a href="${guide}" target="_blank" rel="noopener" class="accent">Agent 安装说明 / MCP installation</a>`
   html = html.replaceAll('assets/mark.svg"', 'assets/mark.svg?v=infra1"')
     .replace(/<a [^>]*class="(skyBrand|brand)"[^>]*>(.*?)<\/a>/g, '<span class="$1">$2</span>')
   const css = '<style>' + navStyle + '</style>'
   if (file === 'guide.html') {
     return html.replace('<title>', css + '<title>')
+      .replace('</h1>', '</h1>' + link)
       .replace('<a class="accent" href="./">← Ascend Atlas</a>', '')
       .replace('<a class="accent" href="./">首页</a>', '首页')
       .replace('首页选择客户端，只配置一个 MCP 服务。', '首页复制安装提示词发给本地 Agent，或点「手动配置」选择客户端。只需配置一个 MCP 服务。')
   }
-  return html.replace('</head>', css + '</head>')
+  if (!html.includes('<p id="connectHelp" aria-live="polite"></p>')) throw Error('Review MCP link placement for ' + track)
+  return html.replace('</head>', css + `<link rel="alternate" type="text/markdown" title="${title} installation" href="${guide}"></head>`)
+    .replace('<p id="connectHelp" aria-live="polite"></p>', '<p id="connectHelp" aria-live="polite">' + link.replace('<a ', '<a id="mcpInstall" ') + '</p>')
+    .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + (process.env.GITHUB_SHA || '4').slice(0, 12))
     .replace(/(<div class="skyOptions">\s*)<a [^>]*class="skyRepo"[^>]*>.*?<\/a>/, '$1')
 }
 
@@ -76,13 +82,12 @@ async function publish(output, site, path, local) {
         .replaceAll(api + 'guide.html', ascendSite + 'guide.html')
       if (file.endsWith('.html')) data = data.replaceAll('href="/api/', 'href="' + api + 'api/')
         .replaceAll('href="/', 'href="./').replaceAll('src="/', 'src="./')
-      if (file.endsWith('.html')) data = infraHeader(data, file)
+      if (file.endsWith('.html')) data = infraHeader(data, file, site)
       if (file === 'index.html') data = data
         .replace('<head>', '<head>\n<link rel="canonical" href="' + ascendSite + '">')
         .replace(/<p class="skyTitle"[^>]*>.*?<\/p>\s*<p class="skyIntro"[^>]*>.*?<\/p>/, ascendHero)
         .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${ascendIntro.join('')}">`)
         .replace(/<title>.*?<\/title>/, `<title>Ascend Atlas · ${ascendTitle}</title>`)
-        .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         .replace(/assets\/welcome\.css\?v=\d+/, 'assets/welcome.css?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         .replace(/assets\/app\.js\?v=\d+/, 'assets/app.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         // Keep the same language switch available after entering the community directory.
@@ -97,7 +102,7 @@ async function publish(output, site, path, local) {
         // Serve the signed public package on Pages so npm need not reach workers.dev.
         const archive = data.match(/downloads\/ascend-atlas-mcp-[\d.]+\.tgz/)?.[0]
         if (!inventory.ascend[archive] || !inventory.ascend[archive + '.sig.json']) throw Error('Missing verified MCP download')
-        data = installPrompt(data.replace(api + archive, ascendSite + archive)).replace('if(show)display();', 'if(show || !root.lang)display();')
+        data = installPrompt(data.replace(api + archive, ascendSite + archive), site).replace('if(show)display();', 'if(show || !root.lang)display();')
         .replace(/document\.title=l\('Ascend Atlas .*?\);/,
         "document.title='Ascend Atlas · '+el('.skyTitle').textContent;")
       }
@@ -156,7 +161,7 @@ export async function frontends(output) {
   mkdirSync(join(cuda, 'assets'), {recursive:true})
   for (const file of ['index.html', 'guide.html']) {
     const html = readFileSync(new URL('./cuda/' + file, import.meta.url), 'utf8')
-    writeFileSync(join(cuda, file), infraHeader(html, file))
+    writeFileSync(join(cuda, file), infraHeader(html, file, 'cuda'))
   }
   for (const file of ['routes.js', 'llms.txt']) {
     copyFileSync(new URL('./cuda/' + file, import.meta.url), join(cuda, file))
@@ -165,7 +170,15 @@ export async function frontends(output) {
     copyFileSync(join(output,'infra/ascend/assets',file), join(cuda,'assets',file))
   }
   const cudaWelcome = readFileSync(new URL('./cuda/welcome.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
-  writeFileSync(join(cuda,'assets/welcome.js'), installPrompt(cudaWelcome))
+  writeFileSync(join(cuda,'assets/welcome.js'), installPrompt(cudaWelcome, 'cuda'))
+  for (const track of ['ascend', 'cuda']) {
+    const dir = join(output,'infra',track)
+    const {title, guide} = installInfo(track)
+    const js = readFileSync(join(dir,'assets/welcome.js'), 'utf8')
+    writeFileSync(join(dir,'install.md'), installGuide(track, js))
+    const llms = join(dir,'llms.txt')
+    writeFileSync(llms, readFileSync(llms,'utf8').replace('\n', `\n- [Install ${title} for this agent](${guide})\n`))
+  }
   copyFileSync(new URL('../LICENSE-Ascend-Atlas.txt', import.meta.url), join(cuda,'LICENSE-Ascend-Atlas.txt'))
   const mathPath = join(output, 'math')
   cpSync(new URL('./math/', import.meta.url), mathPath, {recursive:true})

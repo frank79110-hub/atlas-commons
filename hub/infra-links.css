@@ -1,4 +1,6 @@
 #welcome .skyBrand img{filter:none;color-scheme:dark}
+#welcome #mcpInstall{color:#a6d4ff;font-weight:500}
+#welcome #mcpInstall:is(:hover,:focus-visible){color:white;text-decoration:underline}
 header .brand img{color-scheme:light;height:auto}
 @media(max-width:374px){
  header .brand img,#directory .brand img{display:block;width:19px;height:19px}
