@@ -23,7 +23,14 @@
         "issues": "https://github.com/vogtsw/ascend-atlas/issues",
         "mcpGuide": "https://github.com/vogtsw/ascend-atlas/tree/main/mcp"
       },
-      {"id": "cuda", "name": "CUDA", "url": "https://docs.nvidia.com/cuda/"}
+      {
+        "id": "cuda",
+        "name": "CUDA",
+        "url": "https://xatlas-ai.github.io/atlas-commons/infra/cuda/",
+        "external": true,
+        "issues": "https://github.com/xatlas-ai/xatlas-cuda/issues",
+        "mcpGuide": "https://github.com/xatlas-ai/xatlas-cuda/tree/main/mcp"
+      }
     ]
   },
   {

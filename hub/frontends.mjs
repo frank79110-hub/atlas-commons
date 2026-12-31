@@ -84,6 +84,18 @@ export async function frontends(output) {
     publish(output, 'math', 'math/', process.env.MATH_PUBLIC),
     publish(output, 'ascend', 'infra/ascend/', process.env.ASCEND_PUBLIC)
   ])
+  // Both Infra front doors use the same verified artwork and style sheets.
+  // Only the CUDA landing scripts run here; directory data lives in xatlas-cuda.
+  const cuda = join(output, 'infra/cuda')
+  mkdirSync(join(cuda, 'assets'), {recursive:true})
+  for (const file of ['index.html', 'guide.html', 'routes.js', 'llms.txt']) {
+    copyFileSync(new URL('./cuda/' + file, import.meta.url), join(cuda, file))
+  }
+  for (const file of ['site.css','app.css','welcome.css','summit.webp','mark.svg','ripple.js','rank.svg']) {
+    copyFileSync(join(output,'infra/ascend/assets',file), join(cuda,'assets',file))
+  }
+  copyFileSync(new URL('./cuda/welcome.js', import.meta.url), join(cuda,'assets/welcome.js'))
+  copyFileSync(new URL('../LICENSE-Ascend-Atlas.txt', import.meta.url), join(cuda,'LICENSE-Ascend-Atlas.txt'))
   const mathPath = join(output, 'math')
   cpSync(new URL('./math/', import.meta.url), mathPath, {recursive:true})
   for (const file of ['motion.js','motion.css','ocean.js']) {

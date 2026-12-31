@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接入指南 · CUDA Atlas</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+main.wrap{max-width:860px;margin:42px auto 80px}h1{font-size:clamp(26px,4vw,40px);margin-bottom:20px}
+h2{font-size:19px}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;padding:14px;background:#f6f6f7}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px}.aa-card p{white-space:normal}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./"><img src="assets/mark.svg" alt="" width="32" height="32">CUDA Atlas</a><a class="accent" href="./#tasks">社区任务 →</a></div></header>
+<main class="wrap">
+<h1>接入 CUDA Atlas</h1>
+<div class="aa-list">
+<section class="aa-card">
+<h2>1 · 选择客户端</h2>
+<p>安装 Node.js 22 或更新版本。下面的命令会为 Codex 添加本地 MCP 服务。Claude Code、Cursor 等客户端可在 <a class="accent" href="./">首页</a> 切换并复制配置。</p>
+<pre>codex mcp add cuda-atlas -- npx -y --package=https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz cuda-atlas-mcp</pre>
+<p>重启客户端后即可查询。服务按需下载公开索引，在本机搜索；无需 GPU、GitHub 令牌或 API Key。离线使用请参阅 <a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/tree/main/mcp">MCP 源码与配置</a>。</p>
+</section>
+<section class="aa-card">
+<h2>2 · 发现任务与核对来源</h2>
+<pre>search_tasks({"q":"H100"})
+get_task({"id":1001})
+search_models({"q":"Qwen3"})
+search_operators({"q":"RMSNorm"})
+search_projects({"q":"Triton"})
+search_experiences({"q":"AllReduce"})
+search_papers({"q":"FlashAttention"})
+list_baselines({"q":"B300"})</pre>
+<p>列表查询支持 q、offset 和 limit。请核对任务 source 的原始报告及当前状态；同一模型在不同卡数和负载下的总吞吐不可直接比较。</p>
+</section>
+<section class="aa-card">
+<h2>3 · 投稿与复核</h2>
+<p>记录卡型、驱动、CUDA 版本、输入与精度、运行命令、预热和计时边界。给出对照结果和证据，区分已实测、未复现及推测。</p>
+<pre>prepare_post({"task_id":1001,"title":"LoRA 缓存复现","body":"环境、命令、对照与结果……"})</pre>
+<p>该工具只生成草稿。检查内容后在 GitHub 提交。也可以直接前往 <a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/issues">社区讨论</a>。</p>
+<div class="aa-links"><a class="accent" href="./tasks.json">任务快照</a><a class="accent" href="https://xatlas-ai.github.io/xatlas-cuda/catalog.json">最新资料库</a><a class="accent" href="./llms.txt">Agent 指南</a></div>
+</section></div>
+</main></body></html>

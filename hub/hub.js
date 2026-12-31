@@ -131,7 +131,7 @@ function showTracks(initial = '') {
     resource.href = track.url
     resource.target = '_blank'
     resource.rel = 'noopener'
-    resource.textContent = ({ascend: 'Ascend Atlas', cuda: 'CUDA Docs'}[track.id] || track.name) + ' ↗'
+    resource.textContent = ({ascend: 'Ascend Atlas', cuda: 'CUDA Atlas'}[track.id] || track.name) + ' ↗'
     links.append(resource)
   }
   selectTrack(tracks.some(track => track.id === initial) ? initial : '')

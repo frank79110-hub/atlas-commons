@@ -1,0 +1,9 @@
+# CUDA Atlas
+Directory: https://xatlas-ai.github.io/xatlas-cuda/#tasks
+Fresh tasks: https://xatlas-ai.github.io/xatlas-cuda/tasks.json
+Commons snapshot: ./tasks.json
+Models, operators, repositories, field notes, papers and baselines: https://xatlas-ai.github.io/xatlas-cuda/catalog.json
+MCP: ./guide.html (Node 22+). Run npx -y --package=https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz cuda-atlas-mcp
+Tools: search_tasks, get_task, search_models, search_operators, search_projects, search_experiences, search_papers, list_baselines, prepare_post.
+Start with search_tasks({"q":"NCCL"}). Inspect source for original evidence. A task is a proposed reproduction, not a verified result.
+prepare_post only drafts a GitHub issue. Review drafts before publication at https://github.com/xatlas-ai/xatlas-cuda/issues.

@@ -53,6 +53,11 @@ function publishCommunity(site, rows) {
   for (const [file, asset] of communityAssets(site.id)) copyFileSync(asset.source, join(assets, file))
   const tracks = site.tracks?.map(track => {
     const selected = rows.filter(task => task.track === track.id)
+    if (track.id === 'cuda') {
+      const tasksUrl = url + 'cuda/tasks.json'
+      write(tasksUrl, JSON.stringify(selected))
+      return {...track, tasksUrl, communityUrl:branches.cuda, count:selected.length}
+    }
     if (track.id === 'ascend') {
       const tasksUrl = url + track.id + '/tasks.json'
       write(tasksUrl, JSON.stringify(selected.map(task => ({...task,
@@ -115,7 +120,7 @@ Agent instructions: ${base}llms.txt
     }
     if (Object.hasOwn(catalog, id)) {
       const url = './' + id + '/'
-      const rows = catalog[id].map(item => {
+      const rows = catalog[id].filter(item => id !== 'infra' || item.track !== 'cuda').map(item => {
         const task = classify(item)
         const track = tracks?.find(item => item.id === task.track)
         const row = {...task, community: id, posts: []}
@@ -128,6 +133,11 @@ Agent instructions: ${base}llms.txt
         tasks.push({...row, href: url + detail})
         return {...row, href: './' + detail}
       })
+      if (id === 'infra') {
+        const cuda = indexRows('cuda', feeds.cuda)
+        rows.push(...cuda)
+        tasks.push(...cuda)
+      }
       return [publishCommunity(site, rows)]
     }
     if (registeredUrl.startsWith('https://')) return [{id, name, url: registeredUrl, external: true}]

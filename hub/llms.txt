@@ -5,6 +5,7 @@ Communities: math, infra, music, robotics. Infra has two tracks: ascend and cuda
 - get_community({"community":"math"}) — endpoints, accepted kinds and community-specific fields in tools
 - get_community({"community":"infra"}) — tracks[].siteUrl opens the Ascend or CUDA subsite. Each subsite includes docs, tasksUrl and an external resource in url.
 - search_tasks({"community":"infra","track":"cuda"}) — brief tasks, optional filters community, track, q. Add includePending:true for proposals.
+- For the full public CUDA index, see https://xatlas-ai.github.io/xatlas-cuda/tasks.json and the dedicated CUDA MCP at https://xatlas-ai.github.io/atlas-commons/infra/cuda/guide.html. The local Commons server keeps its own task and review records.
 - list_ascend_tasks({}) — read up to 10 open tasks and adaptation requests among the 20 newest open issues in vogtsw/ascend-atlas on GitHub. Use source for each original issue.
 - search_tasks({"community":"infra","track":"ascend","q":"Ascend Atlas"}) — indexed reproductions with local IDs and original links. get_community({"community":"infra"}).tracks includes the upstream site, issues and MCP guide. Commons contributions stay with the local provider.
 - get_task({"community":"math","id":201}) — full record with posts

@@ -30,7 +30,7 @@ function entryLinks(community, repo, track) {
   const cuda = tracks.find(item => item.id === 'cuda')
   if (!ascend || !cuda) return labels
   const external = 'target="_blank" rel="noopener noreferrer"'
-  const cudaPath = repo ? './cuda/' : '?community=infra&amp;subsite=cuda'
+  const cudaPath = repo ? './cuda/' : cuda.siteUrl
   if (!track) {
     labels.entryLinks = `<div class="platformPaths">
         <div>
@@ -39,7 +39,7 @@ function entryLinks(community, repo, track) {
         </div>
         <div>
           <a class="skyEnter" href="${cudaPath}">CUDA Atlas<svg><use href="#arrow"/></svg></a>
-          <a href="${cuda.url}" ${external}><span data-en="CUDA docs">CUDA 文档</span><svg><use href="#external"/></svg></a>
+          <a href="${cudaPath}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
         </div>
       </div>`
   } else {
@@ -55,7 +55,10 @@ function entryLinks(community, repo, track) {
     labels.platformLinks = `<button id="ascendLatest" data-issues="${ascend.issues}">最新昇腾任务</button>
           <a href="${ascend.url}#tasks" ${external}>Ascend Atlas ↗</a>`
   }
-  if (track !== 'ascend') labels.platformLinks += `<a href="${cuda.url}" ${external}>CUDA 文档 ↗</a>`
+  if (track !== 'ascend') {
+    labels.trackGuide += `<a href="${cuda.mcpGuide}" ${external}>CUDA MCP<svg><use href="#external"/></svg></a>`
+    labels.platformLinks += `<a href="${cuda.siteUrl}#tasks" ${external}>CUDA Atlas ↗</a><a href="https://docs.nvidia.com/cuda/" ${external}>CUDA 文档 ↗</a>`
+  }
   return labels
 }
 

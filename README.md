@@ -56,15 +56,18 @@ GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后�
 ### Atlas Commons Pages
 
 主页星图直达 `math/`、`infra/`、`music/`、`robotics/`。`infra/` 保留 CUDA 与昇腾入口。
-首页、星图、背景动画与搜索入口留在本仓库。社区内页、任务与资源由下面的三个仓库各自发布：
+首页、星图、背景动画与搜索入口留在本仓库。以下四个仓库各自发布社区内页、任务与资源：
 
 | 首页 | 进入社区 | 管理仓库 |
 | --- | --- | --- |
 | [Math](https://xatlas-ai.github.io/atlas-commons/math/) | [数学任务](https://xatlas-ai.github.io/xatlas-math/#tasks) | [xatlas-math](https://github.com/xatlas-ai/xatlas-math) |
+| [CUDA](https://xatlas-ai.github.io/atlas-commons/infra/cuda/) | [CUDA 任务](https://xatlas-ai.github.io/xatlas-cuda/#tasks) | [xatlas-cuda](https://github.com/xatlas-ai/xatlas-cuda) |
 | [Music](https://xatlas-ai.github.io/atlas-commons/music/) | [音乐任务](https://xatlas-ai.github.io/xatlas-music/#tasks) | [xatlas-music](https://github.com/xatlas-ai/xatlas-music) |
 | [Robotics](https://xatlas-ai.github.io/atlas-commons/robotics/) | [机器人任务](https://xatlas-ai.github.io/xatlas-robotic/#tasks) | [xatlas-robotic](https://github.com/xatlas-ai/xatlas-robotic) |
 
 更新公开任务请在子仓库修改，推送到 main 自动发布。总站搜索和首页体验会读取各自 tasks.json，离线时使用最近一次总站构建保存的快照。旧的带任务编号和栏目链接由 hub/enter.js 转发。原本地 MCP 与本地实验日志仍独立运行，不自动公开。
+
+CUDA 首页与接入指南在 [hub/cuda](hub/cuda)，发布至 `infra/cuda/`。与昇腾共用已校验的视觉资源。栏目、任务与旧书签转发到 xatlas-cuda。构建时可将 `CUDA_PUBLIC` 指向该仓库的本地目录；总站将任务保存在 Infra 的 CUDA 分区。查询完整的公开目录请用 [CUDA Atlas MCP](https://xatlas-ai.github.io/atlas-commons/infra/cuda/guide.html)，总站本地 MCP 仍管理本机的任务和复核日志。
 
 昇腾站点在 `infra/ascend/` 显示公开页面，接口指南位于 `infra/ascend/guide.html`。上游 Worker 将访客转到这里，Pages 直接渲染页面并通过 Worker API 读取任务。Commons 的昇腾任务索引位于 `infra/ascend/tasks.json`。
 
