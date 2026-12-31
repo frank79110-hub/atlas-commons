@@ -6,8 +6,8 @@
   },
   "ascend": {
     "index.html": "032842573312c8fb5e851775af3200ee9b80dacef86b8ed8d1b7c253ef137052",
-    "llms.txt": "63d92eb23a75de0d84ba0a316a105cadcb10d697fa6b64c48bf8e09556b72357",
-    "guide.html": "742a9cc6f4075e5e63bf26cf31019cd360d0451fa010b12485ba5b50f63ac864",
+    "llms.txt": "3af2e7088bdb800040153d4e42f0589b4bb291eba4e396fc84aeacc47fcfe8b9",
+    "guide.html": "f9aba8bad1c239e3fc38bb883a16c4b351196d74fd85b9032d2d548884ff03bf",
     "assets/app.css": "a3e8bb1625db8752ea88c51a5e27e08454222269104e1c6b8cef61c32e6042b8",
     "assets/app.js": "60780b86c710c0bd3671ebd95cfddbc31670d821bf46cc39f9081a0debfb4a75",
     "assets/mark.svg": "19111b3a655e81bc477e4654e4de07cdf3d92f5c2342698ead7b384102343434",
@@ -18,7 +18,7 @@
     "assets/summit.webp": "fa33f913e428bcc6a5e7a68b83546462f7fc0547cf5a367de9b16b55a99f0746",
     "assets/wechat-group.png": "155838d08b766c2d1e1b8c308b433caf2ad024e643ebadf5e6caa9e407637870",
     "assets/welcome.css": "a715bdfaf5d05d66ba721aed8c3c3233757572369d044f9dead8843363a9cb45",
-    "assets/welcome.js": "0db0d5732fe9a5bc9e1977df3feefc2627bd791fe338620122cda1e256e64243",
+    "assets/welcome.js": "6efafcc056c1e589f1793e7f58d42c40141ff17bfe0dc709e3eaffb211828e94",
     "downloads/ascend-atlas-mcp-2.17.0.tgz": "809cf62bd1405e2c29ee7f714e295acd40b3019e97c0192059117c3315eccd04",
     "downloads/ascend-atlas-mcp-2.17.0.tgz.sig.json": "efdfdc9d8c02cf017a9a56a058516f2e3b4c6fc67075f440ab3f13ab263952e2"
   }

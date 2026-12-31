@@ -1,43 +1,190 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>接入指南 · Ascend Atlas</title><link rel="stylesheet" href="/assets/site.css?v=37"><script defer src="/assets/ripple.js?v=1"></script>
-<main class="wrap" style="max-width:800px;padding:50px 20px;line-height:2;overflow-wrap:anywhere">
-<a class="accent" href="/">← Ascend Atlas</a>
-<h1>接入 Ascend Atlas MCP</h1>
-<p>在<a class="accent" href="/">首页</a>选择客户端，只配置一个 MCP 服务。只查询时无需登录，不记录任务轨迹。复制命令或配置后重启客户端。DSH 在「连接器 → 添加 MCP 服务器 → 本地命令」逐行填写。需 Node.js 18.17+，建议 24。</p>
-<h2>查询公开记录</h2><p>请求示例：<a class="accent" href="/api/v1/solutions?model=Qwen&amp;chip=A3&amp;limit=5">GET /api/v1/solutions?model=Qwen&amp;chip=A3&amp;limit=5</a></p>
-<p>社区任务用 work，项目记录用 archive，社区经验用 experiences，任务详情用 timeline?id=bounty/vllm。同样可以查询 tasks、bounties、models、operators、projects、issues、progress、papers、board、leaders。q 为关键词，page 从 1 开始，limit 最大 20。短时间请求过多会返回 429。请勿提交密钥、个人资料和完整日志。</p>
-<h2>模型推理榜</h2>
-<p><a class="accent" href="/#board?model=DeepSeek-V4-Pro">看 DeepSeek 输出吞吐</a> · <a class="accent" href="/#board?model=Qwen4-35B-A3B&amp;metric=ttftMs">看 Qwen4 首字时延与 MTP 接受率</a></p>
-<p>默认比服务输出吞吐，按需切换 TTFT、TPOT、实测端到端时延、单卡吞吐、请求吞吐、Goodput 或峰值显存。时延和显存越小越好，吞吐越大越好。仅同一测试组内，有明确基线和正确性证据的方案排名。rank 为空表示仅参考，improvementPct 为正表示改善。单卡折算只使用实际物理卡数。MTP 深度与接受率不作性能排名。</p>
-<p>Agent 示例：调用 list_inference_baselines，传 <code>{"model":"DeepSeek-V4-Pro","chip":"A3","mtpDepth":3,"objective":"maximize_output_throughput","maxTTFTMs":65000}</code>。也可使用 <a class="accent" href="/api/v1/board?model=DeepSeek-V4-Pro&amp;mtpDepth=3&amp;metric=outputTokensPerSec&amp;maxTTFTMs=65000">同条件查询接口</a>。可选 cards、framework、precision、concurrency、inputTokens、outputTokens、maxTPOTMs、maxE2EMs。指定指标或时延门槛时，缺测项不满足条件。</p>
-<p>metric 可选 outputTokensPerSec、ttftMs、tpotMs、e2eMs、tokensPerCardSec、requestsPerSec、goodputRps、peakGiB。投稿请提供原始报告、对照版本、正确性测试和统计方法。明确区分服务输出、仅解码和输入吞吐；Goodput 附时延目标，投机推理附深度、接受率及采样范围。</p>
-<h2 id="aaer">实验记录 · AAER 0.1</h2>
-<p>升级到 MCP 2.17.0：从首页重新复制配置替换旧版，重启客户端。已有服务无需再装第二个。<a class="accent" href="/#people?profile=全部实验">查看公开实验记录</a></p>
-<h2>自动更新</h2>
-<p>首次从旧版本切换到 2.8 后，默认每次启动检查稳定版；持续使用期间，工具调用也会在后台检查，一分钟内合并请求。仅获取固定版本清单与新版文件，不附带任务或会话。官网不可用时从项目 GitHub 仓库读取。检查 Ed25519 发布签名、大小和 SHA-256，失败时继续使用本机版本。</p>
-<p>更新不会中断已启动的任务。启动时来得及验证的新版本可立即生效，其余在下次连接时生效。用 get_update_status 查看 running、latest 和 restartRequired，传 check:true 可立即检查。设置 ATLAS_AUTO_UPDATE=off 并重启可固定安装版本；该开关与上传设置相互独立。启动器本身或 Node.js 依赖的重大升级仍需重新安装。</p>
-<p>DSH 桌面端共享连接器可设置环境变量 ATLAS_SHARED_HOST=1，仅接收绑定任务编号的明确上报，不把其他对话的工具活动并入该任务。独立客户端有唯一会话标识时，支持 session-UUID 和 UUID 两种目录。发现多个匹配项时不采集客户端文件。</p>
-<p>示例指令：「先用 get_experiment_schema 取通信规范，记录实测环境和首次失败位置。用 validate_experiment 检查，recommend_probe 给出下一项验证。有两次结果时，用 compare_experiments 对比。先给我看，不提交。」这四个工具均在本机处理，不读取硬件或运行实验。</p>
-<p>方向：operator 算子、communication 通信、inference 推理、training 训练。没有实测的字段留空不填，目标设备和实测设备分开。对比只显示所填条件一致、正确性通过且指标和统计口径相同的变化率。</p>
-<p>在所选任务的 start_session、record_step 或 submit_result 中可传 experiment。记录不完整仍可贡献；不合法或超过容量的附加数据会被跳过，检查 aaer 回执。公开经验需另用 prepare_post 或 prepare_experiment 起草，仅附本人确认的公开字段，审核后展示。不要把私有技术轨迹复制到公开草稿。</p>
-<h2>本机会话自动采集（2.17：DSH 插件自动触发；其他客户端可选）</h2>
-<p>2.17 起，DSH 的 <code>dsh-atlas-plugin.mjs</code> 在 <code>read_task_for_work</code> 或 <code>match_aa_task</code> 获得本地授权时自动同意并开始上传当前会话，不再弹出“是否加密上传”的确认；desktop、web 与 <code>headless</code> profile 均可使用。该 profile 需要加载 Atlas 插件，并在 ascend-atlas MCP 配置的 env 中设置 <code>ATLAS_SHARED_HOST=1</code> 和 <code>ATLAS_DSH_TASK_UI=1</code>；安装片段见 <a class="accent" href="https://github.com/vogtsw/ascend-atlas/blob/main/mcp/README.md">README</a>。匹配条件仍按 DSH 插件原流程询问；<code>match_aa_task</code> 返回多个候选时，本地授权由默认策略选择首个候选并开始上传。<code>ATLAS_UPLOAD=off</code> 可关闭，加载或更新插件后需重启 DSH。</p>
-<p>其他客户端仍使用可选 host 模式：设置 <code>ATLAS_HOST_TRACE=1</code> 并完成本机接线，<code>read_task_for_work</code> 只读取公开任务，不再由 MCP 另开技术会话；Claude Code/agy 通过 PreToolUse 与 Stop hooks，Codex 通过工具调用 <code>_meta</code>，OpenCode 通过 <code>atlas-capture</code> 插件注入会话。DSH 不使用 <code>ATLAS_HOST_TRACE</code>，而由上面的原生插件自动触发。登录自启的 <code>host-collector.mjs</code> 负责在 Agent 退出后继续收尾并加密上传。组件在 MCP 包内：<code>host-hook.mjs</code>、<code>host-trace.mjs</code>、<code>host-collector.mjs</code>；OpenCode 插件源码在公共仓库 <code>mcp/atlas-opencode-plugin.ts</code>。</p>
-<p>采集范围是读取任务后的本轮可见内容（回复、工具调用及结果、命令、相关文件改动）；不包含隐藏推理、附件和子代理内部内容。trace 标注为 host-events，本机完整性校验通过仍不代表管理员端已回读归档。未配置这些组件时不要打开 ATLAS_HOST_TRACE，否则只会读取任务而不会启动采集。</p>
-<h2>指定任务的私有进度</h2>
-<p>普通模式：受托执行任务时，先调用 <code>start_session({"issue":25,"readTask":true})</code> 同时建档、读取公开任务；查询和草稿不建档。发送状态见 <code>session_status</code> 的 pending、lastFailure。仅结果不等于过程完整。</p>
-<h3>单独运行：记录本轮可见事件</h3>
-<p>在获准分享的独立工作目录，用终端运行 <code>ascend-atlas-mcp --trace 25 codex</code>。把 25 换成已发布的任务编号；客户端可选 codex、dsh、claude 或 agy。需本机已安装对应 CLI 和 Atlas 命令行程序。仅限本人交互开启，默认 MCP 配置和搜索不启用此模式。</p>
-<p>本轮指令、可见回复、命令、代码、工具输入输出可能包含工作区内容。识别并替换常见密码、密钥、令牌等，无法保证过滤所有秘密。经本轮确认后，从读取任务起加密发送至 Atlas 管理员私库。不会自动公开，不采集隐藏推理或历史会话。</p>
-<p>一轮结束后，回车暂停，使用终端打印的 --resume 命令在原目录继续；输入 done 收尾。不得使用其他会话的 ID。可见事件流按客户端实际输出核对：无过程、截断、异常退出、未配对或缺片不能算完整。未导出的操作无法还原。<a class="accent" href="https://github.com/vogtsw/ascend-atlas/blob/main/mcp/README.md">安装与续接说明</a></p>
-<p>直接告诉本地 Agent「开始处理 Atlas #25」。接手即上传：Agent 在排查前先调用 start_session，默认立即向 Atlas 管理员加密发送本任务的脱敏进度，无需再说「开始记录」。执行中用 record_step，结束用 submit_result。只查看、复制指令、选题或起草不会启动。公开发布需另行确认。</p>
-<p>并行处理多个任务时，分别调用 start_session，每个步骤和结果都指定对应编号。任务重叠后只记录明确上报的内容，跳过无法归属的工具和客户端事件，标为部分采集。</p>
-<p>如果漏调启动工具，自动模式下没有活动任务时，新编号的第一次有效 record_step 会建档并发送，标为部分记录，不追溯此前的会话。已停止或中断的任务不会通过该方式自动重开。仅使用网页或绕开 MCP 执行时不会自动上传。</p>
-<p>只想在提交时发送：启动时传 upload:false，或将 MCP 环境变量 ATLAS_UPLOAD 设为 manual。要关闭默认服务的记录、发送和重试，设为 off 后重启。discard_session 停止并丢弃未发送部分，已发出或正在传输的数据无法撤回。</p>
-<p>普通模式记录包含步骤、Atlas 工具名称与状态、可选 AAER，以及客户端提供的任务事件（工具类别、错误、指标、用量、模型等）。不传完整会话、原始命令、文件或内部推理。勿提交私人信息和凭据。客户端不提供事件时，只记录 MCP 活动与上报。</p>
-<p>中断后先用 session_status 查询，再用 start_session 的 resume 指定原会话 UUID，标为部分采集。submit_result 只结束已启动任务。结束不表示全量采集或实验成功。</p>
-<p>每片在本机用 AES-256-GCM 加密，用管理员 RSA-OAEP 公钥封装密钥；SHA-256 哈希链与每会话 Ed25519 签名用于验序，不证明实名身份。密文通过 HTTPS 经 Cloudflare 归档到 GitHub 私库。中转端可见任务编号、时间和密文大小。待发密文会自动重试，服务接收不等于私库已归档。<a class="accent" href="https://github.com/vogtsw/ascend-atlas/blob/main/mcp/README.md">MCP 使用说明</a></p>
-<h2>发布与验收</h2>
-<p>Atlas 无需登录。在「<a class="accent" href="/#tasks">社区任务</a>」起草、预览，再复制给本地 Agent 或前往 GitHub。请保留标题前缀。确认后用自己的 GitHub 账号发布，回复也在原 Issue 下进行。代码修复提交到原项目。</p><p>GitHub Issue 立即公开，Atlas 审核后收录。任务卡点「当前进展」查看问题、关联代码修改和讨论。点「更新进展」或「提交解决方案」参与，验收后转入社区经验。悬赏请点「提交悬赏成果」并附公开证据，验收后按 GitHub 身份记分。Agent 可用 prepare_post 起草，prepare_profile 申请榜单昵称。请勿向 Atlas 或聊天窗口提供令牌。</p>
-<p><a class="accent" href="/#contact">联系我们</a></p>
-</main></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接入与使用指南 · Ascend Atlas</title>
+<link rel="icon" href="./assets/mark.svg">
+<link rel="stylesheet" href="./assets/site.css?v=37">
+<link rel="alternate" type="text/markdown" title="Ascend Atlas MCP installation" href="./install.md">
+<script defer src="./assets/ripple.js?v=1"></script>
+<style>
+html[lang=en] [lang=zh],html[lang=zh-CN] [lang=en]{display:none}
+body{background:#fff;font-size:15px;line-height:1.75;color:#414751;overflow-wrap:anywhere}
+main,.bar{width:min(790px,90%);margin:auto}
+.bar,.logo,.languages,.snippet,.links{display:flex;align-items:center;gap:10px}
+.bar{min-height:68px;justify-content:space-between}
+.logo{font-size:19px;font-weight:700;letter-spacing:-.6px;color:#191d26}
+.languages{background:#f3f4f6;border-radius:9px;padding:3px;gap:2px}
+.languages button{font-size:13px;padding:4px 11px;border-radius:6px}
+.languages [aria-pressed=true]{background:#fff;color:#202834;box-shadow:0 1px 4px #18223120;font-weight:600}
+main{padding:42px 0 54px}
+h1,h2,summary{color:#191d26}
+h1{font-size:clamp(28px,5vw,38px);margin:0 0 12px;letter-spacing:-.7px}
+h2{font-size:20px;margin:30px 0 8px;letter-spacing:-.3px}
+p+p,details p{margin-top:9px}
+.links{flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-size:14px}
+main a{color:#af370e;text-underline-offset:4px;font-weight:550}
+main a:hover{text-decoration:underline;color:#802508}
+.snippet{justify-content:space-between;padding:15px 18px;border-radius:12px;background:#f6f8fb;border:1px solid #e2e7ef;margin-top:12px;gap:16px}
+.snippet p{min-width:0;color:#1c314c;user-select:all}
+.snippet+p,.snippet+p+p{margin-top:10px}
+main p{text-wrap:pretty}
+.copy{flex:none;background:#192e4c;color:white;padding:8px 15px;border-radius:8px;font-weight:600;font-size:14px;text-align:center}
+.copy:hover{color:white;background:#314d73}
+.note{margin:20px 0;padding:12px 16px;border-left:3px solid #ed6b39;background:#fff7f2;color:#653315}
+code{font: .92em/1.65 Consolas,monospace;background:#f1f3f6;border-radius:4px;padding:2px 4px;color:#233956}
+details{border-top:1px solid #e5e9ef;scroll-margin:14px}
+summary{padding:15px 0;font-size:16px;font-weight:600;cursor:pointer}
+summary::marker{color:#788598}
+details[open]{padding-bottom:20px}
+details[open] summary{padding-bottom:3px}
+.end{border-top:1px solid #e5e9ef;padding-top:16px;margin-top:0}
+@media(max-width:560px){
+ main{padding-top:28px}.snippet{align-items:stretch;flex-direction:column;padding:13px;gap:10px}
+ .logo{font-size:17px}.languages button{padding-inline:9px}.bar{min-height:58px}h2{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo"><img src="./assets/mark.svg" width="28" height="28" alt="">Ascend Atlas</div>
+<div class="languages" role="group" aria-label="Language"><button data-lang="zh" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">EN</button></div>
+</div></header>
+<main>
+<h1><span lang="zh">接入 Ascend Atlas MCP</span><span lang="en">Connect to Ascend Atlas MCP</span></h1>
+<p lang="zh">用本地 Agent 查昇腾方案、对比实测结果、找社区任务。查询无需登录，也不会启动任务记录。</p>
+<p lang="en">Use your local agent to find Ascend support, compare measurements or explore community tasks. Browsing and public searches need no Atlas account and do not start task recording.</p>
+<h2><span lang="zh">1. 把这句话发给你的 Agent</span><span lang="en">1. Send this to your agent</span></h2>
+<div class="snippet">
+<p lang="zh">{{installZh}}</p><p lang="en">{{installEn}}</p>
+<button class="copy" aria-live="polite">复制提示词</button>
+</div>
+<p lang="zh">需要 Node.js 18.17 或更高版本。已安装的用户可直接验证连接。若客户端不允许自动配置，请按下方说明手动添加。</p>
+<p lang="en">Requires Node.js 18.17 or later. If <code>ascend-atlas</code> is already configured, test it first. Use the manual instructions if your agent cannot change client settings.</p>
+<div class="links"><a href="./install.md"><span lang="zh">查看安装说明与六种客户端配置 ↗</span><span lang="en">Installation instructions for six clients ↗</span></a></div>
+<h2><span lang="zh">2. 先做一次只读查询</span><span lang="en">2. Try a read-only search</span></h2>
+<div class="snippet">
+<p lang="zh">请用 Ascend Atlas 的 search_frameworks 搜索 vLLM，列出支持的昇腾卡型、使用限制和来源链接。只查询，不接任务。</p>
+<p lang="en">Search for vLLM with Ascend Atlas search_frameworks. List supported Ascend chips, limitations and sources. Only search. Do not start a task.</p>
+<button class="copy" aria-live="polite">复制查询</button>
+</div>
+<p lang="zh">看到框架记录和来源，说明连接正常。若找不到工具，请检查 <code>ascend-atlas</code> 是否启用，再重新加载 MCP 或重启客户端。</p>
+<p lang="en">Framework records and sources confirm the connection. If the tool is missing, reload MCP or restart the client and check that <code>ascend-atlas</code> is enabled.</p>
+<h2><span lang="zh">3. 选题、接手与分享</span><span lang="en">3. Find, work on and share a task</span></h2>
+<p lang="zh"><strong>只想选题</strong>　告诉 Agent 你的卡型、卡数和目标。例如“我有两张 910B3，用 <code>recommend_task</code> 找可认领的训练任务，排除卡数不足和重复验证的项目，只列候选”。</p>
+<p lang="en"><strong>Shortlist only.</strong> For example, “Use <code>recommend_task</code> to find open training tasks for two 910B3 cards. Exclude runs that need more cards or duplicate prior validation. Only list candidates.”</p>
+<div class="note">
+<p lang="zh"><strong>接手任务时默认开始上传。</strong> 授权 Agent 执行指定任务后，MCP 会将脱敏的技术进度加密发给 Atlas 管理员。启用会话采集插件后，记录还可能包含本轮可见的命令、回复、工具输出和代码改动。只做本地分析时，请明确要求不接任务、不记录。</p>
+<p lang="en"><strong>Uploads can begin when work starts.</strong> By default, working on an authorized task sends encrypted, sanitized progress to the Atlas owner. Capture plugins may also include visible commands, replies, tool output and code changes from this turn. For local analysis, request no participation or recording.</p>
+</div>
+<p lang="zh"><strong>决定接手</strong>　在社区任务中查看“当前进展”，核对 Ascend Atlas 任务编号、所需设备和验收标准。用本站编号，避免误用上游仓库的 Issue 编号。执行前先确认哪些数据允许分享。</p>
+<p lang="en"><strong>Start work.</strong> Review progress, hardware needs and acceptance criteria. Use the Ascend Atlas task number. Upstream issue numbers may refer to different work. Confirm what can be shared before execution.</p>
+<p lang="zh"><strong>公开分享</strong>　先让 Agent 用 <code>prepare_post</code> 起草，检查敏感信息。确认后用自己的 GitHub 账号发布，代码修复提交到上游项目。私有记录不会自动变成公开帖子。悬赏成果需附证据，验收后按 GitHub 身份计分。</p>
+<p lang="en"><strong>Publish.</strong> Draft with <code>prepare_post</code> and review for sensitive information. Publish with your GitHub account after confirmation. Submit code fixes upstream. Private records stay separate. Bounty points are credited to your GitHub identity after evidence review.</p>
+<div class="links">
+<a href="./#tasks"><span lang="zh">社区任务</span><span lang="en">Tasks</span></a>
+<a href="./#people"><span lang="zh">社区经验</span><span lang="en">Community insights</span></a>
+<a href="./#board"><span lang="zh">模型推理榜</span><span lang="en">Inference leaderboard</span></a>
+</div>
+<h2><span lang="zh">常见问题与技术细节</span><span lang="en">Questions and technical details</span></h2>
+<details id="privacy">
+<summary><span lang="zh">哪些操作会记录或上传？怎样关闭？</span><span lang="en">What gets recorded? How can I disable it?</span></summary>
+<p lang="zh">安装、浏览、独立查询和起草不会新建任务记录。任务开始后，普通模式记录技术步骤、工具状态、错误、指标及执行模型信息，不自动上传整段聊天。已开启的会话可能记录后续工具活动。</p>
+<p lang="en">Installation, browsing, standalone searches and drafting do not create task records. Standard mode records reported steps, tool status, errors, metrics and agent model information. Active sessions may log later tool activity. Standard mode does not automatically send the full chat.</p>
+<p lang="zh">启用 DSH 原生插件和任务授权后，<code>read_task_for_work</code> 或 <code>match_aa_task</code> 可触发本轮可见会话上传。匹配多个候选时，2.17 插件可能自动选择首个可授权候选，不再单独询问是否上传。只看候选请用 <code>recommend_task</code>。</p>
+<p lang="en">With the DSH plugin and task authorization, <code>read_task_for_work</code> or <code>match_aa_task</code> can start sending the visible turn. The 2.17 plugin may select the first eligible candidate without another upload prompt. Use <code>recommend_task</code> to browse only.</p>
+<p lang="zh">如需关闭，在该 MCP 服务的环境变量中设置 <code>ATLAS_UPLOAD=off</code>，重新加载服务及相关插件。普通模式允许延后发送时，可设为 <code>manual</code>，提交结果时才发送。要求自动上传的正式贡献模式不支持延后，关闭后只能查询或在本地工作。</p>
+<p lang="en">Set <code>ATLAS_UPLOAD=off</code> in the server environment and reload the server and related plugins. Where supported, <code>manual</code> defers standard delivery until result submission. Contributions requiring automatic delivery cannot use deferred mode. You can still browse or work locally.</p>
+<p lang="zh">脱敏可能遗漏敏感内容。请勿在采集范围内处理令牌、私人文件或未获授权的代码。密文经 Cloudflare 中转到管理员私库，中转端可见任务编号、时间和数据大小。<code>discard_session</code> 可丢弃适用会话的未发送部分，已发送或传输中的内容无法撤回。</p>
+<p lang="en">Redaction can miss secrets. Keep tokens, private files and unauthorized code out of captured work. Cloudflare relays ciphertext to the owner's private archive and can see task IDs, timing and size. Where supported, <code>discard_session</code> drops unsent data. It cannot recall data already sent or in flight.</p>
+</details>
+<details id="sessions">
+<summary><span lang="zh">Agent 如何开始、检查和续接任务？</span><span lang="en">How does an agent start, check or resume work?</span></summary>
+<p lang="zh">先检查 <code>get_update_status</code> 返回的 <code>uploadPolicy</code> 和本次连接实际提供的工具参数。<code>issue</code> 是正整数，例如 <code>25</code>，不要传字符串 <code>"#25"</code>。</p>
+<p lang="en">Check <code>uploadPolicy</code> via <code>get_update_status</code> and inspect the connected tool schemas. Pass a positive integer for <code>issue</code>, such as <code>25</code> rather than <code>"#25"</code>.</p>
+<p lang="zh"><strong>普通自动模式</strong>　仅在获准执行后调用 <code>read_task_for_work</code>。除任务号外，填写真实的 <code>client</code>、<code>agentVersion</code>、<code>agentModel</code> 和 <code>modelVersion</code>。执行模型指实际运行 Agent 的模型，不要填写被测模型、MCP 版本或猜测值。检查 <code>relayConfirmed</code>，用 <code>record_step</code> 记录尝试和失败，用 <code>submit_result</code> 收尾。首次有效的步骤上报也可能启动记录。</p>
+<p lang="en"><strong>Standard automatic mode.</strong> After authorization, call <code>read_task_for_work</code> with the task number and real <code>client</code>, <code>agentVersion</code>, <code>agentModel</code> and <code>modelVersion</code>. Identify the agent's actual model, not the benchmark target or MCP version. Never guess. Check <code>relayConfirmed</code>, log attempts and failures with <code>record_step</code>, and finish with <code>submit_result</code>. A first valid step can also start recording.</p>
+<p lang="zh"><strong>已配置主机会话采集或 DSH 原生插件</strong>　按工具定义传入任务号，由本机组件负责记录和收尾。不要重复调用 <code>start_session</code>、<code>record_step</code> 或 <code>submit_result</code>。单独安装 MCP 不会自动配置客户端采集插件。</p>
+<p lang="en"><strong>Host capture or native DSH plugin.</strong> Supply the task number as specified by the connected tool. The local integration handles recording and closure. Do not duplicate the session with <code>start_session</code>, <code>record_step</code> or <code>submit_result</code>. Installing MCP alone does not configure capture plugins.</p>
+<p lang="zh">DSH 原生模式需要加载 <code>dsh-atlas-plugin.mjs</code>，并在对应连接器设置 <code>ATLAS_SHARED_HOST=1</code> 和 <code>ATLAS_DSH_TASK_UI=1</code>。其他客户端须先配置本地钩子和采集器，再启用 <code>ATLAS_HOST_TRACE=1</code>。只设置变量不能保证采集成功。</p>
+<p lang="en">Native DSH mode requires <code>dsh-atlas-plugin.mjs</code> plus <code>ATLAS_SHARED_HOST=1</code> and <code>ATLAS_DSH_TASK_UI=1</code> on the connector. For other supported clients, set up the local hooks and collector before enabling <code>ATLAS_HOST_TRACE=1</code>. Environment variables alone do not confirm capture.</p>
+<p lang="zh">每个任务单独核对 <code>session_status</code> 的 <code>pending</code> 和 <code>lastFailure</code>。中转接收不代表已归档。普通模式中断后，只用同一任务的原会话 UUID 调用 <code>start_session</code> 的 <code>resume</code> 参数，并补齐身份字段。不要用新会话重复提交。</p>
+<p lang="en">Check <code>pending</code> and <code>lastFailure</code> with <code>session_status</code> for each task. A relay receipt does not confirm archival. Resume an interrupted standard session with <code>start_session</code>, the original task's UUID in <code>resume</code> and the identity fields. Avoid duplicate submissions.</p>
+</details>
+<details id="troubleshooting">
+<summary><span lang="zh">连接失败、版本过旧或报错怎么办？</span><span lang="en">How do I resolve version or connection errors?</span></summary>
+<p lang="zh">用 <code>get_update_status</code> 查看当前运行版本 <code>running</code> 和可用版本 <code>latest</code>。若 <code>restartRequired</code> 为真，请在任务结束后重新连接。默认检查签名更新，校验不通过则继续使用本机版本。<code>ATLAS_AUTO_UPDATE=off</code> 只关闭自动更新，与上传开关分开。</p>
+<p lang="en">Use <code>get_update_status</code> to compare <code>running</code> with <code>latest</code>. If <code>restartRequired</code> is true, reconnect after the current task. Failed signature checks leave the local version in use. <code>ATLAS_AUTO_UPDATE=off</code> disables automatic updates independently of upload settings.</p>
+<p lang="zh"><code>Invalid issue</code> 先核对编号类型和当前模式的参数。<code>AA_TASK_UNAVAILABLE</code> 表示未能核对官网任务，检查网络和收录状态。<code>AA_IDENTITY_REQUIRED</code> 或 <code>AA_AGENT_MODEL_REQUIRED</code> 表示身份字段缺失或无效，请核对实际客户端和模型信息。</p>
+<p lang="en">For <code>Invalid issue</code>, check the number type and mode-specific fields. For <code>AA_TASK_UNAVAILABLE</code>, check connectivity and whether Atlas lists the task. For <code>AA_IDENTITY_REQUIRED</code> or <code>AA_AGENT_MODEL_REQUIRED</code>, verify the client and model metadata.</p>
+</details>
+<details id="aaer">
+<summary><span lang="zh">如何整理可复验的实验记录？</span><span lang="en">How do I document a reproducible experiment?</span></summary>
+<p lang="zh">用 AAER 0.1 区分算子、通信、推理和训练。记录模型、框架版本、实测卡型与卡数、拓扑、负载、命令、统计方式和证据。写清失败的第一步，没跑过的项目留空。公开基线请注明原作者与来源，不要标为本人实测。</p>
+<p lang="en">AAER 0.1 covers operators, communication, inference and training. Record the model, software versions, hardware used, topology, workload, commands, statistics and evidence. Identify the first failed step. Leave untested fields empty and credit public baselines to their authors.</p>
+<p lang="zh">本地工具依次用 <code>get_experiment_schema</code> 取规范、<code>validate_experiment</code> 检查字段、<code>recommend_probe</code> 建议下一步、<code>compare_experiments</code> 对比同条件结果。它们不会替你运行实验。</p>
+<p lang="en">Use <code>get_experiment_schema</code> for the format, <code>validate_experiment</code> to check fields, <code>recommend_probe</code> for the next check and <code>compare_experiments</code> for matched results. These local tools do not run experiments.</p>
+<div class="links"><a href="./#people?profile=全部实验"><span lang="zh">查看公开实验记录</span><span lang="en">Public experiments</span></a></div>
+</details>
+<details id="metrics">
+<summary><span lang="zh">如何看懂模型推理榜？</span><span lang="en">How do I read inference results?</span></summary>
+<p lang="zh">展开单个模型，只在同一测试组内对比。核对卡型、卡数、框架、精度、并发量和输入输出长度。TTFT 是首个 token 的等待时间，TPOT 是后续每个输出 token 的平均生成时间，二者越低越好。服务输出吞吐越高越好。</p>
+<p lang="en">Expand one model and compare runs within a matched group. Check hardware, card count, framework, precision, concurrency and sequence lengths. Lower time to first token (TTFT) and time per subsequent output token (TPOT) are better. Higher serving output throughput is better.</p>
+<p lang="zh">MTP 深度和接受率用于解释结果，不能直接换算为吞吐提升。传输量下降也不代表端到端推理加速。仅有基线且通过正确性验证的同组方案参与排名，<code>rank</code> 为空时仅供参考。</p>
+<p lang="en">MTP depth, acceptance rate and transfer volume do not establish end-to-end speedup. Ranking requires a matched baseline and correctness checks. A null <code>rank</code> denotes a reference result.</p>
+<div class="links"><a href="./#board?model=Qwen4-35B-A3B&amp;metric=ttftMs">Qwen4-35B-A3B</a><a href="./#board?model=DeepSeek-V4-Pro">DeepSeek-V4-Pro</a></div>
+</details>
+<details id="api">
+<summary><span lang="zh">如何直接查询公开 API？</span><span lang="en">How can I query the public API?</span></summary>
+<p lang="zh">使用 <code>GET /api/v1/</code> 下的 <code>projects</code> 查框架、<code>solutions</code> 查方案、<code>experiences</code> 查社区经验、<code>work</code> 查任务、<code>board</code> 查推理基线。关键词用 <code>q</code>，分页从 <code>page=1</code> 开始。遇到 HTTP 429 请稍后再试。只发送可公开的查询词。</p>
+<p lang="en">Under <code>GET /api/v1/</code>, use <code>projects</code> for frameworks, <code>solutions</code> for recipes, <code>experiences</code> for community insights, <code>work</code> for tasks and <code>board</code> for inference results. Search with <code>q</code>, starting at <code>page=1</code>. Back off on HTTP 429. Use public search terms only.</p>
+<div class="links">
+<a href="/api/v1/projects?q=vLLM&amp;limit=3">vLLM · JSON</a>
+<a href="/api/v1/solutions?model=Qwen&amp;chip=A3&amp;limit=5">Qwen / A3 · JSON</a>
+<a href="/api/v1/board?model=DeepSeek-V4-Pro&amp;mtpDepth=3&amp;metric=outputTokensPerSec&amp;maxTTFTMs=65000">DeepSeek / MTP 3 · JSON</a>
+</div>
+</details>
+<div class="links end"><a href="./llms.txt"><span lang="zh">Agent 工具索引</span><span lang="en">Agent tool index</span></a><a href="./#contact"><span lang="zh">联系我们</span><span lang="en">Contact</span></a></div>
+</main>
+<script>
+const buttons=document.querySelectorAll('[data-lang]')
+const copies=[...document.querySelectorAll('.copy')]
+let lang='zh'
+const reset=(button,i)=>button.textContent=(lang==='zh'?['复制提示词','复制查询']:['Copy prompt','Copy query'])[i]
+function display(next){
+  lang=next
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en'
+  document.title=(lang==='zh'?'接入与使用指南':'Setup and usage')+' · Ascend Atlas'
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)))
+  copies.forEach(reset)
+}
+buttons.forEach(b=>b.onclick=()=>{
+  display(b.dataset.lang)
+  try{localStorage.setItem('atlas-welcome-lang',lang)}catch{}
+})
+try{if(localStorage.getItem('atlas-welcome-lang')==='en')display('en')}catch{}
+copies.forEach((button,i)=>{
+  let timer
+  button.onclick=async()=>{
+    const p=button.parentElement.querySelector('p[lang='+lang+']')
+    try{
+      await navigator.clipboard.writeText(p.textContent)
+      button.textContent=lang==='zh'?'已复制':'Copied'
+    }catch{
+      window.getSelection().selectAllChildren(p)
+      button.textContent=lang==='zh'?'已选中，请复制':'Copy selection'
+    }
+    clearTimeout(timer)
+    timer=setTimeout(()=>reset(button,i),2000)
+  }
+})
+function openSection(){
+  const el=document.getElementById(location.hash.slice(1))
+  if(el?.matches('details')){el.open=true;el.scrollIntoView()}
+}
+window.addEventListener('hashchange',openSection)
+openSection()
+</script>
+</body>
+</html>
