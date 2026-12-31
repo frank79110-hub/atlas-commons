@@ -117,6 +117,7 @@ export async function frontends(output) {
   copyFileSync(new URL('../LICENSE-Ascend-Atlas.txt', import.meta.url), join(cuda,'LICENSE-Ascend-Atlas.txt'))
   const mathPath = join(output, 'math')
   cpSync(new URL('./math/', import.meta.url), mathPath, {recursive:true})
+  copyFileSync(new URL('./marks/math.svg', import.meta.url), join(mathPath, 'assets', 'mark.svg'))
   for (const file of ['motion.js','motion.css','ocean.js']) {
     copyFileSync(new URL('../' + file, import.meta.url), join(mathPath, 'assets', file))
   }

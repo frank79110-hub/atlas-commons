@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 32 32" fill="#9343d0">
+  <title>Music Atlas</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #dfa3ff }
+      .star { fill: #f7fbff }
+    }
+  </style>
+  <path class="star" fill="#102343" fill-rule="evenodd"
+        d="M16 0 C20.5 9.5 22.5 11.5 32 16 C22.5 20.5 20.5 22.5 16 32 C11.5 22.5 9.5 20.5 0 16 C9.5 11.5 11.5 9.5 16 0Z
+           M7.75 15 a1 1 0 0 1 2 0 v2 a1 1 0 0 1-2 0Z
+           M11.25 13 a1 1 0 0 1 2 0 v6 a1 1 0 0 1-2 0Z
+           M14.875 10.625 a1.125 1.125 0 0 1 2.25 0 v10.75 a1.125 1.125 0 0 1-2.25 0Z
+           M18.75 13 a1 1 0 0 1 2 0 v6 a1 1 0 0 1-2 0Z
+           M22.25 15 a1 1 0 0 1 2 0 v2 a1 1 0 0 1-2 0Z"/>
+  <rect x="5.25" y="3.25" width="3" height="7" rx="1.5"/>
+  <rect x="23.75" y="3.25" width="3" height="7" rx="1.5"/>
+  <rect x="23.75" y="21.75" width="3" height="7" rx="1.5"/>
+  <rect x="5.25" y="21.75" width="3" height="7" rx="1.5"/>
+</svg>

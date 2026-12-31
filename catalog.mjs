@@ -1,8 +1,7 @@
-import {ascendSite} from './hub/communities.mjs'
+import {ascendTasks} from './hub/communities.mjs'
 
 export const catalogs = {
   math: {
-    mark: '<path fill="currentColor" stroke="none" d="M3 3h24v7h-4l-1-3H10l8 9-8 9h12l1-3h4v7H3v-4l9-9-9-9z M24 11l1.6 3.4L29 16l-3.4 1.6L24 21l-1.6-3.4L19 16l3.4-1.6z"/>',
     special: 'millennium',
     specialLabel: '千禧年难题',
     specialEn: 'Millennium Problems',
@@ -19,7 +18,7 @@ export const catalogs = {
     ]
   },
   infra: {
-    mark: '<g stroke-width="2.6"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M11 2v4m10-4v4m-10 20v4m10-4v4M2 11h4m-4 10h4m20-10h4m-4 10h4"/><rect x="12" y="12" width="8" height="8" rx="1" fill="currentColor"/></g>',
+    trackMark: '<g stroke-width="2.6"><rect x="6" y="6" width="20" height="20" rx="4"/><path d="M11 2v4m10-4v4m-10 20v4m10-4v4M2 11h4m-4 10h4m20-10h4m-4 10h4"/><rect x="12" y="12" width="8" height="8" rx="1" fill="currentColor"/></g>',
     special: 'benchmarks',
     specialLabel: '性能基准',
     specialEn: 'Benchmarks',
@@ -32,7 +31,7 @@ export const catalogs = {
     libraryLabel: '开发资源',
     libraryHint: '查找算子开发文档、框架适配和性能分析工具。',
     library: [
-      ['Ascend', 'Ascend Atlas', '查找昇腾算子任务、实现和调优记录。', ascendSite],
+      ['Ascend', 'Ascend Atlas', '查找昇腾算子任务、实现和调优记录。', ascendTasks],
       ['Ascend', 'TorchNPU', 'PyTorch 昇腾适配、版本配套和安装说明。', 'https://github.com/Ascend/pytorch'],
       ['Ascend', 'TorchAir', '昇腾图编译后端与图模式示例。', 'https://github.com/Ascend/torchair'],
       ['CUDA', 'CUDA Toolkit', 'CUDA 编程指南、运行时 API 和性能优化手册。', 'https://docs.nvidia.com/cuda/'],
@@ -41,7 +40,6 @@ export const catalogs = {
     ]
   },
   music: {
-    mark: '<path stroke-width="3.2" d="M3 14v4m5-9v14m5-20v26m6-19v12m5-16v20m5-12v4"/>',
     special: 'evaluation',
     specialLabel: '音频评测',
     specialEn: 'Evaluation',
@@ -63,7 +61,6 @@ export const catalogs = {
     ]
   },
   robotics: {
-    mark: '<g stroke-width="2.8"><path d="M3 28h15M7 27l3-14m4-4 8 3m3 4v3m-4 4v-4h8v4"/><circle cx="11" cy="9" r="4"/><circle cx="25" cy="13" r="3"/><path d="M12 27l1-10"/></g>',
     special: 'simulation',
     specialLabel: '仿真环境',
     specialEn: 'Simulation',

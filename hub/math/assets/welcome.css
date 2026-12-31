@@ -18,7 +18,7 @@
 .skyTop,.connectTop,.connectCaption{justify-content:space-between}
 .skyTop{height:clamp(66px,9svh,86px);max-width:1750px;margin:auto}
 .skyBrand{font-size:21px;letter-spacing:-.7px;font-weight:650}
-.skyBrand img{filter:brightness(0) invert(1);width:28px;height:auto}
+.skyBrand img{color-scheme:dark;width:28px;height:auto}
 .skyOptions{gap:25px}
 .skyRepo{font-weight:550}
 .skyRepo svg{width:20px;height:20px}

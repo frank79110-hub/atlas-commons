@@ -13,10 +13,14 @@ export function communityAssets(community) {
   const assets = community === 'infra' ? [...files, 'ascend-atlas.mjs']
     : files.filter(file => !file.endsWith('.webp') || file === (artwork[community] || 'summit.webp'))
   if (artwork[community]) assets.push('motion.js', 'motion.css', community + '.js')
-  return new Map(assets.map(file => {
+  const filesByName = new Map(assets.map(file => {
     const path = file === 'drawers.mjs' && community !== 'math' ? 'paper-atlas/' + file : file
     return [file, {source: new URL(path, import.meta.url), type: types[file.split('.').at(-1)]}]
   }))
+  filesByName.set(community + '.svg', {
+    source: new URL('./hub/marks/' + community + '.svg', import.meta.url), type: 'image/svg+xml'
+  })
+  return filesByName
 }
 
 function entryLinks(community, repo, track) {
@@ -34,8 +38,8 @@ function entryLinks(community, repo, track) {
   if (!track) {
     labels.entryLinks = `<div class="platformPaths">
         <div>
-          <a class="skyEnter" href="${ascend.siteUrl}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
-          <a href="${ascend.url}#tasks"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
+          <a class="skyEnter" href="${ascend.url}">Ascend Atlas<svg><use href="#arrow"/></svg></a>
+          <a href="${ascend.url}"><span data-en="Community tasks">社区任务</span><svg><use href="#arrow"/></svg></a>
         </div>
         <div>
           <a class="skyEnter" href="${cudaPath}">CUDA Atlas<svg><use href="#arrow"/></svg></a>
@@ -53,7 +57,7 @@ function entryLinks(community, repo, track) {
   if (track !== 'cuda') {
     labels.trackGuide = `<a href="${ascend.mcpGuide}" ${external}>Ascend MCP<svg><use href="#external"/></svg></a>`
     labels.platformLinks = `<button id="ascendLatest" data-issues="${ascend.issues}">最新昇腾任务</button>
-          <a href="${ascend.url}#tasks" ${external}>Ascend Atlas ↗</a>`
+          <a href="${ascend.url}" ${external}>Ascend Atlas ↗</a>`
   }
   if (track !== 'ascend') {
     labels.trackGuide += `<a href="${cuda.mcpGuide}" ${external}>CUDA MCP<svg><use href="#external"/></svg></a>`
@@ -63,7 +67,7 @@ function entryLinks(community, repo, track) {
 }
 
 export function renderPage(community, repo = '', publishedTasks, {track = '', assets, destination} = {}) {
-  const {mark, ...catalog} = catalogs[community]
+  const {trackMark, ...catalog} = catalogs[community]
   const site = {...welcomeContent[community]}
   const math = community === 'math'
   const parentQuery = !repo && !math ? '?community=' + community : ''
@@ -82,8 +86,12 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
   const sections = math
     ? {posts: '社区讨论', pending: '待核实'}
     : {reports: '复现报告', audit: '质疑与回应', posts: '社区讨论'}
+  const assetRoot = assets || (parentQuery ? './community/' : track ? '../' : './')
+  const markUrl = assetRoot + community + '.svg'
   const labels = {
-    community, repo, query: query.replaceAll('&', '&amp;'), mark,
+    community, repo, query: query.replaceAll('&', '&amp;'),
+    mark: track ? `<svg viewBox="0 0 32 32" aria-hidden="true">${trackMark}</svg>` : `<img src="${markUrl}" alt="">`,
+    favicon: track ? '' : `<link rel="icon" href="${markUrl}" type="image/svg+xml">`,
     name: site.name, subject: site.subject, wordmark: site.name.toUpperCase(),
     title: site.title[0], titleEn: site.title[1], intro: site.intro[0], introEn: site.intro[1],
     special: catalog.special, specialLabel: catalog.specialLabel, specialEn: catalog.specialEn,
@@ -97,7 +105,7 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     communityTabs: repo ? '' : Object.entries(sections).map(([id, title]) => `<a href="#${id}">${title}</a>`).join(''),
     hub, backUrl: track ? parent : hub, backLabel: track ? 'Infra' : '社区总站',
     parentLink: track ? `<a class="parentLink" href="${parent}">Infra</a>` : '',
-    assets: assets || (parentQuery ? './community/' : track ? '../' : './'),
+    assets: assetRoot,
     feed: repo ? 'tasks.json' : 'atlas.json' + parentQuery,
     feedTitle: repo ? 'Tasks' : 'Atlas',
     download: repo ? 'tasks.json' : 'api/tasks' + (math ? '?collection=all' : parentQuery) + (track ? '&amp;track=' + track : ''),

@@ -1,4 +1,4 @@
-import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {frontends} from './frontends.mjs'
 import {domainTasks} from '../paper-atlas/domains.mjs'
@@ -72,6 +72,7 @@ function publishCommunity(site, rows) {
 
 let html = readFileSync(source('index.html'), 'utf8').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-repo="${repo}">`)
 mkdirSync(output, {recursive: true})
+cpSync(source('marks/'), join(output, 'marks'), {recursive: true})
 
 const feeds = await frontends(output)
 if (publicUrl) {

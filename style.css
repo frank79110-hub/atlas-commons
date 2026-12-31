@@ -279,7 +279,7 @@ dialog::backdrop{background:#171a2059}
 .connectOptions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:15px}
 #connectHelp{margin:12px 0 0;overflow-wrap:anywhere;font-size:13px}
 
-/* Shared icons and the Math Atlas mark */
+/* Shared icons and community marks */
 .symbols { position: absolute; }
 svg {
   width: 18px;
@@ -290,8 +290,8 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.skyBrand svg { width: 28px; height: 28px; }
-.brand svg { width: 34px; height: 34px; color: var(--orange); }
+.skyBrand :is(svg,img) { width: 28px; height: 28px; color-scheme: dark; }
+.brand :is(svg,img) { width: 34px; height: 34px; color: var(--orange); color-scheme: light; }
 .skyKicker span { font-size: 20px; line-height: 18px; }
 .skyFoot { flex-wrap: wrap; }
 .skyEnter svg { height: 19px; }
@@ -447,7 +447,7 @@ svg {
   .card { padding: 18px; gap: 10px; }
   .identity { gap: 9px; }
   .brand { font-size: 17px; gap: 4px; }
-  .brand svg { width: 26px; height: 26px; }
+  .brand :is(svg,img) { width: 26px; height: 26px; }
   .quickStart { font-size: 12px; padding: 6px; }
   .actions { gap: 10px; }
   .hub span { display: none; }
@@ -485,8 +485,8 @@ svg {
 }
 @media (max-width: 355px) {
   .head:has(.primary:not([hidden])) .quickStart { font-size: 11px; padding-inline: 3px; }
-  .head:has(.primary:not([hidden])) .brand svg { width: 21px; }
-  .skyBrand svg { width: 22px; }
+  .head:has(.primary:not([hidden])) .brand :is(svg,img) { width: 21px; height: 21px; }
+  .skyBrand :is(svg,img) { width: 22px; height: 22px; }
   .skyOptions { gap: 7px; }
   .brand { font-size: 15px; }
   .actions .primary svg { display: none; }

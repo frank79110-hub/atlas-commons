@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122442">
   <title>{{name}} · {{title}}</title>
+  {{favicon}}
   <link rel="alternate" type="application/json" href="./{{feed}}" title="{{feedTitle}}">
   <link rel="alternate" type="text/plain" href="./llms.txt{{query}}" title="Agent instructions">
   <link rel="stylesheet" href="{{assets}}style.css">
@@ -18,7 +19,6 @@
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true">
-    <symbol id="mark" viewBox="0 0 32 32">{{mark}}</symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
     <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H3zM9 20v-7h6v7"/></symbol>
@@ -27,7 +27,7 @@
 
   <main id="welcome">
     <div class="skyTop">
-      <a class="skyBrand" href="./{{query}}"><svg><use href="#mark"/></svg>{{name}}</a>
+      <a class="skyBrand" href="./{{query}}">{{mark}}{{name}}</a>
       <div class="skyOptions">
         <a class="skyRepo" href="{{hub}}" aria-label="社区总站">
           <svg><use href="#home"/></svg><span data-en="Atlas Commons">社区总站</span>
@@ -101,7 +101,7 @@
     <header>
       <div class="wrap head">
         <div class="identity">
-          <a class="brand" href="./{{query}}" title="返回 Agent 首页"><svg><use href="#mark"/></svg>{{name}}</a>
+          <a class="brand" href="./{{query}}" title="返回 Agent 首页">{{mark}}{{name}}</a>
           <button class="quickStart" id="connect"><svg><use href="#book"/></svg>AI 快速使用</button>
         </div>
         <nav aria-label="主要导航">

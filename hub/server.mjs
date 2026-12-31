@@ -1,5 +1,5 @@
 import http from 'node:http'
-import {readFileSync} from 'node:fs'
+import {readFileSync, readdirSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {handleMcp, publicHub} from './mcp.mjs'
@@ -107,6 +107,9 @@ const files = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/llms.txt', ['llms.txt', 'text/plain']]
 ])
+for (const file of readdirSync(new URL('./marks/', import.meta.url))) {
+  if (file.endsWith('.svg')) files.set('/marks/' + file, ['marks/' + file, 'image/svg+xml'])
+}
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost')
   res.setHeader('Cache-Control','no-store')
