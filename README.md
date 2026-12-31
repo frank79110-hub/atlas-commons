@@ -55,7 +55,7 @@ GitHub Pages 选择 **GitHub Actions** 作为发布源。默认分支推送后�
 
 ### Atlas Commons Pages
 
-昇腾「业界进展 → 行业动态」使用 [ascend-news.json](hub/ascend-news.json)。每天北京时间 09:17 由 Pages 工作流检查 [vLLM 博客 RSS](https://vllm.ai/blog/rss.xml) 与 [同步脚本](hub/sync_ascend_news.py) 中 7 个项目的最近 20 个 GitHub Releases。仅收录明确涉及昇腾的条目及 vLLM-Ascend 发版；日期以原文发布时间（UTC）为准。自动记录仅索引原文标题或版本与主题，不推断性能收益。可在 JSON 中补写中英文摘要，重复运行不会覆盖。新增条目由 Actions 提交并发布；来源暂时不可用时保留已有记录。预览：`python3 hub/sync_ascend_news.py --dry-run`。
+昇腾「业界进展 → 行业动态」使用 [ascend-news.json](hub/ascend-news.json)。每天北京时间 09:17 由 Pages 工作流检查 [vLLM 博客 RSS](https://vllm.ai/blog/rss.xml) 与 [同步脚本](hub/sync_ascend_news.py) 中 9 个项目最近的 20 个 GitHub Releases，包括 vLLM-Omni、SGLang NPU Kernel。仅自动索引明确的昇腾发布信息，跳过空说明及测试包。调优教程和性能实验需核实后选入「社区经验」。日期用原文发布时间（UTC），中英文摘要可在 JSON 中补写，重复运行不覆盖。预览：`python3 hub/sync_ascend_news.py --dry-run`。
 
 主页星图直达 `math/`、`infra/`、`music/`、`robotics/`。`infra/` 保留 CUDA 与昇腾入口。
 首页、星图、背景动画与搜索入口留在本仓库。以下四个仓库各自发布社区内页、任务与资源：

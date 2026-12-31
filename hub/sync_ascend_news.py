@@ -14,6 +14,8 @@ FEED = Path(__file__).with_name("ascend-news.json")
 RSS = "https://vllm.ai/blog/rss.xml"
 PROJECTS = {
     "vllm-project/vime": "vime",
+    "vllm-project/vllm-omni": "vLLM-Omni",
+    "sgl-project/sgl-kernel-npu": "SGLang NPU Kernel",
     "vllm-project/vllm-ascend": "vLLM-Ascend",
     "verl-project/verl": "verl",
     "sgl-project/sglang": "SGLang",
@@ -45,10 +47,12 @@ def releases(repo, records):
         date = release.get("published_at")
         if release.get("draft") or not date or not VERSION.fullmatch(tag):
             continue
-        lines = (release.get("body") or "").splitlines()
+        lines = (release.get("body") or "").strip().splitlines()
+        if not lines:
+            continue
         # Never attach a generic GPU benchmark to Ascend. Only classify matching lines.
         scope = " ".join(line for line in lines if ASCEND.search(line))
-        if not scope and repo != "vllm-project/vllm-ascend":
+        if not scope and repo not in ("vllm-project/vllm-ascend", "sgl-project/sgl-kernel-npu"):
             continue
         topics = [(zh, en) for pattern, zh, en in TOPICS if re.search(pattern, scope, re.I)][:3]
         yield dict(date=date[:10], source=PROJECTS[repo], version=tag,
@@ -64,6 +68,10 @@ def articles(xml):
         if not title or not re.fullmatch(r"https://vllm\.ai/blog/[\w.-]+", url):
             continue
         if not ASCEND.search(title+" "+item.findtext("description", "")):
+            continue
+        # Tutorials and benchmarks are selected for community insights after review.
+        # Only explicit product announcements belong in the automatic news feed.
+        if not re.search(r"\b(?:announcing|introducing|released|launching|now available|day[- ]?0 support)\b|\bv\d+\.\d+\.\d+\b", title, re.I):
             continue
         date = parsedate_to_datetime(item.findtext("pubDate")).astimezone(timezone.utc)
         yield dict(date=date.date().isoformat(), source="vLLM Blog", version="",
