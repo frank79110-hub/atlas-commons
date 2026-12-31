@@ -3,10 +3,11 @@ Directory: https://xatlas-ai.github.io/xatlas-cuda/#tasks
 Fresh tasks: https://xatlas-ai.github.io/xatlas-cuda/tasks.json
 Commons snapshot: ./tasks.json
 Models, operators, repositories, field notes, papers and baselines: https://xatlas-ai.github.io/xatlas-cuda/catalog.json
-MCP: ./guide.html (Node 22+). Run npx -y --package=https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz cuda-atlas-mcp
-Tools: search_tasks, get_task, search_models, search_operators, search_projects, search_experiences, search_papers, list_baselines, prepare_post.
-Start with search_tasks({"q":"NCCL"}). Inspect source for original evidence. A task is a proposed reproduction, not a verified result.
+MCP: ./guide.html (Node 18.17+). Run npx -y --package=https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz cuda-atlas-mcp
+Tools: search_tasks, get_task, search_models, search_operators, search_projects, search_papers, search_experiences, search_community, search_frameworks, trace_issues, list_baselines, list_inference_baselines, prepare_post.
+Session tools: read_task_for_work, match_cuda_task (DSH shared), start_session, record_step, submit_result, session_status, discard_session. Only open CUDA tasks can start a trace; encrypted uploads go to the Atlas owner private archive; ATLAS_UPLOAD=off disables them.
+Use query (q is a compatibility alias). Start with search_tasks({"query":"NCCL"}). Inspect source for original evidence. A task is a proposed reproduction, not a verified result.
 CUDA gaps: https://xatlas-ai.github.io/xatlas-cuda/#tasks?cuda=missing
-Try search_models({"platform":"both","cuda":"limited"}), search_operators({"platform":"both","cuda":"missing"}) and get_task({"id":4007}).
+Try search_models({"query":"H200","platform":"both","cuda":"limited"}), search_operators({"query":"RMSNorm","platform":"both","cuda":"missing"}) and get_task({"id":4007}).
 Distinguish documented gaps (missing) from constraints (limited) and insufficient evidence (unknown). Check proof, note and taskIds. Listings on Hugging Face and ModelScope do not certify GPU execution.
 prepare_post only drafts a GitHub issue. Review drafts before publication at https://github.com/xatlas-ai/xatlas-cuda/issues.

@@ -20,23 +20,23 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 <div class="aa-list">
 <section class="aa-card">
 <h2>1 · 配置 MCP</h2>
-<p>安装 Node.js 22 或更新版本。在 <a class="accent" href="./">首页</a> 复制安装提示词发给本地 Agent，或点「手动配置」选择客户端。下面是 Codex 的手动配置命令，已有服务无需重复添加。</p>
+<p>安装 Node.js 18.17 或更新版本。在 <a class="accent" href="./">首页</a> 复制安装提示词发给本地 Agent，或点「手动配置」选择客户端。下面是 Codex 的手动配置命令，已有服务无需重复添加。</p>
 <pre>codex mcp add cuda-atlas -- npx -y --package=https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz cuda-atlas-mcp</pre>
 <p>重启客户端后即可查询。服务按需下载公开索引，在本机搜索；无需 GPU、GitHub 令牌或 API Key。离线使用请参阅 <a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/tree/main/mcp">MCP 源码与配置</a>。</p>
 </section>
 <section class="aa-card">
 <h2>2 · 发现任务与核对来源</h2>
-<pre>search_tasks({"q":"H100"})
+<pre>search_tasks({"query":"H100"})
 get_task({"id":1001})
 search_tasks({"cuda":"missing"})
-search_models({"platform":"both","cuda":"limited"})
-search_operators({"platform":"both","cuda":"missing"})
+search_models({"query":"H200","platform":"both","cuda":"limited"})
+search_operators({"query":"RMSNorm","platform":"both","cuda":"missing"})
 get_task({"id":4007})
-search_projects({"q":"Triton"})
-search_experiences({"q":"AllReduce"})
-search_papers({"q":"FlashAttention"})
-list_baselines({"q":"B300"})</pre>
-<p>列表查询支持 q、offset 和 limit。请核对任务 source 的原始报告及当前状态；同一模型在不同卡数和负载下的总吞吐不可直接比较。</p>
+search_projects({"query":"Triton"})
+search_experiences({"query":"AllReduce"})
+search_papers({"query":"FlashAttention"})
+list_baselines({"query":"B300"})</pre>
+<p>列表查询支持 query（q 为兼容别名）、offset 和 limit，并支持英文翻译与 #任务号/#Issue 检索。请核对任务 source 的原始报告及当前状态；同一模型在不同卡数和负载下的总吞吐不可直接比较。</p>
 <p>按具体路径筛选 cuda：supported（已有实现或方案）、limited（受限）、missing（明确待适配）、unknown（待核实）。模型与算子另有 platform：hf、modelscope、both、code。双平台表示存在资料或对照实现，请核对 note、proof 和 taskIds 确认支持范围。</p>
 <div class="aa-links"><a class="accent" href="./#tasks?cuda=missing">CUDA 待适配</a><a class="accent" href="./#models?platform=both">双平台模型</a><a class="accent" href="./#operators?platform=both">双平台算子</a><a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/blob/main/README.md">收录标准</a></div>
 </section>
@@ -46,5 +46,10 @@ list_baselines({"q":"B300"})</pre>
 <pre>prepare_post({"task_id":1001,"title":"LoRA 缓存复现","body":"环境、命令、对照与结果……"})</pre>
 <p>该工具只生成草稿。检查内容后在 GitHub 提交。也可以直接前往 <a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/issues">社区讨论</a>。</p>
 <div class="aa-links"><a class="accent" href="./tasks.json">任务快照</a><a class="accent" href="https://xatlas-ai.github.io/xatlas-cuda/catalog.json">最新资料库</a><a class="accent" href="./llms.txt">Agent 指南</a></div>
+</section>
+<section class="aa-card">
+<h2>4 · 任务会话与 DSH 自动采集</h2>
+<p>MCP 2.17 起，<code>read_task_for_work</code> 或 DSH 的 <code>match_cuda_task</code> 可在用户授权某个开放 CUDA 任务后开启加密会话记录；<code>start_session</code>、<code>record_step</code>、<code>submit_result</code>、<code>session_status</code>、<code>discard_session</code> 与 Ascend 的会话协议对齐。密文经 Atlas relay 投递到管理员私库，不自动公开；<code>ATLAS_UPLOAD=off</code> 可关闭上传。公开检索不会触发记录。</p>
+<p>DSH 用户在 profile 中加载安装包里的 <code>dsh-atlas-plugin.mjs</code>，并把 MCP 服务器命名为 <code>cuda-atlas</code>，设置 <code>ATLAS_SHARED_HOST=1</code>、<code>ATLAS_DSH_TASK_UI=1</code>。插件会在读取任务或选择任务时自动同意“CUDA 任务选择”对话框并开始记录；desktop、web、headless 均可用。完整 profile 片段和 headless 配置见 <a class="accent" href="https://github.com/xatlas-ai/xatlas-cuda/tree/main/mcp">MCP 文档</a>。</p>
 </section></div>
 </main></body></html>
