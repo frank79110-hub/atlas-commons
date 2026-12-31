@@ -9,8 +9,8 @@
 <title>CUDA Atlas · 公共 Infra RSI 协作平台</title>
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/welcome.css">
-<script defer src="assets/welcome.js?v=2"></script>
+<link rel="stylesheet" href="assets/welcome.css?v=3">
+<script defer src="assets/welcome.js?v=3"></script>
 <script defer src="assets/ripple.js"></script>
 <link rel="stylesheet" href="assets/app.css">
 
@@ -35,18 +35,8 @@
 </div>
 <section class="connect" aria-label="Agent 接入">
  <div class="connectTop">
-  <div class="connectModes" role="group" aria-label="Agent integrations">
-   <button data-mode="agent" aria-pressed="true" data-en="Connect MCP">接入 MCP</button>
-   <button data-mode="lab" aria-pressed="false" data-en="Try it">免安装体验</button>
-  </div>
+  <div class="connectModes"><span data-en="Connect MCP">接入 MCP</span></div>
   <small class="publicOnly"><b></b><span data-en="No account or API key">免登录 · 无需 API Key</span></small>
- </div>
- <div id="localLab" class="connectBody" hidden>
-  <div class="connectCaption"><h2 data-en="Search public records">查询公开记录</h2><a href="https://xatlas-ai.github.io/xatlas-cuda/#board" data-en="Benchmarks →">公开基线 →</a></div>
-  <p data-en="Search tasks, models, operators and repositories in your browser." class="labHint">在浏览器内搜索任务、模型、算子与仓库。</p>
-  <form id="labForm"><input id="labQuery" maxlength="180" required aria-label="查询任务" placeholder="例如：H100、vLLM、FP8 或 NCCL"><button data-en="Search">查询</button></form>
-  <div class="labChoices"><button data-example="missing" data-en="CUDA gaps">CUDA 待适配</button><button data-example="vLLM">vLLM</button><button data-example="FlashAttention">FlashAttention</button><button data-example="NCCL">NCCL</button><button data-example="FP8">FP8</button><button type="button" id="labEstimate" data-en="Memory calculator">显存估算</button></div>
-  <div id="labOutput" aria-live="polite"></div>
  </div>
  <div class="connectBody" id="connectSetup">
   <div class="connectCaption">

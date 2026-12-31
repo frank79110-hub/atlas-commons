@@ -20,7 +20,7 @@
  const labels=all('[data-en]').map(node=>[node,node.textContent]);
  const box=el('#connectText'), choices=el('#connectChoices'), copy=el('#connectCopy');
  const drafts=new Map();
- let lang='zh',mode='agent',client=clients[0],example=0,timer,prompt=false;
+ let lang='zh',client=clients[0],example=0,timer,prompt=false;
  try{if(localStorage.getItem('atlas-welcome-lang')==='en')lang='en'}catch{}
  const l=(zh,en)=>lang==='zh'?zh:en;
  const draftKey=()=>lang+example;
@@ -95,15 +95,9 @@
  function display(){
    root.lang=lang==='zh'?'zh-CN':'en';
    document.documentElement.lang=root.lang;
-   el('#labQuery').placeholder=l('例如：H100、vLLM、FP8 或 NCCL','Try H100, vLLM, FP8 or NCCL');
-   el('#labQuery').setAttribute('aria-label',l('查询任务','Search tasks'));
    for(const [node,zh] of labels)node.textContent=l(zh,node.dataset.en);
    if(!root.hidden)document.title='CUDA Atlas · '+el('.skyTitle').textContent;
    all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
-   all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-   el('#localLab').hidden=mode!=='lab';
-   el('#connectSetup').hidden=mode==='lab';
-   if(mode==='lab')return;
    el('#examples').setAttribute('aria-pressed',String(prompt));
    el('#examples').textContent=prompt?l('返回配置','Back to setup'):l('示例指令','Examples');
    choices.classList.toggle('clients',!prompt);
@@ -120,9 +114,7 @@
    lang=b.dataset.lang;
    try{localStorage.setItem('atlas-welcome-lang',lang)}catch{}
    display();
-   if(mode==='lab' && el('#labOutput a') && el('#labQuery').value.trim()) el('#labForm').requestSubmit();
  });
- all('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display()});
  el('#examples').onclick=()=>{prompt=!prompt;display()};
  box.oninput=()=>{drafts.set(draftKey(),box.value);caption();fit()};
  copy.onclick=async()=>{
@@ -137,80 +129,6 @@
  };
  window.addEventListener('resize',()=>{if(!root.hidden)fit()});
  display();
- const out=el('#labOutput');
- const query=el('#labQuery');
- let searchId=0;
- async function index(file) {
-   const r=await fetch(file,{signal:AbortSignal.timeout(4500)});
-   if(!r.ok) throw Error();
-   return r.json();
- }
- el('#labForm').onsubmit=async event=>{
-   event.preventDefault();
-   const id=++searchId;
-   const q=query.value.trim();
-   if(!q)return;
-   const terms=q.toLowerCase().split(/\s+/);
-   out.textContent='…';
-   try {
-     const [tasks,catalog,en]=await Promise.all([
-       index(site+'tasks.json').catch(()=>index('./tasks.json')),
-       index(site+'catalog.json').catch(()=>({})),
-       index(site+'assets/en.json').catch(()=>({}))
-     ]);
-     if(id!==searchId)return;
-     const results=[];
-     const sections={
-       tasks:l('任务','Task'),models:l('模型','Model'),operators:l('算子','Operator'),
-       projects:l('仓库','Repository'),people:l('经验','Insight'),papers:l('论文','Paper'),board:l('基线','Benchmark')
-     };
-     for(const section of Object.keys(sections)){
-       const records=section==='tasks'?tasks:catalog[section]||[];
-       const matches=records.filter(r=>{
-         const translated=JSON.stringify(r,(_,v)=>typeof v==='string' && Object.hasOwn(en,v)?en[v]:v);
-         const status={supported:'已适配 supported',limited:'受限 limited',missing:'待适配 gap gaps',unknown:'待核实 unverified'}[r.cuda];
-         const search=(JSON.stringify(r)+' '+translated+(status?' CUDA '+status:'')).toLowerCase();
-         return terms.every(t=>search.includes(t));
-       });
-       for(const row of matches.slice(0,3)){
-         const link=document.createElement('a');
-         link.className='accent';
-         const title=l(row.title,en[row.title]||row.title);
-         link.textContent=sections[section]+' · '+title+' →';
-         const params=row.id?{task:row.id}:['models','operators'].includes(section)?{item:row.title}:{q:title};
-         link.href=site+'#'+section+'?'+new URLSearchParams(params);
-         const line=document.createElement('div');
-         line.className='aa-links';
-         line.append(link);
-         results.push(line);
-       }
-     }
-     if(['cuda 待适配','待适配','cuda gaps','cuda gap','missing'].includes(q.toLowerCase())){
-       const links=document.createElement('div');
-       links.className='aa-links';
-       for(const section of ['tasks','models','operators','projects']){
-         const link=document.createElement('a');
-         link.className='accent';
-         link.textContent={tasks:l('全部待适配任务','All CUDA gaps'),models:l('模型','Models'),operators:l('算子','Operators'),projects:l('仓库','Repositories')}[section]+' →';
-         link.href=site+'#'+section+'?cuda=missing';
-         links.append(link);
-       }
-       results.unshift(links);
-     }
-     out.replaceChildren(...results.slice(0,8));
-     if(!results.length)out.textContent=l('没有匹配项，请换个关键词。','No matches. Try another keyword.');
-   }catch{
-     if(id===searchId)out.textContent=l('暂时无法读取索引，请稍后重试。','Index unavailable. Please retry.');
-   }
- };
- all('[data-example]').forEach(b=>b.onclick=()=>{query.value=b.textContent;el('#labForm').requestSubmit()});
- el('#labEstimate').onclick=()=>{
-   const input=window.prompt(l('模型总参数量（单位 B，按 BF16 估算权重下限）','Number of parameters in billions, for BF16 weights'));
-   if(input===null)return;
-   searchId++;
-   const n=Number(input);
-   out.textContent=n>0&&n<1e6?'BF16 ≈ '+(n*2e9/2**30).toFixed(1)+' GiB'+l('，不含激活、KV 缓存与运行开销。',' excluding activations, KV cache and runtime overhead.'):l('请输入有效的参数量。','Enter a valid parameter count.');
- };
 
 })();
 const icons={

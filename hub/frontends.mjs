@@ -3,6 +3,8 @@ import {cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync
 import {branches} from './branches.mjs'
 import {ascendSite} from './communities.mjs'
 import {join, dirname} from 'node:path'
+import {setupOnly} from './infra-connect.mjs'
+import {installPrompt} from './install-prompt.mjs'
 
 const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
 const sources = {
@@ -30,6 +32,7 @@ function infraHeader(html, file) {
     return html.replace('<title>', css + '<title>')
       .replace('<a class="accent" href="./">← Ascend Atlas</a>', '')
       .replace('<a class="accent" href="./">首页</a>', '首页')
+      .replace('首页选择客户端，只配置一个 MCP 服务。', '首页复制安装提示词发给本地 Agent，或点「手动配置」选择客户端。只需配置一个 MCP 服务。')
   }
   return html.replace('</head>', css + '</head>')
     .replace(/(<div class="skyOptions">\s*)<a [^>]*class="skyRepo"[^>]*>.*?<\/a>/, '$1')
@@ -68,6 +71,7 @@ async function publish(output, site, path, local) {
     }
     if (createHash('sha256').update(data).digest('hex') !== digest) throw Error('Verify frontend change: ' + site + '/' + file)
     if (!binary && site === 'ascend') {
+      data = setupOnly(file, data)
       data = data.replaceAll(api + '#', ascendSite + '#')
         .replaceAll(api + 'guide.html', ascendSite + 'guide.html')
       if (file.endsWith('.html')) data = data.replaceAll('href="/api/', 'href="' + api + 'api/')
@@ -79,6 +83,7 @@ async function publish(output, site, path, local) {
         .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${ascendIntro.join('')}">`)
         .replace(/<title>.*?<\/title>/, `<title>Ascend Atlas · ${ascendTitle}</title>`)
         .replace(/assets\/welcome\.js\?v=\d+/, 'assets/welcome.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
+        .replace(/assets\/welcome\.css\?v=\d+/, 'assets/welcome.css?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         .replace(/assets\/app\.js\?v=\d+/, 'assets/app.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
         // Keep the same language switch available after entering the community directory.
         .replace('</head>', '<script defer src="assets/ascend-locale.js?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12) + '"></script>\n</head>')
@@ -88,9 +93,14 @@ async function publish(output, site, path, local) {
         .replace('href="#papers">学术进展', 'href="#papers">业界进展')
         .replace(/assets\/app\.css\?v=\d+/, 'assets/app.css?v=' + (process.env.GITHUB_SHA || digest).slice(0, 12))
       if (file === 'assets/app.css') data += '\n' + readFileSync(new URL('ascend-locale.css', import.meta.url), 'utf8')
-      if (file === 'assets/welcome.js') data = data.replace('if(show)display();', 'if(show || !root.lang)display();')
+      if (file === 'assets/welcome.js') {
+        // Serve the signed public package on Pages so npm need not reach workers.dev.
+        const archive = data.match(/downloads\/ascend-atlas-mcp-[\d.]+\.tgz/)?.[0]
+        if (!inventory.ascend[archive] || !inventory.ascend[archive + '.sig.json']) throw Error('Missing verified MCP download')
+        data = installPrompt(data.replace(api + archive, ascendSite + archive)).replace('if(show)display();', 'if(show || !root.lang)display();')
         .replace(/document\.title=l\('Ascend Atlas .*?\);/,
         "document.title='Ascend Atlas · '+el('.skyTitle').textContent;")
+      }
       if (file === 'assets/app.js') {
         data = data
           .replace("papers:['学术进展','按发表时间与研究方向查找论文。','全部|预训练|后训练|推理|算子|Agent|评测']",
@@ -154,7 +164,8 @@ export async function frontends(output) {
   for (const file of ['site.css','app.css','welcome.css','summit.webp','mark.svg','ripple.js','rank.svg']) {
     copyFileSync(join(output,'infra/ascend/assets',file), join(cuda,'assets',file))
   }
-  copyFileSync(new URL('./cuda/welcome.js', import.meta.url), join(cuda,'assets/welcome.js'))
+  const cudaWelcome = readFileSync(new URL('./cuda/welcome.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+  writeFileSync(join(cuda,'assets/welcome.js'), installPrompt(cudaWelcome))
   copyFileSync(new URL('../LICENSE-Ascend-Atlas.txt', import.meta.url), join(cuda,'LICENSE-Ascend-Atlas.txt'))
   const mathPath = join(output, 'math')
   cpSync(new URL('./math/', import.meta.url), mathPath, {recursive:true})

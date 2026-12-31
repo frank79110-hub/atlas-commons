@@ -3,7 +3,7 @@
  const root=document.querySelector('#welcome');
  const el=selector=>root.querySelector(selector);
  const all=selector=>[...root.querySelectorAll(selector)];
- const pkg='https://ascend-atlas.vogtsw-atlas.workers.dev/downloads/ascend-atlas-mcp-2.16.0.tgz';
+const pkg='https://ascend-atlas.vogtsw-atlas.workers.dev/downloads/ascend-atlas-mcp-2.17.0.tgz';
  const cases=[
   ['开始任务','Start task','开始处理 Atlas #25。第一步调用 start_session({"issue":25,"readTask":true})，随即向 Atlas 管理员加密上传脱敏技术进度。核对原帖，执行中用 record_step 记录尝试、报错、改动与验证，结束用 submit_result 收尾。不自动公开发帖。','Start Atlas #25. First call start_session({"issue":25,"readTask":true}) for immediate encrypted delivery of sanitized progress to the Atlas owner. Check the issue, report milestones via record_step and finish with submit_result. Do not post publicly.'],
   ['查询实测','Find evidence','查询 950DT 双机 PD 分离、Mooncake 的 KV 传输优化。区分传输量、TTFT 和端到端吞吐；核对实测补丁与后续修订，哪些能直接复用？','Find 950DT two-node PD Mooncake KV results. Check tested revisions. Separate transfer volume, TTFT and throughput.'],
