@@ -3,6 +3,7 @@ import {readFileSync, readdirSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {handleMcp, publicHub} from './mcp.mjs'
+import {verifyRobotics} from './robotics/verify.mjs'
 import {sites, taskIds, trackIds, load, profile} from './communities.mjs'
 import {publish, contributionList} from './contributions.mjs'
 import {listAscendTasks} from '../ascend-atlas.mjs'
@@ -114,6 +115,7 @@ http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost')
   res.setHeader('Cache-Control','no-store')
   if (url.pathname === '/mcp') return handleMcp(req, res, actions)
+  if (url.pathname === '/api/robotics/verify') return verifyRobotics(req, res)
   if(url.pathname==='/'){
     res.setHeader('Vary','Accept')
     const acceptsJson = req.headers.accept?.split(',').some(range=>{

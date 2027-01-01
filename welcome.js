@@ -28,7 +28,8 @@
   }
   if (repo) find('[data-method="api"]').hidden = true
   let language = 'zh'
-  let mode = 'agent'
+  const quick = find('#quickSetup')
+  let mode = quick ? 'quick' : 'agent'
   let method = 'mcp'
   let resetLabel
   let pendingSearch
@@ -114,6 +115,10 @@
 
   function render() {
     root.lang = text('zh-CN', 'en')
+    if (quick) {
+      document.documentElement.lang = root.lang
+      quick.hidden = mode !== 'quick'
+    }
     for (const [node, label] of labels) node.textContent = text(...label)
     for (const button of all('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === language)
     for (const button of all('[data-mode]')) button.setAttribute('aria-pressed', button.dataset.mode === mode)
@@ -121,7 +126,7 @@
     find('#localLab').hidden = mode !== 'lab'
     find('#connectSetup').hidden = mode !== 'agent'
     query.placeholder = text(...site.placeholder)
-    if (mode === 'lab') return
+    if (mode !== 'agent') return
     const items = options()
     choices.replaceChildren(...items.map((item, i) => {
       const button = document.createElement('button')

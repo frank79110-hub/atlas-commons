@@ -46,12 +46,14 @@
     <section class="connect" aria-label="Agent 接入">
       <div class="connectTop">
         <div class="connectModes" role="group" aria-label="Agent integrations">
-          <button data-mode="agent" aria-pressed="true" data-en="Connect agent">接入 Agent</button>
+          {{quickMode}}
+          <button data-mode="agent" aria-pressed="{{agentSelected}}" data-en="{{agentTabEn}}">{{agentTab}}</button>
           <button data-mode="lab" aria-pressed="false" data-en="Try it">免安装体验</button>
         </div>
         <small class="publicOnly"><b></b><span data-en="Local · No API key">本地接入 · 无需 API Key</span></small>
       </div>
-      <div class="connectBody" id="connectSetup">
+      {{quickSetup}}
+      <div class="connectBody" id="connectSetup" {{manualHidden}}>
         <div class="connectCaption">
           <div class="agentMethods" role="group" aria-label="接入方式">
             <button data-method="mcp" aria-pressed="true" data-en="Connect MCP">接入 MCP</button>

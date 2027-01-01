@@ -1,0 +1,80 @@
+[data-community=robotics] #welcome {
+  --teal: #78f0d8;
+  --muted: #a9c6d6;
+}
+[data-community=robotics] .connect {
+  margin-top: clamp(52px, 8svh, 96px);
+  background: linear-gradient(115deg, #0d273bfa, #091929f7);
+  border-color: #86e4e44d;
+}
+[data-community=robotics] .connectModes [aria-pressed=true]::after {
+  background: var(--teal);
+}
+[data-community=robotics] .skyFoot a {color:#aad9df}
+#quickSetup {padding-block: 18px 22px}
+#quickSetup p {margin: 0}
+.setupCaption, .setupCaption a, .setupActions, .setupActions button, .setupPrompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.setupCaption {justify-content: space-between; color: var(--muted); font-size: 13px}
+.setupCaption a {color: #ace8e6; gap: 4px; white-space: nowrap}
+.setupCaption svg {width: 14px; height: 14px}
+.setupPrompt {
+  padding: 14px 16px;
+  align-items: flex-start;
+  margin-block: 14px 18px;
+  background: #041320cc;
+  border: 1px solid #96dcf22b;
+  border-radius: 12px;
+  color: #e1f2fa;
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.setupPrompt svg {color: var(--teal); margin-top: 4px}
+.setupActions {flex-wrap: wrap; gap: 12px}
+.setupActions button {
+  justify-content: center;
+  border-radius: 9px;
+  font-weight: 600;
+  padding: 10px 20px;
+  gap: 8px;
+}
+.setupActions button:disabled {opacity: .6; cursor: progress}
+#welcome #deployRobotics {background: var(--teal); color: #042b34}
+#welcome #deployRobotics:hover {background: #a8ffec}
+#verifyRobotics {color: #dcfcf7; box-shadow: inset 0 0 0 1px #91e6e780}
+#verifyRobotics:hover {background: #84eddd16}
+#setupStatus {flex: 1 1 220px; font-size: 13px; color: var(--teal)}
+#setupStatus:empty {display:none}
+#setupStatus:is([data-state=failed],[data-state=unavailable]) {color: #ffdaa2}
+#verifyFallback {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #80c0da36;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#copyVerify {margin-top: 8px; color: var(--teal); font-weight: 600}
+@media (max-width: 950px) {
+  [data-community=robotics] #welcome .scene-control {position: absolute; top: 76px; right: 4vw}
+}
+@media (max-width: 640px) {
+  [data-community=robotics] #welcome .connectModes {gap: 0; justify-content: space-between}
+  [data-community=robotics] #welcome .connectModes button {font-size: clamp(11px, 3.4vw, 14px)}
+  #quickSetup {padding-block: 14px 16px}
+  .setupCaption {font-size: 12px; align-items: flex-start}
+  .setupPrompt {font-size: 13px; padding: 11px; line-height: 1.7; gap: 6px; margin-block: 12px 14px}
+  .setupPrompt svg {width: 15px; height: 15px}
+  .setupActions button {flex: 1; padding-inline: 6px}
+  #setupStatus {flex-basis: 100%}
+}
+@media (max-width: 640px) and (max-height: 750px) {
+  [data-community=robotics] #welcome:has(.scene) .skyHero {padding-top: 24px}
+  [data-community=robotics] #welcome .skyHero h1 {margin-block: 10px}
+  [data-community=robotics] #welcome .skyEnter {margin-top: 18px}
+  [data-community=robotics] .connect {margin-top: 44px}
+}

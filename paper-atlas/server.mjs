@@ -66,6 +66,7 @@ function siteManifest(community) {
 function siteInstructions(community, name, query, track) {
   if (!community) return instructions
   let trackRule = ''
+  if (community === 'robotics') trackRule = 'Deploy and verify Robotics via Atlas Commons MCP: /install.md?community=robotics\n'
   if (community === 'infra') {
     trackRule = track
       ? `Atlas Commons MCP: search_tasks({"community":"infra","track":"${track}"}). Include track="${track}" in new tasks.\n`
@@ -142,6 +143,9 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       if (pathname === '/') return send(200, page.html, 'text/html')
       if (pathname === '/llms.txt') return send(200, page.docs, 'text/plain')
+      if (pathname === '/install.md' && community === 'robotics') {
+        return send(200, readFileSync(new URL('../hub/robotics/install.md', import.meta.url)), 'text/markdown')
+      }
       if (pathname === '/atlas.json') return send(200, site.manifest)
       if (pathname.startsWith('/community/')) {
         const asset = assets.get(pathname.slice('/community/'.length))

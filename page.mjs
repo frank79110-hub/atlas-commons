@@ -4,7 +4,7 @@ import {catalogs} from './catalog.mjs'
 import {sites} from './hub/communities.mjs'
 import {installInfo, installText} from './hub/install-prompt.mjs'
 
-const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
+const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const files = ['style.css', 'app.js', 'welcome.js', 'art.js', 'drawers.mjs', 'summit.webp', 'resonance.webp', 'kinematics.webp', 'LICENSE-Ascend-Atlas.txt']
 const types = {css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', webp: 'image/webp', txt: 'text/plain'}
 
@@ -14,8 +14,10 @@ export function communityAssets(community) {
   const assets = community === 'infra' ? [...files, 'ascend-atlas.mjs']
     : files.filter(file => !file.endsWith('.webp') || file === (artwork[community] || 'summit.webp'))
   if (artwork[community]) assets.push('motion.js', 'motion.css', community + '.js')
+  if (community === 'robotics') assets.push('robotics-setup.js', 'robotics-setup.css')
   const filesByName = new Map(assets.map(file => {
-    const path = file === 'drawers.mjs' && community !== 'math' ? 'paper-atlas/' + file : file
+    let path = file === 'drawers.mjs' && community !== 'math' ? 'paper-atlas/' + file : file
+    if (file.startsWith('robotics-setup.')) path = 'hub/robotics/' + file
     return [file, {source: new URL(path, import.meta.url), type: types[file.split('.').at(-1)]}]
   }))
   filesByName.set(community + '.svg', {
@@ -67,6 +69,7 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
   const {trackMark, ...catalog} = catalogs[community]
   const site = {...welcomeContent[community]}
   const math = community === 'math'
+  const robotics = community === 'robotics'
   const parentQuery = !repo && !math ? '?community=' + community : ''
   const query = parentQuery && track ? parentQuery + '&subsite=' + track : parentQuery
   const hub = repo ? (track ? '../../' : '../') : 'http://127.0.0.1:4180/'
@@ -105,7 +108,9 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     landingHome: community === 'infra' ? '' : `<a class="skyRepo" href="${hub}" aria-label="社区总站">
           <svg><use href="#home"/></svg><span data-en="Atlas Commons">社区总站</span>
         </a>`,
-    assets: assetRoot,
+    assets: assetRoot, quickMode: '', quickSetup: '',
+    agentTab: robotics ? '手动配置' : '接入 Agent', agentTabEn: robotics ? 'Manual setup' : 'Connect agent',
+    agentSelected: String(!robotics), manualHidden: robotics ? 'hidden' : '',
     feed: repo ? 'tasks.json' : 'atlas.json' + parentQuery,
     feedTitle: repo ? 'Tasks' : 'Atlas',
     download: repo ? 'tasks.json' : 'api/tasks' + (math ? '?collection=all' : parentQuery) + (track ? '&amp;track=' + track : ''),
@@ -116,6 +121,41 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
   <script defer src="${labels.assets}motion.js"></script>
   <script defer src="${labels.assets}${community}.js"></script>` : ''
   let layout = template
+  if (robotics) {
+    const guide = repo ? './install.md' : './install.md?community=robotics'
+    const url = repo ? 'https://' + repo.replace('/', '.github.io/') + '/robotics/install.md'
+      : 'http://127.0.0.1:4179/install.md?community=robotics'
+    labels.animation += `
+  <link rel="alternate" type="text/markdown" title="Robotics MCP" href="${guide}">
+  <link rel="stylesheet" href="${assetRoot}robotics-setup.css">
+  <script defer src="${assetRoot}robotics-setup.js"></script>`
+    labels.quickMode = '<button data-mode="quick" aria-pressed="true">Robotics MCP</button>'
+    labels.quickSetup = `<div class="connectBody" id="quickSetup">
+        <div class="setupCaption">
+          <p data-en="Click Deploy, then paste the prompt into your agent.">点击「一键部署」复制提示词，发给 Agent。</p>
+          <a href="${guide}" target="_blank" rel="noopener"><span data-en="Install guide">安装说明</span><svg><use href="#external"/></svg></a>
+        </div>
+        <div class="setupPrompt">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7m9 0h7"/></svg>
+          <p id="deployPrompt" data-en="Follow ${url} to set up Robotics Atlas MCP in this agent and verify it by fetching the Reacher-v5 task.">请按 ${url} 在当前 Agent 中部署 Robotics Atlas MCP，并读取 Reacher-v5 任务验证连接。</p>
+        </div>
+        <div class="setupActions">
+          <button id="deployRobotics" aria-describedby="deployPrompt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+            <span data-en="Deploy">一键部署</span>
+          </button>
+          <button id="verifyRobotics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5.5V11c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5.5Z"/><path d="m8 12 2.6 2.6L16 9"/></svg>
+            <span data-en="Verify">一键验证</span>
+          </button>
+          <span id="setupStatus" role="status"></span>
+        </div>
+        <div id="verifyFallback" hidden>
+          <p id="verifyPrompt" data-en='Use the connected Atlas MCP to call search_tasks({"community":"robotics","q":"Reacher-v5"}) and get_task({"community":"robotics","id":3}). Report the returned title and success criteria, or where the check failed.'>请用已接入的 Atlas MCP 调用 search_tasks({"community":"robotics","q":"Reacher-v5"}) 和 get_task({"community":"robotics","id":3})，报告实际返回的标题和到位判据，或指出失败步骤。</p>
+          <button id="copyVerify" data-en="Copy verification prompt">复制验证指令</button>
+        </div>
+      </div>`
+  }
   // The Infra landing is a platform selector. Only the two child sites own directories.
   if (community === 'infra' && !track) {
     const platforms = ['ascend', 'cuda']
@@ -156,7 +196,7 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
       .replace('<head>', `<head><script src="../enter.js" data-destination="${destination}"></script>`)
       .replaceAll('<a href="#', '<a href="' + destination + '#')
       .replace('href="./{{feed}}"', 'href="' + destination + 'tasks.json"')
-      .replaceAll('href="./llms.txt', 'href="' + destination + 'llms.txt')
+      .replaceAll('href="./llms.txt', 'href="' + (robotics ? './' : destination) + 'llms.txt')
   }
   const html = layout.replace(/{{(\w+)}}/g, (_, key) => labels[key])
   return {name: site.name, query, html}

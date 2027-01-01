@@ -124,7 +124,12 @@ Agent instructions: ${base}llms.txt
         const options = {assets:'./'+assetDir, destination:root}
         write(path+'index.html',renderPage(id,repo,undefined,options).html)
         write(path+'tasks.json', JSON.stringify(rows))
-        write(path+'llms.txt', '# '+name+' Atlas\nCommunity: '+root+'\nTasks: '+root+'tasks.json\nAgent guide: '+root+'llms.txt\n')
+        let docs = '# '+name+' Atlas\nCommunity: '+root+'\nTasks: '+root+'tasks.json\nAgent guide: '+root+'llms.txt\n'
+        if (id === 'robotics') {
+          copyFileSync(source('robotics/install.md'), join(output, path, 'install.md'))
+          docs += 'Deploy and verify Robotics via Atlas Commons MCP: ./install.md\n'
+        }
+        write(path+'llms.txt', docs)
       }
       return [{id,name,url:'./'+id+'/',communityUrl:root,count:rows.length,docs:root+'llms.txt',tasksUrl:root+'tasks.json'}]
     }
@@ -159,6 +164,7 @@ Agent instructions: ${base}llms.txt
   write('llms.txt', `# Atlas Commons
 Read-only tasks: ./tasks.json
 Community directory: ./communities.json
+Robotics MCP installation and read-only verification: ./robotics/install.md
 Communities: ${directory.map(site => site.id).join(', ')}.
 Each track's siteUrl opens its community. Use docs for agent instructions and tasksUrl for the Commons task index.
 Resolve these files relative to this document. Task href opens the community detail page. The source field links to the original reference.
