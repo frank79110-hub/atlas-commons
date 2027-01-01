@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {welcomeContent, infraSubsites} from './welcome-content.mjs'
 import {catalogs} from './catalog.mjs'
 import {sites} from './hub/communities.mjs'
+import {branches} from './hub/branches.mjs'
 import {installInfo, installText} from './hub/install-prompt.mjs'
 
 const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
@@ -98,6 +99,7 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
     libraryLabel: catalog.libraryLabel,
     tasksLabel: math ? '论文开放问题' : '任务广场',
     tasksEn: math ? 'Paper problems' : 'Tasks',
+    projectLink: robotics ? `<a href="${branches.robotics}#projects" data-en="Open-source projects">开源项目</a> ·` : '',
     publish: math ? '推荐问题' : '发起复现',
     guide: math ? '收录标准' : '核查指南',
     hidden: repo ? 'hidden' : '',
@@ -122,6 +124,7 @@ export function renderPage(community, repo = '', publishedTasks, {track = '', as
   <script defer src="${labels.assets}${community}.js"></script>` : ''
   let layout = template
   if (robotics) {
+    layout = layout.replace('</head>', `  <link rel="alternate" type="application/json" href="${branches.robotics}projects.json" title="Robotics projects">\n</head>`)
     const guide = repo ? './install.md' : './install.md?community=robotics'
     const url = repo ? 'https://' + repo.replace('/', '.github.io/') + '/robotics/install.md'
       : 'http://127.0.0.1:4179/install.md?community=robotics'

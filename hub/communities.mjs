@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {branches} from './branches.mjs'
 
 const registry = JSON.parse(readFileSync(new URL('./communities.json', import.meta.url), 'utf8'))
 const ids = new Set()
@@ -29,6 +30,7 @@ function withParameter(base, key, value) {
 export const sites = registry.map(({id, name, url, docs, tasksUrl, mcp, manifest, tracks}) => {
   register(id, name, ids, 'community')
   const site = {id, name, url: httpUrl(url)}
+  if (id === 'robotics') site.projectsUrl = branches.robotics + 'projects.json'
   if (docs) site.docs = httpUrl(docs, site.url)
   if (mcp) site.mcp = httpUrl(mcp, site.url)
   if (tasksUrl) site.tasksUrl = httpUrl(tasksUrl, site.url)

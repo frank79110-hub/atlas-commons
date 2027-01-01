@@ -3,6 +3,7 @@ import {readFileSync, readdirSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {handleMcp, publicHub} from './mcp.mjs'
+import {searchRoboticsProjects} from './robotics/projects.mjs'
 import {verifyRobotics} from './robotics/verify.mjs'
 import {sites, taskIds, trackIds, load, profile} from './communities.mjs'
 import {publish, contributionList} from './contributions.mjs'
@@ -83,6 +84,7 @@ const actions = {
   list_communities: listCommunities,
   get_community: getCommunity,
   search_tasks: searchTasks,
+  search_robotics_projects: searchRoboticsProjects,
   list_ascend_tasks: () => listAscendTasks(async () => {
     const result = await searchTasks({community: 'infra', track: 'ascend'})
     return result.tasks
