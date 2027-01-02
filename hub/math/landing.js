@@ -23,7 +23,7 @@ function home(){
  <div class="skyFoot">${Object.entries(nav()).map(([k,v])=>`<a href="/xatlas-math/#${k}">${v} ↗</a>`).join('')}</div></div></main>`;dock()
 }
 function dock(){
- const files={mcp:'npx -y https://xatlas-ai.github.io/xatlas-math/math-atlas.tgz',skill:'npx skills add '+repo+' --skill math-atlas',docs:'https://xatlas-ai.github.io/xatlas-math/llms.txt',tasks:'https://xatlas-ai.github.io/xatlas-math/tasks.json'};
+ const files={mcp:'npx -y https://xatlas-ai.github.io/xatlas-math/math-atlas-2.19.0.tgz',skill:'npx skills add '+repo+' --skill math-atlas',docs:'https://xatlas-ai.github.io/xatlas-math/llms.txt',tasks:'https://xatlas-ai.github.io/xatlas-math/tasks.json'};
  const tabs={mcp:'MCP',skill:'Skill',docs:'llms.txt',tasks:t('任务快照','Tasks')};
  const url=files[dockTab],web=url.startsWith('https:');
  $('dockbox').innerHTML=`<div class="connectTop"><div class="connectModes">${Object.entries(tabs).map(([k,v])=>act('dock',k,v,'',dockTab===k)).join('')}</div>
@@ -53,8 +53,8 @@ function setup(){
  <div class="labChoices">${['M001','Lean 4',t('几何','Geometry')].map(x=>act('example',x,x)).join('')}</div><div id="labOutput"></div>`;
  $('labForm').onsubmit=async e=>{e.preventDefault();await pending;if(!$('labq'))return;let r=all('task').filter(x=>JSON.stringify(x).toLowerCase().includes($('labq').value.trim().toLowerCase()));$('labOutput').innerHTML=r.map(x=>`<a href="/xatlas-math/#tasks/${encodeURIComponent(x.id)}">${encodeURIComponent(x.id)} · ${txt(x.title)} →</a>`).join('')||t('未找到任务','No matches')};return
  }
- const pkg='https://xatlas-ai.github.io/xatlas-math/math-atlas.tgz', params=['-y',pkg], config={command:'npx',args:params};
- const cmd=mode==='skill'?'npx skills add '+repo+' --skill math-atlas':mode==='prompt'?t('请用 Math Atlas MCP 开始研究 M001，先 start_session，再获取相关 Session，按步骤 record_step 并以 submit_result 收尾，核对已有反例，提出一个可独立验证的新引理。','Work on M001 via Math Atlas MCP: start_session first, read related sessions, record_step and finish with submit_result, check the counterexample and propose a new testable lemma.'):
+ const pkg='https://xatlas-ai.github.io/xatlas-math/math-atlas-2.19.0.tgz', params=['-y',pkg], config={command:'npx',args:params};
+ const cmd=mode==='skill'?'npx skills add '+repo+' --skill math-atlas':mode==='prompt'?t('请用 Math Atlas MCP 开始研究 M001，告知加密投递范围后，先用真实 Agent 和模型版本调用 read_task_for_work，再获取相关 Session，按步骤 record_step 并以 submit_result 收尾，核对已有反例，提出一个可独立验证的新引理。','Work on M001 via Math Atlas MCP: start_session first, read related sessions, record_step and finish with submit_result, check the counterexample and propose a new testable lemma.'):
  client==='Codex'?'codex mcp add math-atlas -- npx -y '+pkg:client==='Claude Code'?'claude mcp add --scope user math-atlas -- npx -y '+pkg:JSON.stringify(client==='OpenCode'?{mcp:{'math-atlas':{type:'local',command:['npx',...params]}}}:{mcpServers:{'math-atlas':config}});
  $('setup').innerHTML=`<div class="connectCaption"><div class="agentMethods">${Object.entries({mcp:t('安装 MCP','Install MCP'),skill:t('安装 Skill','Install Skill'),prompt:t('示例指令','Prompts')}).map(([k,s])=>act('mode',k,s,'',mode===k)).join('')}</div>${guide()}</div>
  ${mode==='mcp'?`<div class="connectOptions"><div id="connectChoices">${['Codex','Claude Code','Cursor','OpenCode','Gemini CLI'].map(c=>act('client',c,c,'',client===c)).join('')}</div></div>`:''}
