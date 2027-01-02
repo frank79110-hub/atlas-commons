@@ -48,6 +48,7 @@
         <div class="connectModes" role="group" aria-label="Agent integrations">
           {{quickMode}}
           <button data-mode="agent" aria-pressed="{{agentSelected}}" data-en="{{agentTabEn}}">{{agentTab}}</button>
+          {{promptMode}}
           <button data-mode="lab" aria-pressed="false" data-en="Try it">免安装体验</button>
         </div>
         <small class="publicOnly"><b></b><span data-en="Local · No API key">本地接入 · 无需 API Key</span></small>
@@ -55,10 +56,11 @@
       {{quickSetup}}
       <div class="connectBody" id="connectSetup" {{manualHidden}}>
         <div class="connectCaption">
+          {{modeTitle}}
           <div class="agentMethods" role="group" aria-label="接入方式">
             <button data-method="mcp" aria-pressed="true" data-en="Connect MCP">接入 MCP</button>
             <button data-method="api" aria-pressed="false">HTTP API</button>
-            <button data-method="prompt" aria-pressed="false" data-en="Prompts">示例指令</button>
+            <button data-method="prompt" aria-pressed="false" data-en="Prompts" {{manualHidden}}>示例指令</button>
           </div>
           <div class="agentGuides">
             {{trackGuide}}
@@ -78,6 +80,7 @@
       <div id="localLab" class="connectBody" hidden>
         <div class="connectCaption">
           <h2></h2>
+          {{labScopes}}
           <a href="#{{special}}" data-en="{{specialEn}} →">{{specialLabel}} →</a>
         </div>
         <p class="labHint"></p>
@@ -90,6 +93,7 @@
       </div>
     </section>
     <div class="skyFoot">
+      {{issueLink}}
       <a href="#tasks" data-en="{{tasksEn}}">{{tasksLabel}}</a> ·
       {{projectLink}}
       <a href="#{{special}}" data-en="{{specialEn}}">{{specialLabel}}</a> ·

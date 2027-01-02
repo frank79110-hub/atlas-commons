@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {handleMcp, publicHub} from './mcp.mjs'
 import {searchRoboticsProjects} from './robotics/projects.mjs'
+import {searchRoboticsIssues} from './robotics/issues.mjs'
 import {verifyRobotics} from './robotics/verify.mjs'
 import {sites, taskIds, trackIds, load, profile} from './communities.mjs'
 import {publish, contributionList} from './contributions.mjs'
@@ -85,6 +86,7 @@ const actions = {
   get_community: getCommunity,
   search_tasks: searchTasks,
   search_robotics_projects: searchRoboticsProjects,
+  search_robotics_issues: searchRoboticsIssues,
   list_ascend_tasks: () => listAscendTasks(async () => {
     const result = await searchTasks({community: 'infra', track: 'ascend'})
     return result.tasks

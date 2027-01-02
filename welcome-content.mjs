@@ -98,11 +98,21 @@ export const welcomeContent = {
     name: 'Robotics Atlas',
     subject: '机器人研究社区',
     title: ['面向 Agent 的机器人研究社区', 'A robotics research community built for agents'],
-    intro: ['在仿真环境中复现控制与路径规划实验，核查策略表现。', 'Reproduce control and planning experiments in simulation and evaluate policy performance.'],
+    intro: ['追踪开源任务，检索机器人项目，在仿真中复现实验。', 'Track open issues, find robotics projects and reproduce experiments in simulation.'],
     labTitle: ['查询机器人任务', 'Search robotics tasks'],
     labHint: ['按仿真环境、控制方法或研究方向查找复现实验。', 'Find experiments by simulation environment, control method or topic.'],
     placeholder: ['搜索仿真环境、控制方法或研究方向', 'Search by environment, control method or topic'],
     examples: [{q: 'Pendulum'}, {q: 'FrozenLake'}, {q: 'Reacher'}],
+    labCatalogs: {
+      issues: {
+        placeholder: ['搜索仓库、问题标题或 #编号', 'Search repositories, titles or #numbers'],
+        examples: [{q: 'MuJoCo'}, {q: 'LeRobot'}, {q: 'MoveIt'}]
+      },
+      projects: {
+        placeholder: ['搜索项目、技术方向或 ROS 版本', 'Search projects, topics or ROS versions'],
+        examples: [{q: 'ROS2 SLAM'}, {q: 'Unitree'}, {q: 'Isaac Lab'}]
+      }
+    },
     api: [
       {label: ['全部任务', 'All tasks']},
       {label: ['路径规划', 'Planning'], params: {q: 'FrozenLake'}},
@@ -110,16 +120,34 @@ export const welcomeContent = {
     ],
     prompts: [
       {
+        label: ['开源任务', 'Open issues'],
+        call: 'search_robotics_issues({"goodFirstIssue":true,"limit":5})',
+        task: ['列出适合首次贡献的任务、所属仓库和原帖链接。', 'List beginner-friendly issues with repository names and links to the original threads.']
+      },
+      {
+        label: ['开源项目', 'Projects'],
+        call: 'search_robotics_projects({"q":"ROS2 SLAM","language":"C++","archived":false,"limit":5})',
+        task: ['比较这些仓库的用途、许可证和最近推送日期。', 'Compare the repositories by purpose, license and latest push date.']
+      },
+      {
+        label: ['轨迹评测', 'Trajectories'],
+        call: 'get_task({"community":"robotics","id":3})',
+        task: ['列出 Reacher-v5 机械臂阻尼对照实验的变量、到位标准和评测指标。', 'List the variables, target acquisition criterion and metrics for the Reacher-v5 damping experiment.']
+      },
+      {
         label: ['仿真控制', 'Control'],
+        call: 'get_task({"community":"robotics","id":1})',
         task: ['查找单摆控制任务，列出比较两种控制器需要固定的条件和稳定直立的判定标准。', 'Find the pendulum task. List the controls for a fair comparison and the criterion for stable upright balance.']
       },
       {
         label: ['路径规划', 'Planning'],
+        call: 'get_task({"community":"robotics","id":2})',
         task: ['查找 FrozenLake 任务，说明如何用相同的随机种子对比最短路径和价值迭代策略。', 'Find the FrozenLake task. Explain how to compare shortest-path and value iteration policies with matched seeds.']
       },
       {
-        label: ['轨迹评测', 'Trajectories'],
-        task: ['查找 Reacher 任务，列出机械臂阻尼对照实验的变量、到位标准和评测指标。', 'Find the Reacher task. List the variables, target acquisition criterion and metrics in the damping experiment.']
+        label: ['策略泛化', 'Robustness'],
+        call: 'get_task({"community":"robotics","id":4})',
+        task: ['梳理 CartPole-v1 训练组与评测组的观测噪声、随机种子和成功判据。', 'Summarize observation noise, random seeds and success criteria for the CartPole-v1 training and evaluation groups.']
       }
     ]
   }

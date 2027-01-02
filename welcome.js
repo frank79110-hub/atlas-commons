@@ -11,20 +11,20 @@
   const copyLabel = find('#connectCopy span')
   const query = find('#labQuery')
   const output = find('#labOutput')
+  const labScopes = find('#labScopes')
+  let lab = labScopes ? 'issues' : 'tasks'
   const mcp = 'http://127.0.0.1:4180/mcp'
   const labels = new Map([...all('[data-en]')].map(node => [node, [node.textContent, node.dataset.en]]))
   labels.set(find('#localLab h2'), site.labTitle)
   labels.set(find('.labHint'), site.labHint)
-  for (const {q, label} of site.examples) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.dataset.example = q
-    labels.set(button, label || [q, q])
+  for (const button of all('[data-scope]')) {
     button.onclick = () => {
-      query.value = q
-      search()
+      if (lab === button.dataset.scope) return
+      lab = button.dataset.scope
+      pendingSearch?.abort()
+      output.replaceChildren()
+      renderLab()
     }
-    find('.labChoices').append(button)
   }
   if (repo) find('[data-method="api"]').hidden = true
   let language = 'zh'
@@ -39,13 +39,36 @@
     return language === 'zh' ? zh : en
   }
 
+  function renderLab() {
+    const catalog = site.labCatalogs?.[lab] || site
+    if (labScopes) {
+      find('#localLab h2').hidden = true
+      find('.labHint').hidden = true
+      for (const button of all('[data-scope]')) button.setAttribute('aria-pressed', button.dataset.scope === lab)
+    }
+    query.placeholder = text(...catalog.placeholder)
+    query.setAttribute('aria-label', query.placeholder)
+    find('.labChoices').replaceChildren(...catalog.examples.map(({q, label}) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.example = q
+      button.textContent = label ? text(...label) : q
+      button.onclick = () => {
+        query.value = q
+        search()
+      }
+      return button
+    }))
+  }
+
   function taskApi(params) {
     const url = new URL('./api/tasks', location.href)
     url.search = new URLSearchParams({...scope, ...params})
     return url.href
   }
 
-  function instructions(track) {
+  function instructions(track, example) {
+    if (example) return text(`请通过 Atlas MCP 调用 ${example}。`, `Call ${example} via Atlas MCP.`)
     const filter = track ? {track} : {}
     if (repo) {
       const call = `search_tasks(${JSON.stringify({community, ...filter})})`
@@ -87,9 +110,9 @@
         help: apiHint,
         copy: command
       })),
-      prompt: site.prompts.map(({label, task, track}) => ({
+      prompt: site.prompts.map(({label, task, track, call}) => ({
         name: text(...label),
-        value: instructions(track) + '\n' + text(...task),
+        value: instructions(track, call) + '\n' + text(...task),
         help: promptHint,
         copy: prompt
       }))
@@ -118,15 +141,21 @@
     if (quick) {
       document.documentElement.lang = root.lang
       quick.hidden = mode !== 'quick'
+      const manualMethods = !repo && mode === 'agent'
+      find('.agentMethods').hidden = !manualMethods
+      find('#modeTitle').hidden = manualMethods
+      find('#modeTitle').textContent = mode === 'prompt'
+        ? text('让 Agent 查询', 'Ask your agent')
+        : text('配置 MCP 客户端', 'Configure your MCP client')
     }
     for (const [node, label] of labels) node.textContent = text(...label)
     for (const button of all('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === language)
     for (const button of all('[data-mode]')) button.setAttribute('aria-pressed', button.dataset.mode === mode)
     for (const button of all('[data-method]')) button.setAttribute('aria-pressed', button.dataset.method === method)
     find('#localLab').hidden = mode !== 'lab'
-    find('#connectSetup').hidden = mode !== 'agent'
-    query.placeholder = text(...site.placeholder)
-    if (mode !== 'agent') return
+    find('#connectSetup').hidden = mode !== 'agent' && mode !== 'prompt'
+    if (mode === 'lab') renderLab()
+    if (find('#connectSetup').hidden) return
     const items = options()
     choices.replaceChildren(...items.map((item, i) => {
       const button = document.createElement('button')
@@ -148,6 +177,8 @@
   for (const button of all('[data-mode]')) {
     button.onclick = () => {
       mode = button.dataset.mode
+      if (mode === 'prompt') method = 'prompt'
+      else if (quick && method === 'prompt') method = 'mcp'
       render()
     }
   }
@@ -177,6 +208,12 @@
 
   async function search() {
     pendingSearch?.abort()
+    if (lab !== 'tasks') {
+      const term = query.value.trim()
+      const searchParams = term ? '?' + new URLSearchParams({q: term}) : ''
+      location.assign(labScopes.dataset.directory + '#' + lab + searchParams)
+      return
+    }
     const controller = new AbortController()
     pendingSearch = controller
     output.textContent = text('查询中…', 'Searching…')
