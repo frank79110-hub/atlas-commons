@@ -8,7 +8,7 @@ import {installGuide, installInfo, installPrompt, installText} from './install-p
 
 const api = 'https://ascend-atlas.vogtsw-atlas.workers.dev/'
 const sources = {
-  math: 'https://raw.githubusercontent.com/xatlas-ai/xatlas-math/4db70792658720f92b9c9671eb39904884461a6f/',
+  math: 'https://raw.githubusercontent.com/xatlas-ai/xatlas-math/0cd3e234c2566f6f1c61e24a541bb2f60ba4b548/',
   ascend: api
 }
 const inventory = JSON.parse(readFileSync(new URL('frontends.json', import.meta.url)))

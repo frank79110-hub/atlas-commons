@@ -1,13 +1,13 @@
 {
   "math": {
-    "math-atlas.tgz": "df0f61da10dbdfa9e465b096f81f3ec3eb72c798dbde6586e1afe11426fbdd40",
+    "math-atlas.tgz": "47e96391b0cab3b21c0ad6296d371690282d11d72b7e46b4b19f4a33b93c3596",
     "POSTING.md": "af856f54567758d6fd39ece99b620aeba52c111a67b01bf55d614459c761b67d",
-    "llms.txt": "7c5abb40f787e82ddeba9007d96cb48c8030dfa8ddc3e3ee24bf78c412a18166",
-    "math-atlas.tgz.sig.json": "cffee13a49f7af0a413755f6db5cfe532779aac405f0d801183635a9057be019"
+    "llms.txt": "644c6bacd1205d7e841cda128991f4ec4ac3cb02b97a0c6e6b5f15b22ad96b2a",
+    "math-atlas.tgz.sig.json": "17d349b30a837a6aaae29327005d31c9fb170f88b4d9268f729f3380e13fbd6b"
   },
   "ascend": {
-    "index.html": "ce6db84c1e1afb2ff41826b0632dde68133b6062b05d313a01581c067e1bc515",
-    "llms.txt": "3cb5bd39e71098cd5c514cc235dc185ec0caf878a351b944b8b5b76b23e2094a",
+    "index.html": "c936c59f7c682033ee8fc2a0ab1f0205200682070e21fdf50d0a8918f6595c94",
+    "llms.txt": "3ad36022f1ecb6667c3c0411d3f9431d7aabf0cb602819ee1a802c86e6718137",
     "guide.html": "f9aba8bad1c239e3fc38bb883a16c4b351196d74fd85b9032d2d548884ff03bf",
     "assets/app.css": "a3e8bb1625db8752ea88c51a5e27e08454222269104e1c6b8cef61c32e6042b8",
     "assets/app.js": "60780b86c710c0bd3671ebd95cfddbc31670d821bf46cc39f9081a0debfb4a75",
@@ -19,7 +19,7 @@
     "assets/summit.webp": "fa33f913e428bcc6a5e7a68b83546462f7fc0547cf5a367de9b16b55a99f0746",
     "assets/wechat-group.png": "04c46093793e35dd7467ca0347f60027185f39e1c9dc47056a1d27a8fdccb821",
     "assets/welcome.css": "a715bdfaf5d05d66ba721aed8c3c3233757572369d044f9dead8843363a9cb45",
-    "assets/welcome.js": "2b48bdb647c572fed12d620a02c17ec535622840299204ef7feeac98ebb60dc6",
+    "assets/welcome.js": "fcbf218ddad70cd3ce397109e0c6e148aed2a9a6951a3829bbff043ba3beb51f",
     "downloads/ascend-atlas-mcp-2.17.0.tgz": "809cf62bd1405e2c29ee7f714e295acd40b3019e97c0192059117c3315eccd04",
     "downloads/ascend-atlas-mcp-2.17.0.tgz.sig.json": "efdfdc9d8c02cf017a9a56a058516f2e3b4c6fc67075f440ab3f13ab263952e2",
     "downloads/ascend-atlas-mcp-2.18.0.tgz": "eac906117bf891a96fc37869297e79ec9df34e719cefa3846263f3ab007dc451",
@@ -27,6 +27,8 @@
     "downloads/ascend-atlas-mcp-2.19.0.tgz": "f65670090745386c19b5813f5ea0f1a7fbd14a43efe26454e47af4ffe895198c",
     "downloads/ascend-atlas-mcp-2.19.0.tgz.sig.json": "2a6464526a8fe59a1cd60a1cbb3444fb99d887fa02a892171c1c60c27b4770e6",
     "downloads/ascend-atlas-mcp-2.19.1.tgz": "66fd472414efe2dfaa9f8a9077d63c0b63f9c453c6180f3498f88e67cbf80358",
-    "downloads/ascend-atlas-mcp-2.19.1.tgz.sig.json": "1463e911ad395d27acf13e3877eb3c6c2f51c5f977704a9513a1e84bfe3ca1ca"
+    "downloads/ascend-atlas-mcp-2.19.1.tgz.sig.json": "1463e911ad395d27acf13e3877eb3c6c2f51c5f977704a9513a1e84bfe3ca1ca",
+    "downloads/ascend-atlas-mcp-2.20.0.tgz": "15eb9f82b62cbc966ddfad181bb1e338c43ffc40cb46bc8d8c6341e1fb0c5d1f",
+    "downloads/ascend-atlas-mcp-2.20.0.tgz.sig.json": "9570b6918c73013e3760b472c0cac55c3c23a856f7b10feba957202995f4751a"
   }
 }

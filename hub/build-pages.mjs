@@ -188,3 +188,19 @@ write('index.html', html.replace('href="./style.css"', 'href="./style.css?v=' + 
 for (const file of ['hub.js', 'branches.mjs', 'enter.js', 'style.css', 'atlas-chart-wide.webp', 'atlas-chart-mobile.webp']) {
   copyFileSync(source(file), join(output, file))
 }
+
+// Anonymous usage controls on each public community entry, independent of Session delivery.
+for(const [dir,id] of [['infra/ascend','ascend'],['infra/cuda','cuda'],['music','music'],['math','math']]){
+ const page=join(output,dir,'index.html')
+ const text=readFileSync(page,'utf8')
+ if(!text.includes('</head>'))throw Error('Missing community header '+dir)
+ writeFileSync(page,text.replace('</head>','<script defer src="./atlas-usage.js?v=220" data-atlas="'+id+'"></script></head>'))
+ copyFileSync(source('atlas-usage.js'),join(output,dir,'atlas-usage.js'))
+ const guide=join(output,dir,'llms.txt')
+ const docs=readFileSync(guide,'utf8')
+ if(!docs.includes('ATLAS_DAILY_METRICS=0'))writeFileSync(guide,docs+'\nMCP counts first activation and anonymous task-active clients by Beijing day. Set ATLAS_DAILY_METRICS=0 to disable.\n')
+ if(id==='ascend'||id==='cuda'){
+  const manual=join(output,dir,'install.md')
+  writeFileSync(manual,readFileSync(manual,'utf8')+'\nMCP 默认按日随机标识统计首次连接与成功读取任务的客户端数，不收集对话、凭据或设备指纹。关闭匿名统计请在 MCP 环境中设置 ATLAS_DAILY_METRICS=0 并重启。\n')
+ }
+}

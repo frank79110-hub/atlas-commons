@@ -3,7 +3,7 @@
  const root=document.querySelector('#welcome');
  const el=selector=>root.querySelector(selector);
  const all=selector=>[...root.querySelectorAll(selector)];
-const pkg='https://ascend-atlas.vogtsw-atlas.workers.dev/downloads/ascend-atlas-mcp-2.19.1.tgz';
+const pkg='https://ascend-atlas.vogtsw-atlas.workers.dev/downloads/ascend-atlas-mcp-2.20.0.tgz';
  const cases=[
   ['查找任务','Find tasks','我有两张 910B3，请用 recommend_task 找仍可认领的训练任务，核对卡数、验证进展和验收要求。只列候选，不接任务、不启动记录。','Use recommend_task to find open training tasks for two 910B3 cards. Check card counts, prior validation and acceptance criteria. Only list candidates. Do not start work or recording.'],
   ['查询实测','Find evidence','查询 950DT 双机 PD 分离、Mooncake 的 KV 传输优化。区分传输量、TTFT 和端到端吞吐；核对实测补丁与后续修订，哪些能直接复用？','Find 950DT two-node PD Mooncake KV results. Check tested revisions. Separate transfer volume, TTFT and throughput.'],
