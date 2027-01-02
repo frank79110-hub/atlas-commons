@@ -3,7 +3,7 @@
  const root=document.querySelector('#welcome');
  const el=selector=>root.querySelector(selector);
  const all=selector=>[...root.querySelectorAll(selector)];
- const pkg='https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp.tgz';
+ const pkg='https://xatlas-ai.github.io/xatlas-cuda/cuda-atlas-mcp-2.18.0.tgz';
  const cases=[
   ["CUDA 待适配","CUDA gaps",'用 search_operators({"platform":"both","cuda":"missing"}) 查找 Hugging Face 和魔搭都有条目的待适配算子。按 taskIds 读取任务，核对 proof，说明具体版本、缺失功能、可用对照和验收条件。','Use search_operators({"platform":"both","cuda":"missing"}) for CUDA gaps listed on Hugging Face and ModelScope. Follow taskIds and proof to identify the exact version, missing feature, reference and acceptance criteria.'],
   ["查找任务","Find tasks","用 search_tasks 搜索 H100，选一项与本机匹配的问题。用 get_task 查看目标，并检查上游状态，给出复现方案。","Search tasks for H100, use get_task and check the source before proposing a reproduction."],
